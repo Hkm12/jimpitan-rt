@@ -7,6 +7,7 @@ use App\Core\Http\Responses\ApiResponse;
 use App\Core\Support\WaktuServer;
 use App\Modules\Jimpitan\Enums\StatusData;
 use App\Modules\Jimpitan\Enums\StatusPencatatan;
+use App\Modules\Kas\Enums\BukuKas;
 use App\Modules\Kas\Enums\StatusKas;
 use App\Modules\Kas\Models\KasTransaksi;
 use App\Modules\Kas\Support\SaldoKas;
@@ -217,11 +218,13 @@ class LaporanController extends Controller
     public function kas(Request $request): JsonResponse|StreamedResponse
     {
         $data = $this->rentang($request);
-        $awal = SaldoKas::hitung(sebelumTanggal: $data['dari'])['saldo'];
+        $buku = BukuKas::tryFrom((string) $request->query('buku')) ?? BukuKas::KasRt;
+        $awal = SaldoKas::hitung(sebelumTanggal: $data['dari'], buku: $buku)['saldo'];
 
         $saldo = $awal;
         $transaksi = KasTransaksi::query()->with('kategori')
             ->where('status', StatusKas::Diverifikasi->value)
+            ->where('buku', $buku->value)
             ->whereBetween('tanggal', [$data['dari'], $data['sampai']])
             ->orderBy('tanggal')->orderBy('diverifikasi_at')->orderBy('nomor')
             ->get()
@@ -241,13 +244,14 @@ class LaporanController extends Controller
         ])->values();
 
         if ($data['format'] === 'csv') {
-            return EksporCsv::respon("kas-{$data['dari']}-{$data['sampai']}.csv",
+            return EksporCsv::respon(($buku === BukuKas::Denda ? 'kas-denda' : 'kas')."-{$data['dari']}-{$data['sampai']}.csv",
                 ['Tanggal', 'Nomor', 'Kategori', 'Keterangan', 'Masuk', 'Keluar', 'Saldo'],
                 collect([['', '', '', 'Saldo awal', '', '', $awal]])->concat($transaksi->map(fn ($b) => array_values($b))));
         }
 
         return ApiResponse::data([
-            'judul' => 'Laporan Buku Kas',
+            'judul' => $buku === BukuKas::Denda ? 'Laporan Kas Denda Petugas' : 'Laporan Buku Kas',
+            'buku' => $buku->value,
             'rt' => DaftarPengaturan::ambil('rt.nama'),
             'dari' => $data['dari'], 'sampai' => $data['sampai'],
             'ringkasan' => [

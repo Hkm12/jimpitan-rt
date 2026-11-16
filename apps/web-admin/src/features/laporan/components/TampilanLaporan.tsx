@@ -100,7 +100,8 @@ export function TampilanTunggakan({ d }: { d: LaporanTunggakan }) {
 }
 
 export function TampilanPetugas({ d }: { d: LaporanPetugas }) {
-  const total = (k: 'total_tercatat' | 'uang_diterima_admin' | 'selisih_verifikasi' | 'rumah_dicatat') => d.baris.reduce((a, b) => a + b[k], 0);
+  const total = (k: 'total_tercatat' | 'uang_diterima_admin' | 'selisih_verifikasi' | 'rumah_dicatat' | 'denda' | 'denda_belum_dibayar') =>
+    d.baris.reduce((a, b) => a + (b[k] ?? 0), 0);
   return (
     <>
       <KopLaporan rt={d.rt} judul={d.judul} subjudul={rentang(d.dari, d.sampai)} />
@@ -134,6 +135,13 @@ export function TampilanPetugas({ d }: { d: LaporanPetugas }) {
             isi: (b) => <span className={b.selisih_verifikasi < 0 ? 'text-red-700' : undefined}>{formatSelisih(b.selisih_verifikasi)}</span>,
           },
           { kunci: 'verif', judul: 'Tugas diverifikasi', className: 'angka', isi: (b) => b.tugas_diverifikasi },
+          { kunci: 'denda', judul: 'Denda', className: 'angka', isi: (b) => (b.denda ? <span className="text-red-700">{formatRupiah(b.denda)}</span> : formatRupiah(0)) },
+          {
+            kunci: 'denda_belum',
+            judul: 'Denda belum dibayar',
+            className: 'angka',
+            isi: (b) => (b.denda_belum_dibayar ? <span className="font-medium text-red-700">{formatRupiah(b.denda_belum_dibayar)}</span> : '-'),
+          },
         ]}
         kaki={
           d.baris.length > 0 && (
@@ -147,6 +155,8 @@ export function TampilanPetugas({ d }: { d: LaporanPetugas }) {
               <td className="angka px-3 py-2">{formatRupiah(total('uang_diterima_admin'))}</td>
               <td className="angka px-3 py-2">{formatSelisih(total('selisih_verifikasi'))}</td>
               <td />
+              <td className="angka px-3 py-2">{formatRupiah(total('denda'))}</td>
+              <td className="angka px-3 py-2">{formatRupiah(total('denda_belum_dibayar'))}</td>
             </tr>
           )
         }

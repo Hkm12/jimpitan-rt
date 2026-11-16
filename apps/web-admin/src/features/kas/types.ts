@@ -1,6 +1,6 @@
 export type JenisKas = 'masuk' | 'keluar';
 export type StatusKas = 'draft' | 'diverifikasi' | 'dibatalkan';
-export type SumberKas = 'jimpitan' | 'manual' | 'pembalikan';
+export type SumberKas = 'jimpitan' | 'manual' | 'pembalikan' | 'denda';
 
 export interface Kas {
   id: string;
@@ -55,4 +55,7 @@ export type FilterKas = {
   per_halaman?: number;
 };
 
-export const LABEL_SUMBER: Record<SumberKas, string> = { jimpitan: 'Jimpitan', manual: 'Manual', pembalikan: 'Pembalikan' };
+export const LABEL_SUMBER: Record<SumberKas, string> = { jimpitan: 'Jimpitan', manual: 'Manual', pembalikan: 'Pembalikan', denda: 'Denda' };
+
+/** Label sumber kas; nilai baru yang belum dikenal tetap tampil apa adanya. */
+export const labelSumber = (s: string): string => LABEL_SUMBER[s as SumberKas] ?? s;

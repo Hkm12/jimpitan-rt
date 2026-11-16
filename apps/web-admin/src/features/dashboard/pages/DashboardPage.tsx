@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Card, KartuStatistik } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -69,7 +70,7 @@ function ProgresPeriode({ p }: { p: NonNullable<DataDashboard['periode_berjalan'
   );
 }
 
-function KartuTindakan({ label, jumlah, ke, keterangan }: { label: string; jumlah: number; ke: string; keterangan: string }) {
+function KartuTindakan({ label, jumlah, ke, keterangan }: { label: string; jumlah: number; ke: string; keterangan: ReactNode }) {
   const ada = jumlah > 0;
   return (
     <Link
@@ -113,11 +114,17 @@ export default function DashboardPage() {
       </div>
 
       <h2 className="mt-8 mb-3 text-sm font-semibold text-slate-700">Perlu tindakan</h2>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <KartuTindakan label="Tugas menunggu verifikasi" keterangan="Setujui atau tolak hasil petugas" jumlah={t.tugas_menunggu_verifikasi} ke="/verifikasi" />
         <KartuTindakan label="Absensi perlu tinjauan" keterangan="Absensi offline belum dikonfirmasi" jumlah={t.absensi_perlu_tinjauan} ke="/absensi?status=perlu_tinjauan" />
         <KartuTindakan label="Pencatatan konflik" keterangan="Rumah dicatat lebih dari sekali" jumlah={t.pencatatan_konflik} ke={kaitanKonflik} />
         <KartuTindakan label="Kas draft" keterangan="Transaksi manual belum diverifikasi" jumlah={t.kas_draft} ke="/kas?status=draft" />
+        <KartuTindakan
+          label="Denda belum dibayar"
+          keterangan={t.total_denda_belum_dibayar ? `Total ${formatRupiah(t.total_denda_belum_dibayar)} dari petugas tidak hadir` : 'Petugas tidak hadir pada jadwalnya'}
+          jumlah={t.denda_belum_dibayar ?? 0}
+          ke="/denda"
+        />
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-5">

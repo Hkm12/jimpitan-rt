@@ -8,7 +8,7 @@ Dibangun dengan Vite + React + TypeScript, memakai API Laravel di `apps/backend`
 | Kode | Halaman | Ringkasan |
 |------|---------|-----------|
 | WA-01 | `/login`, `/ganti-password` | Login cookie sesi Sanctum, layar **wajib ganti password**, logout, ganti password, guard rute, penanganan 401/419 (kembali ke login + pesan "sesi berakhir") |
-| WA-02 | `/` | Saldo & kas bulan ini, progres periode berjalan per status, kartu "perlu tindakan" bertaut, grafik tren 8 periode |
+| WA-02 | `/` | Saldo & kas bulan ini, progres periode berjalan per status, kartu "perlu tindakan" bertaut (termasuk denda belum dibayar), grafik tren 8 periode |
 | WA-03 | `/rumah`, `/rumah/impor` | Tabel rumah + cari/filter/paginasi, form tambah/ubah (alasan perubahan nominal), hapus, riwayat nominal, zona (CRUD), **impor CSV** pratinjau → konfirmasi + unduh templat |
 | WA-04 | `/petugas` | CRUD, aktif/nonaktif, reset password, lihat & cabut perangkat |
 | WA-05 | `/admin` | CRUD Super Admin, reset password; galat "tidak boleh diri sendiri"/"admin terakhir" ditampilkan dari server |
@@ -19,9 +19,10 @@ Dibangun dengan Vite + React + TypeScript, memakai API Laravel di `apps/backend`
 | WA-15 | `/verifikasi?status=setoran_regu`, `/setoran-regu/:id` | **Setoran regu** (K-35): tombol **Setor regu ini** (dari kartu regu atau tab Verifikasi) → anggota `diserahkan` tercentang otomatis, yang belum siap/konflik ditampilkan beserta alasannya, total tercatat gabungan & selisih langsung, catatan wajib bila beda → satu kas masuk. Galat `TUGAS_BELUM_DISERAHKAN`/`MASIH_ADA_KONFLIK` ditempel ke baris anggota. Riwayat & detail setoran (rincian per petugas, kas) |
 | WA-09 | `/jimpitan`, `/jimpitan/:id` | Daftar periode + ringkasan, buat & tutup periode, pencatatan (filter status/status_data/metode/petugas), rumah belum dicatat, batalkan pencatatan, **selesaikan konflik** |
 | WA-10 | `/verifikasi`, `/verifikasi/:id` | Tugas `diserahkan`, detail (rekap, pencatatan, absensi, riwayat), setujui (uang diterima, catatan wajib bila beda) / tolak (alasan wajib), nomor kas yang terbentuk; tugas yang disetujui lewat setoran regu menampilkan "Disetor dalam setoran regu …" (selisih dicatat per setoran) |
-| WA-11 | `/kas` | Buku kas + filter, tautan ke setoran regu/tugas asal, saldo, draft (lampiran JPG/PNG/PDF ≤ 5 MB), ubah/verifikasi/batalkan/hapus draft, **balik** transaksi terverifikasi, unduh lampiran, kategori (kategori sistem terkunci) |
-| WA-12 | `/laporan` | Jimpitan per periode, tunggakan, kinerja petugas, buku kas — tabel + ringkasan, **Cetak** dan **Unduh CSV** |
-| WA-13 | `/pengaturan`, `/audit-log` | Pengaturan (daftar putih A-85), audit log dengan filter & tampilan data lama/baru |
+| WA-11 | `/kas` | Buku kas + filter (sumber termasuk **Denda**), tautan ke setoran regu/tugas asal/daftar denda, saldo, draft (lampiran JPG/PNG/PDF ≤ 5 MB), ubah/verifikasi/batalkan/hapus draft, **balik** transaksi terverifikasi, unduh lampiran, kategori (kategori sistem terkunci) |
+| WA-16 | `/denda` | **Denda petugas tidak hadir** (K-37, A-111..A-113): ringkasan (jumlah & total belum dibayar, total lunas), tab status + filter periode/petugas, **Tandai lunas** (tanggal bayar → kas masuk "Denda petugas", nomor kas ditampilkan), **Bebaskan** (alasan wajib), **Proses denda sekarang** (selain otomatis harian 00.15 WIB). Nominal & tanggal berlaku diatur di Pengaturan |
+| WA-12 | `/laporan` | Jimpitan per periode, tunggakan, kinerja petugas (termasuk kolom denda & denda belum dibayar), buku kas — tabel + ringkasan, **Cetak** dan **Unduh CSV** |
+| WA-13 | `/pengaturan`, `/audit-log` | Pengaturan (daftar putih A-85; termasuk nominal denda `denda.tidak_hadir`, 0 = nonaktif, dan tanggal `denda.berlaku_mulai`), audit log dengan filter & tampilan data lama/baru |
 
 Konvensi tampilan: uang integer rupiah (`Rp 2.000`), tanggal/waktu dalam WIB (`Asia/Jakarta`), galat umum dari
 `error.pesan` dan galat per field dari `error.detail` ditempel ke isian form.
@@ -140,7 +141,7 @@ src/
 └── test/           # setup & helper render Vitest
 ```
 
-Fitur: `auth`, `dashboard`, `regu`, `rumah`, `petugas`, `admin`, `jadwal`, `absensi`, `qr`, `jimpitan`, `verifikasi`,
+Fitur: `auth`, `dashboard`, `regu`, `denda`, `rumah`, `petugas`, `admin`, `jadwal`, `absensi`, `qr`, `jimpitan`, `verifikasi`,
 `kas`, `laporan`, `pengaturan`, `audit`.
 
 ## Mencetak label QR
@@ -161,6 +162,14 @@ Regu = petugas pada periode + tanggal + zona yang sama (jadwal tanpa zona → re
    bendahara**, isi catatan bila ada selisih, lalu **Setor & catat kas**. Anggota yang belum menyerahkan dapat disetor
    menyusul (A-109). Untuk menolak satu petugas, pakai verifikasi per petugas di **Verifikasi Tugas**.
 3. **Cetak ringkasan regu** membuka tampilan cetak A4 (tanpa sidebar) sebagai pegangan bendahara.
+
+## Denda petugas tidak hadir
+
+Petugas yang tidak absen masuk pada jadwalnya (jadwal tidak dibatalkan) dikenai denda sesuai Pengaturan. Denda terbit
+otomatis mulai H+2 (setelah batas absensi H+1 lewat) atau lewat tombol **Proses denda sekarang** di menu **Denda Petugas**.
+Petugas yang izin: batalkan jadwalnya sebelum hari tugas. Denda yang sudah terbit dapat **dibebaskan** (alasan wajib);
+denda **lunas** otomatis menjadi kas masuk terverifikasi dan tidak bisa dibebaskan lagi (koreksi lewat transaksi pembalik).
+Denda tidak berlaku mundur: hanya jadwal mulai tanggal *Denda berlaku mulai*.
 
 ## Mencetak laporan
 

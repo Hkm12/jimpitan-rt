@@ -4,6 +4,7 @@ namespace App\Modules\Kas\Models;
 
 use App\Core\Models\SimpanWaktuUtc;
 use App\Modules\Jadwal\Models\TugasPetugas;
+use App\Modules\Kas\Enums\BukuKas;
 use App\Modules\Kas\Enums\JenisKas;
 use App\Modules\Kas\Enums\StatusKas;
 use App\Modules\Kas\Enums\SumberKas;
@@ -27,10 +28,10 @@ class KasTransaksi extends Model
 
     protected $table = 'kas_transaksi';
 
-    protected $attributes = ['status' => 'draft'];
+    protected $attributes = ['status' => 'draft', 'buku' => 'kas_rt'];
 
     protected $fillable = [
-        'nomor', 'tanggal', 'jenis', 'kategori_id', 'nominal', 'keterangan', 'sumber', 'tugas_id', 'setoran_id', 'membalik_transaksi_id',
+        'nomor', 'buku', 'tanggal', 'jenis', 'kategori_id', 'nominal', 'keterangan', 'sumber', 'tugas_id', 'setoran_id', 'membalik_transaksi_id',
         'status', 'lampiran_path', 'dibuat_oleh', 'diverifikasi_oleh', 'diverifikasi_at', 'dibatalkan_oleh', 'dibatalkan_at', 'alasan_batal',
     ];
 
@@ -39,6 +40,7 @@ class KasTransaksi extends Model
         return [
             'tanggal' => 'date',
             'jenis' => JenisKas::class,
+            'buku' => BukuKas::class,
             'status' => StatusKas::class,
             'sumber' => SumberKas::class,
             'nominal' => 'integer',

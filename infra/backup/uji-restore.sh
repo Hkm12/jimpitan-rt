@@ -25,7 +25,8 @@ echo "Tabel            : $(periksa "SELECT count(*) FROM information_schema.tabl
 echo "Rumah            : $(periksa 'SELECT count(*) FROM rumah')"
 echo "Pencatatan       : $(periksa 'SELECT count(*) FROM pencatatan_jimpitan')"
 echo "Transaksi kas    : $(periksa 'SELECT count(*) FROM kas_transaksi')"
-echo "Saldo kas        : $(periksa 'SELECT saldo FROM v_saldo_kas')"
+echo "Saldo kas RT     : $(periksa "SELECT coalesce((SELECT saldo FROM v_saldo_kas WHERE buku = 'kas_rt'), 0)")"
+echo "Saldo kas denda  : $(periksa "SELECT coalesce((SELECT saldo FROM v_saldo_kas WHERE buku = 'denda'), 0)")"
 echo "Audit log        : $(periksa 'SELECT count(*) FROM audit_log')"
 trigger="$(periksa "SELECT count(*) FROM pg_trigger WHERE tgname IN ('kas_transaksi_lindungi_trg', 'audit_log_append_only_trg')")"
 [[ "$trigger" == "2" ]] || { echo "GAGAL: trigger pelindung tidak lengkap ($trigger/2)" >&2; exit 1; }

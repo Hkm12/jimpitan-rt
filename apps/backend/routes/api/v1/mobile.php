@@ -4,6 +4,7 @@ use App\Core\Http\Controllers\UmumController;
 use App\Modules\Absensi\Http\Controllers\MobileAbsensiController;
 use App\Modules\Auth\Http\Controllers\MobileAuthController;
 use App\Modules\Denda\Http\Controllers\MobileDendaController;
+use App\Modules\Denda\Http\Controllers\MobileRekapSayaController;
 use App\Modules\Jadwal\Http\Controllers\MobileTugasController;
 use App\Modules\Regu\Http\Controllers\MobileReguController;
 use App\Modules\Sinkronisasi\Http\Controllers\SinkronisasiController;
@@ -41,6 +42,8 @@ Route::middleware(['auth:sanctum', 'peran:petugas', 'perangkat.aktif', 'akun.sia
     Route::post('tugas/{tugas}/serahkan', [MobileTugasController::class, 'serahkan'])->name('tugas.serahkan');
 
     Route::get('denda', [MobileDendaController::class, 'index'])->name('denda');
+    // K-39: rekap absensi & tunggakan denda petugas
+    Route::get('rekap-saya', [MobileRekapSayaController::class, 'show'])->name('rekap-saya');
 
     // Regu: anggota, rumah sudah/belum ditarik, total regu (K-36)
     Route::get('tugas/{tugas}/regu', [MobileReguController::class, 'show'])->name('tugas.regu');

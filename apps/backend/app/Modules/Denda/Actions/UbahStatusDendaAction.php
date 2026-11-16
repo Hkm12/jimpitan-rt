@@ -7,6 +7,7 @@ use App\Core\Exceptions\AturanBisnisException;
 use App\Modules\Denda\Enums\StatusDenda;
 use App\Modules\Denda\Models\DendaPetugas;
 use App\Modules\Kas\Actions\CatatKasAction;
+use App\Modules\Kas\Enums\BukuKas;
 use App\Modules\Kas\Enums\JenisKas;
 use App\Modules\Kas\Enums\StatusKas;
 use App\Modules\Kas\Enums\SumberKas;
@@ -15,7 +16,7 @@ use App\Modules\Pengguna\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Pembayaran denda (→ kas masuk "Denda petugas", terverifikasi) atau pembebasan (alasan wajib), K-37.
+ * Pembayaran denda (→ kas masuk "Denda petugas" di buku Kas Denda, terverifikasi) atau pembebasan (alasan wajib), K-37.
  */
 final class UbahStatusDendaAction
 {
@@ -28,6 +29,7 @@ final class UbahStatusDendaAction
 
             $kas = ($this->catatKas)([
                 'tanggal' => $tanggal,
+                'buku' => BukuKas::Denda,   // K-38: uang denda dicatat terpisah dari kas RT
                 'jenis' => JenisKas::Masuk,
                 'kategori_id' => KategoriKas::sistemByKode(KategoriKas::DENDA)->id,
                 'nominal' => $denda->nominal,

@@ -8,6 +8,7 @@ use App\Core\Http\Controllers\Controller;
 use App\Core\Http\Responses\ApiResponse;
 use App\Modules\Kas\Actions\CatatKasAction;
 use App\Modules\Kas\Actions\UbahStatusKasAction;
+use App\Modules\Kas\Enums\BukuKas;
 use App\Modules\Kas\Enums\JenisKas;
 use App\Modules\Kas\Enums\StatusKas;
 use App\Modules\Kas\Enums\SumberKas;
@@ -34,6 +35,7 @@ class KasController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filter = $request->validate([
+            'buku' => ['sometimes', Rule::enum(BukuKas::class)],
             'dari' => ['sometimes', 'date_format:Y-m-d'],
             'sampai' => ['sometimes', 'date_format:Y-m-d'],
             'jenis' => ['sometimes', Rule::enum(JenisKas::class)],
@@ -44,6 +46,7 @@ class KasController extends Controller
         ]);
 
         $data = KasTransaksi::query()->with(self::RELASI)
+            ->when($filter['buku'] ?? null, fn ($q, $v) => $q->where('buku', $v))
             ->when($filter['dari'] ?? null, fn ($q, $v) => $q->where('tanggal', '>=', $v))
             ->when($filter['sampai'] ?? null, fn ($q, $v) => $q->where('tanggal', '<=', $v))
             ->when($filter['jenis'] ?? null, fn ($q, $v) => $q->where('jenis', $v))
@@ -60,9 +63,12 @@ class KasController extends Controller
 
     public function saldo(Request $request): JsonResponse
     {
-        $data = $request->validate(['sampai' => ['sometimes', 'date_format:Y-m-d']]);
+        $data = $request->validate([
+            'sampai' => ['sometimes', 'date_format:Y-m-d'],
+            'buku' => ['sometimes', Rule::enum(BukuKas::class)],
+        ]);
 
-        return ApiResponse::data(SaldoKas::hitung($data['sampai'] ?? null));
+        return ApiResponse::data(SaldoKas::hitung($data['sampai'] ?? null, buku: BukuKas::tryFrom($data['buku'] ?? '') ?? BukuKas::KasRt));
     }
 
     /** Transaksi manual dibuat sebagai draft (A-34). Lampiran opsional (A-37). */
@@ -74,6 +80,7 @@ class KasController extends Controller
             $kategori = $this->kategoriManual($data['kategori_id'], JenisKas::from($data['jenis']));
 
             return $catat([
+                'buku' => BukuKas::tryFrom($data['buku'] ?? '') ?? BukuKas::KasRt,
                 'tanggal' => $data['tanggal'],
                 'jenis' => $kategori->jenis,
                 'kategori_id' => $kategori->id,
@@ -164,6 +171,8 @@ class KasController extends Controller
         $wajib = $kas === null ? 'required' : 'sometimes';
 
         return $request->validate([
+            // Buku hanya bisa dipilih saat membuat draft (K-38).
+            'buku' => [$kas === null ? 'sometimes' : 'prohibited', Rule::enum(BukuKas::class)],
             'tanggal' => [$wajib, 'date_format:Y-m-d'],
             'jenis' => [$wajib, Rule::enum(JenisKas::class)],
             'kategori_id' => [$wajib, 'uuid'],

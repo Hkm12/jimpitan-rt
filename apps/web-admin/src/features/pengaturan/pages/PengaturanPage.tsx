@@ -22,6 +22,8 @@ const URUTAN: Array<[KunciPengaturan, keyof NilaiPengaturan]> = [
   ['rt.nama', 'rt_nama'],
   ['rt.alamat', 'rt_alamat'],
   ['jimpitan.nominal_default', 'nominal_default'],
+  ['denda.tidak_hadir', 'denda_tidak_hadir'],
+  ['denda.berlaku_mulai', 'denda_berlaku_mulai'],
   ['mobile.versi_minimum', 'versi_minimum'],
 ];
 
@@ -31,6 +33,8 @@ function keNilaiForm(data: ItemPengaturan[]): NilaiPengaturan {
     rt_nama: String(ambil('rt.nama') ?? ''),
     rt_alamat: String(ambil('rt.alamat') ?? ''),
     nominal_default: Number(ambil('jimpitan.nominal_default') ?? 0),
+    denda_tidak_hadir: Number(ambil('denda.tidak_hadir') ?? 0),
+    denda_berlaku_mulai: String(ambil('denda.berlaku_mulai') ?? '').slice(0, 10),
     versi_minimum: String(ambil('mobile.versi_minimum') ?? '1.0.0'),
   };
 }
@@ -50,6 +54,7 @@ export default function PengaturanPage() {
 
   const keterangan = (k: KunciPengaturan) => data?.find((p) => p.kunci === k)?.keterangan;
   const nominal = useWatch({ control: form.control, name: 'nominal_default' });
+  const denda = useWatch({ control: form.control, name: 'denda_tidak_hadir' });
 
   const kirimForm = form.handleSubmit(async (nilai) => {
     setGalat(null);
@@ -60,7 +65,11 @@ export default function PengaturanPage() {
       form.setError('rt_alamat', { type: 'manual', message: 'Alamat tidak dapat dikosongkan. Isi "-" bila tidak ada.' });
       return;
     }
-    const isi = URUTAN.filter(([, field]) => !awal || awal[field] !== nilai[field]).map(([kunci, field]) => ({ kunci, nilai: nilai[field] }));
+    const isi = URUTAN.filter(([, field]) => !awal || awal[field] !== nilai[field]).map(([kunci, field]) => ({
+      kunci,
+      // Tanggal berlaku denda boleh kosong → null.
+      nilai: field === 'denda_berlaku_mulai' && nilai[field] === '' ? null : nilai[field],
+    }));
     if (isi.length === 0) return;
     try {
       const hasil = await simpanPengaturan(isi);
@@ -78,7 +87,7 @@ export default function PengaturanPage() {
 
   return (
     <>
-      <PageHeader judul="Pengaturan" deskripsi="Identitas RT, nominal default rumah baru, dan versi minimum aplikasi Android." />
+      <PageHeader judul="Pengaturan" deskripsi="Identitas RT, nominal default rumah baru, denda petugas tidak hadir, dan versi minimum aplikasi Android." />
       {isPending ? (
         <Memuat />
       ) : error ? (
@@ -101,6 +110,20 @@ export default function PengaturanPage() {
             >
               <Input type="number" inputMode="numeric" min={0} step={500} {...form.register('nominal_default', { valueAsNumber: true })} />
             </Field>
+            <fieldset className="space-y-4 rounded-md border border-slate-200 p-4">
+              <legend className="px-1 text-sm font-semibold text-slate-700">Denda petugas tidak hadir</legend>
+              <Field
+                label="Nominal denda (Rp)"
+                wajib
+                galat={errors.denda_tidak_hadir?.message}
+                bantuan={`${keterangan('denda.tidak_hadir') ?? ''} Saat ini: ${Number.isFinite(denda) && denda > 0 ? formatRupiah(denda) : 'nonaktif'}.`}
+              >
+                <Input type="number" inputMode="numeric" min={0} step={1000} {...form.register('denda_tidak_hadir', { valueAsNumber: true })} />
+              </Field>
+              <Field label="Denda berlaku mulai tanggal" galat={errors.denda_berlaku_mulai?.message} bantuan={keterangan('denda.berlaku_mulai')}>
+                <Input type="date" {...form.register('denda_berlaku_mulai')} />
+              </Field>
+            </fieldset>
             <Field label="Versi minimum aplikasi Android" wajib galat={errors.versi_minimum?.message} bantuan={keterangan('mobile.versi_minimum')}>
               <Input {...form.register('versi_minimum')} placeholder="1.0.0" />
             </Field>

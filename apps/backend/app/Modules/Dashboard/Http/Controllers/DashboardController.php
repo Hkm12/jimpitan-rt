@@ -14,6 +14,7 @@ use App\Modules\Jadwal\Models\TugasPetugas;
 use App\Modules\Jimpitan\Enums\StatusData;
 use App\Modules\Jimpitan\Enums\StatusPencatatan;
 use App\Modules\Jimpitan\Models\PencatatanJimpitan;
+use App\Modules\Kas\Enums\BukuKas;
 use App\Modules\Kas\Enums\StatusKas;
 use App\Modules\Kas\Models\KasTransaksi;
 use App\Modules\Kas\Support\SaldoKas;
@@ -33,7 +34,7 @@ class DashboardController extends Controller
         $hariIni = WaktuServer::hariIni();
         $awalBulan = $hariIni->startOfMonth()->toDateString();
 
-        $kasBulanIni = DB::table('kas_transaksi')->where('status', StatusKas::Diverifikasi->value)
+        $kasBulanIni = DB::table('kas_transaksi')->where('status', StatusKas::Diverifikasi->value)->where('buku', BukuKas::KasRt->value)
             ->where('tanggal', '>=', $awalBulan)->where('tanggal', '<=', $hariIni->toDateString())
             ->selectRaw("coalesce(sum(nominal) FILTER (WHERE jenis = 'masuk'), 0) AS masuk")
             ->selectRaw("coalesce(sum(nominal) FILTER (WHERE jenis = 'keluar'), 0) AS keluar")->first();
@@ -71,6 +72,8 @@ class DashboardController extends Controller
                 'masuk_bulan_ini' => (int) $kasBulanIni->masuk,
                 'keluar_bulan_ini' => (int) $kasBulanIni->keluar,
             ],
+            // K-38: uang denda terpisah dari kas RT.
+            'kas_denda' => SaldoKas::hitung(buku: BukuKas::Denda),
             'periode_berjalan' => $progres,
             'perlu_tindakan' => [
                 'tugas_menunggu_verifikasi' => TugasPetugas::query()->where('status', StatusTugas::Diserahkan->value)->count(),

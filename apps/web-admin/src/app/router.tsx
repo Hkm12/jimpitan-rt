@@ -40,6 +40,7 @@ export const rute: RouteObject[] = [
               { path: 'verifikasi', ...malas(() => import('@/features/verifikasi/pages/VerifikasiPage')) },
               { path: 'verifikasi/:tugasId', ...malas(() => import('@/features/verifikasi/pages/DetailTugasPage')) },
               { path: 'kas', ...malas(() => import('@/features/kas/pages/KasPage')) },
+              { path: 'denda', ...malas(() => import('@/features/denda/pages/DendaPage')) },
               { path: 'laporan', ...malas(() => import('@/features/laporan/pages/LaporanPage')) },
               { path: 'pengaturan', ...malas(() => import('@/features/pengaturan/pages/PengaturanPage')) },
               { path: 'audit-log', ...malas(() => import('@/features/audit/pages/AuditLogPage')) },

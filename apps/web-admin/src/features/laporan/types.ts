@@ -60,6 +60,9 @@ export interface LaporanPetugas extends Dasar {
     uang_diterima_admin: number;
     selisih_verifikasi: number;
     tugas_diverifikasi: number;
+    /** Denda tidak hadir (lunas + belum dibayar, tanpa yang dibebaskan). */
+    denda: number;
+    denda_belum_dibayar: number;
   }>;
 }
 

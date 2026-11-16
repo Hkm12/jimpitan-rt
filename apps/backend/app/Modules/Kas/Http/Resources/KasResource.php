@@ -16,6 +16,7 @@ class KasResource extends JsonResource
         return [
             'id' => $this->id,
             'nomor' => $this->nomor,
+            'buku' => $this->buku->value,
             'tanggal' => WaktuServer::tanggal($this->tanggal),
             'jenis' => $this->jenis->value,
             'kategori' => $this->whenLoaded('kategori', fn () => ['id' => $this->kategori->id, 'nama' => $this->kategori->nama]),

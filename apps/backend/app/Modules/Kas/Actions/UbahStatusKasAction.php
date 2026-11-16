@@ -73,6 +73,7 @@ final class UbahStatusKasAction
 
             return ($this->catatKas)([
                 'tanggal' => WaktuServer::hariIni()->toDateString(),
+                'buku' => $kas->buku,
                 'jenis' => $jenis,
                 'kategori_id' => $kategori->id,
                 'nominal' => $kas->nominal,

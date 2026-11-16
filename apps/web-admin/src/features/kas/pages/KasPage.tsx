@@ -20,7 +20,7 @@ import { formatRupiah, formatTanggal, formatWaktu } from '@/lib/format';
 import { ambilSaldo, balikKas, batalkanKas, daftarKas, hapusKas, kunciKas, unduhLampiran, useKategoriKas, verifikasiKas } from '../api';
 import { FormKasModal } from '../components/FormKasModal';
 import { TabKategori } from '../components/TabKategori';
-import { LABEL_SUMBER, type Kas } from '../types';
+import { labelSumber, type Kas } from '../types';
 
 type Aksi = { jenis: 'verifikasi' | 'batalkan' | 'hapus' | 'balik'; kas: Kas };
 
@@ -150,6 +150,7 @@ export default function KasPage() {
                 <option value="jimpitan">Jimpitan</option>
                 <option value="manual">Manual</option>
                 <option value="pembalikan">Pembalikan</option>
+                <option value="denda">Denda</option>
               </Select>
             </ItemFilter>
             <ItemFilter label="Kategori" lebar="w-[calc(50%-6px)] sm:w-44">
@@ -192,10 +193,15 @@ export default function KasPage() {
                     <div className="max-w-72 min-w-44">
                       <p>{x.keterangan}</p>
                       <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-slate-500">
-                        {x.kategori?.nama} · {LABEL_SUMBER[x.sumber]}
+                        {x.kategori?.nama} · {labelSumber(x.sumber)}
                         {x.setoran_id && (
                           <Link to={`/setoran-regu/${x.setoran_id}`} className="font-medium text-brand-700 hover:underline">
                             Setoran regu ›
+                          </Link>
+                        )}
+                        {x.sumber === 'denda' && (
+                          <Link to="/denda?status=lunas" className="font-medium text-brand-700 hover:underline">
+                            Daftar denda ›
                           </Link>
                         )}
                         {x.tugas_id && (

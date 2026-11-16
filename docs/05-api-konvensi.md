@@ -130,7 +130,7 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | POST | `/kas/{id}/verifikasi` | Draft → diverifikasi |
 | POST | `/kas/{id}/batalkan` | Draft → dibatalkan |
 | POST | `/kas/{id}/balik` | Buat transaksi pembalik (alasan wajib) |
-| GET | `/kas/saldo` | Saldo (`sampai?`) |
+| GET | `/kas/saldo` | Saldo per buku (`buku=kas_rt\|denda`, default kas_rt; `sampai?`) (K-38) |
 | GET | `/laporan/jimpitan?periode_id=` | Rekap per rumah termasuk `tidak_didatangi` |
 | GET | `/laporan/tunggakan`, `/laporan/petugas`, `/laporan/kas` `?dari=&sampai=` | Tunggakan per rumah, kinerja petugas, buku kas + saldo berjalan. Semua laporan mendukung `&format=csv` (A-99) |
 | GET/PUT | `/pengaturan` | Pengaturan; PUT `{pengaturan: [{kunci, nilai}]}` |
@@ -150,6 +150,7 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | POST | `/absensi/masuk`, `/absensi/pulang` | **Online**: `{jadwal_id, id?, waktu_perangkat?}` — waktu resmi = waktu server. Hanya pada tanggal tugas atau sehari sesudahnya |
 | GET | `/tugas/{id}/rekap` | Rekap tugas sendiri + `verifikasi_terakhir` (alasan bila ditolak) |
 | GET | `/denda` | Denda milik petugas + `total_belum_dibayar` |
+| GET | `/rekap-saya?dari=&sampai=` | Rekap absensi (hadir/tidak hadir/akan datang/%) + riwayat per jadwal dengan denda + tunggakan denda (K-39). Default 3 bulan terakhir s.d. 2 minggu ke depan |
 | GET | `/tugas/{id}/regu` | Ringkasan regu tugas ini: anggota & total, rumah sudah/belum ditarik + pencatat, total regu, status regu, setoran (K-36). Dipanggil berkala ±15 dtk |
 | POST | `/tugas/{id}/serahkan` | `{uang_diserahkan, jumlah_pencatatan, catatan?}`. Syarat: sudah absen pulang; `jumlah_pencatatan` = jumlah di server (`409 DATA_BELUM_TERSINKRON`); catatan wajib bila uang ≠ total tercatat |
 

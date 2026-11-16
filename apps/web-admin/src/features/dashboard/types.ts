@@ -19,6 +19,8 @@ export interface DataDashboard {
     absensi_perlu_tinjauan: number;
     pencatatan_konflik: number;
     kas_draft: number;
+    denda_belum_dibayar?: number;
+    total_denda_belum_dibayar?: number;
   };
   tren: Array<{ kode: string; rumah_tercatat: number; total_diterima: number }>;
 }
