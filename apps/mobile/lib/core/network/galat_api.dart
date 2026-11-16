@@ -35,6 +35,9 @@ class GalatServer extends GalatApi {
   /// Sesi tidak berlaku lagi (token habis/dicabut) — kembali ke login tanpa menghapus outbox.
   bool get sesiBerakhir => status == 401 && kode != 'LOGIN_GAGAL';
 
+  /// Akun harus ganti password dulu atau sudah dinonaktifkan.
+  bool get perluTindakanAkun => status == 403 && (kode == 'WAJIB_GANTI_PASSWORD' || kode == 'AKUN_NONAKTIF');
+
   /// Galat sementara di sisi server (5xx, termasuk 503 JAM_SERVER_BELUM_SINKRON).
   bool get sementara => status >= 500 || status == 429;
 

@@ -13,16 +13,17 @@ abstract interface class PenyediaKredensial {
 /// Implementasi [JimpitanApi] memakai dio.
 ///
 /// - Menambahkan `Authorization: Bearer` dan `X-Device-Id` di setiap request.
-/// - 401 (selain login gagal) memanggil [saatSesiBerakhir] — aplikasi kembali ke layar login
-///   TANPA menghapus outbox (docs/04 §3.7).
+/// - 401 (selain login gagal) dan 403 `WAJIB_GANTI_PASSWORD`/`AKUN_NONAKTIF` memanggil
+///   [saatGalatSesi] — aplikasi kembali ke layar login/ganti password TANPA menghapus outbox
+///   (docs/04 §3.7).
 class DioJimpitanApi implements JimpitanApi {
   DioJimpitanApi({
     required PenyediaKredensial kredensial,
     String baseUrl = Konfigurasi.apiBaseUrl,
-    void Function(GalatServer galat)? saatSesiBerakhir,
+    void Function(GalatServer galat)? saatGalatSesi,
     Dio? dio,
   }) : _kredensial = kredensial,
-       _saatSesiBerakhir = saatSesiBerakhir,
+       _saatGalatSesi = saatGalatSesi,
        _dio = dio ?? Dio() {
     _dio.options
       ..baseUrl = baseUrl.endsWith('/') ? baseUrl : '$baseUrl/'
@@ -47,7 +48,7 @@ class DioJimpitanApi implements JimpitanApi {
 
   final Dio _dio;
   final PenyediaKredensial _kredensial;
-  final void Function(GalatServer galat)? _saatSesiBerakhir;
+  final void Function(GalatServer galat)? _saatGalatSesi;
 
   static const String _awalan = 'mobile/';
 
@@ -88,8 +89,8 @@ class DioJimpitanApi implements JimpitanApi {
           ? Map<String, dynamic>.from(error['detail'] as Map)
           : null,
     );
-    if (galat.sesiBerakhir && e.requestOptions.extra['tanpaToken'] != true) {
-      _saatSesiBerakhir?.call(galat);
+    if ((galat.sesiBerakhir || galat.perluTindakanAkun) && e.requestOptions.extra['tanpaToken'] != true) {
+      _saatGalatSesi?.call(galat);
     }
     return galat;
   }
