@@ -48,6 +48,8 @@ Jika ada perubahan, perbarui dokumen ini terlebih dahulu, lalu sesuaikan dokumen
 |------|-----------|
 | K-30 | Absensi mencatat waktu **masuk** dan **pulang** menggunakan **waktu server**, bukan waktu HP. |
 | K-31 | QR setiap rumah memiliki **token unik yang tidak mudah ditebak**. |
+| K-32 | Absensi **boleh dilakukan saat offline** (jawaban T-01). Mekanismenya mengikuti A-41. |
+| K-33 | Aplikasi **tidak memakai GPS/lokasi** sama sekali (jawaban T-02): tidak ada pencatatan koordinat, geofence, maupun izin lokasi Android. |
 
 ### Teknologi
 
@@ -120,9 +122,9 @@ Jika ada perubahan, perbarui dokumen ini terlebih dahulu, lalu sesuaikan dokumen
 
 | Kode | Asumsi |
 |------|--------|
-| A-40 | Absensi masuk dan pulang **membutuhkan koneksi** agar waktu resmi berasal dari server (K-30). |
-| A-41 | **Fallback offline:** jika tidak ada sinyal, aplikasi menyimpan absensi tertunda berisi waktu HP dan selisih waktu (*offset*) terhadap server dari sinkronisasi terakhir. Saat dikirim, server mengisi waktu estimasi, menandai `sumber = offline`, dan memberi status `perlu_tinjauan` agar dikonfirmasi Admin. (Perlu konfirmasi, lihat T-01.) |
-| A-42 | Lokasi GPS saat absensi dicatat bila izin diberikan, dan hanya sebagai informasi pendukung. Geofence (radius dari pos ronda/balai RT) bersifat opsional melalui pengaturan dan tidak memblokir absensi. |
+| A-40 | Jika ada koneksi, absensi langsung dikirim dan waktu resmi = waktu server saat request diterima (K-30). |
+| A-41 | **Absensi offline (K-32):** jika tidak ada sinyal, aplikasi menyimpan absensi tertunda berisi waktu HP dan selisih waktu (*offset*) terhadap server dari sinkronisasi terakhir. Saat dikirim, server mengisi waktu estimasi, menandai `sumber = offline`, dan memberi status `perlu_tinjauan` agar dikonfirmasi Admin.  |
+| A-42 | *(Dihapus — GPS tidak dipakai, lihat K-33.)* |
 | A-43 | Aplikasi mewajibkan absen masuk (online atau tertunda) sebelum petugas dapat mencatat jimpitan pada tugas tersebut. |
 
 ### QR
@@ -171,8 +173,8 @@ Jika ada perubahan, perbarui dokumen ini terlebih dahulu, lalu sesuaikan dokumen
 
 | Kode | Pertanyaan | Berdampak pada |
 |------|------------|----------------|
-| T-01 | Apakah fallback absensi offline (A-41) dapat diterima, atau absensi harus selalu online? | Modul absensi Android |
-| T-02 | Apakah lokasi GPS boleh dicatat saat absensi dan pencatatan? Perlu persetujuan petugas. | Privasi, izin aplikasi |
+| ~~T-01~~ | ✅ Terjawab: absensi boleh offline → K-32. | — |
+| ~~T-02~~ | ✅ Terjawab: GPS tidak dipakai → K-33. | — |
 | T-03 | Bagaimana pelunasan tunggakan minggu lalu dicatat? Apakah boleh dibayar di minggu berikutnya sebagai item terpisah? | Skema pencatatan (tahap 2) |
 | T-04 | Format laporan apa yang dibutuhkan (PDF, Excel, cetak)? Apakah ada format laporan RT/RW yang sudah baku? | Modul laporan |
 | T-05 | Apa merek/tipe STB dan spesifikasinya (CPU, RAM, storage)? | Rencana deploy |

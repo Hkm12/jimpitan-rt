@@ -76,7 +76,7 @@ Jimpitan RT mendigitalkan alur tersebut, mulai dari jadwal petugas, kunjungan ru
 - Tampilan kalender/mingguan, serta salin jadwal dari minggu sebelumnya.
 
 ### WA-07 Absensi petugas
-- Daftar absensi per periode/petugas: waktu masuk/pulang (waktu server), lokasi, dan sumber (online/offline).
+- Daftar absensi per periode/petugas: waktu masuk/pulang (waktu server) dan sumber (online/offline).
 - Konfirmasi atau koreksi absensi `perlu_tinjauan` (A-41), dengan alasan dan audit log.
 - Rekap kehadiran: hadir, tidak hadir, dan terlambat.
 
@@ -112,7 +112,7 @@ Jimpitan RT mendigitalkan alur tersebut, mulai dari jadwal petugas, kunjungan ru
 - Ekspor (format menunggu T-04; usulan awal: PDF dan Excel/CSV).
 
 ### WA-13 Pengaturan dan audit log
-- Pengaturan: identitas RT (nama, alamat, logo), hari mulai periode, nominal default untuk rumah baru, radius geofence opsional, dan batas waktu sesi.
+- Pengaturan: identitas RT (nama, alamat, logo), hari mulai periode, nominal default untuk rumah baru, dan batas waktu sesi.
 - Audit log: siapa, kapan, aksi, entitas, data sebelum/sesudah, dan IP. Bisa difilter, tetapi tidak dapat diubah.
 
 ## 5. Kebutuhan fungsional — Android Petugas
@@ -128,8 +128,8 @@ Jimpitan RT mendigitalkan alur tersebut, mulai dari jadwal petugas, kunjungan ru
 
 ### AP-03 Absensi masuk dan pulang
 - Tombol absen masuk/pulang dengan waktu dari server (K-30).
-- Fallback offline sesuai A-41.
-- Lokasi GPS opsional (A-42, T-02).
+- Boleh offline sesuai K-32 / A-41.
+- Tanpa GPS (K-33).
 
 ### AP-04 Scan QR rumah
 - Membuka kamera, memindai QR, memvalidasi token dari data lokal (bisa offline), lalu membuka form pencatatan rumah tersebut.

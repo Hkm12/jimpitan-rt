@@ -19,8 +19,8 @@ Skala: **K** = kemungkinan, **D** = dampak (R = rendah, S = sedang, T = tinggi).
 
 | ID | Risiko | K | D | Mitigasi |
 |----|--------|---|---|----------|
-| R-01 | Petugas mencatat rumah tanpa benar-benar datang (input manual palsu) | S | S | QR wajib secara default; input manual wajib alasan (A-23) dan ditandai di laporan; Admin melihat rasio QR vs manual per petugas; lokasi GPS opsional (T-02) |
-| R-02 | QR difoto/disalin, lalu dipindai dari tempat lain | S | R | QR **bukan** bukti pembayaran (A-52); QR dapat dicabut dan diganti (A-51); lokasi GPS opsional; pola mencurigakan terlihat di laporan (banyak rumah dalam waktu sangat singkat) |
+| R-01 | Petugas mencatat rumah tanpa benar-benar datang (input manual palsu) | S | S | QR wajib secara default; input manual wajib alasan (A-23) dan ditandai di laporan; Admin melihat rasio QR vs manual per petugas |
+| R-02 | QR difoto/disalin, lalu dipindai dari tempat lain | S | R | QR **bukan** bukti pembayaran (A-52); QR dapat dicabut dan diganti (A-51); pola mencurigakan terlihat di laporan (banyak rumah dalam waktu sangat singkat) |
 | R-03 | Uang yang diserahkan petugas berbeda dari yang tercatat | S | S | Verifikasi wajib (K-14); Admin mengisi uang yang benar-benar diterima; selisih tercatat dan wajib dijelaskan (A-32); laporan selisih per petugas |
 | R-04 | Pencatatan ganda karena dua petugas offline mencatat rumah yang sama | S | R | Partial unique index + status `konflik` untuk diputuskan Admin (A-24) |
 | R-05 | Data terkirim dua kali karena sinyal putus saat sinkronisasi | T | S | UUID dari perangkat + push idempoten (lihat arsitektur §3) |
@@ -35,7 +35,7 @@ Skala: **K** = kemungkinan, **D** = dampak (R = rendah, S = sedang, T = tinggi).
 |----|--------|---|---|----------|
 | R-10 | Petugas mengubah jam HP agar terlihat tepat waktu | S | S | Waktu resmi selalu dari server (K-30); waktu HP hanya disimpan sebagai pembanding |
 | R-11 | Absensi offline disalahgunakan (klaim absen padahal tidak hadir) | S | S | Absensi offline diberi tanda `perlu_tinjauan` dan wajib dikonfirmasi Admin (A-41) |
-| R-12 | GPS palsu (*mock location*) | S | R | GPS hanya pendukung dan tidak memblokir (A-42); aplikasi membaca flag *mock location* Android dan menandainya |
+| R-12 | *(Tidak relevan — GPS tidak dipakai, K-33.)* Konsekuensinya bukti kehadiran hanya dari scan QR + waktu server | — | — | Pantau pola waktu scan (banyak rumah dalam waktu sangat singkat) di laporan |
 | R-13 | **Jam STB salah setelah listrik padam** (STB tanpa baterai RTC), sehingga semua waktu server salah | **T** | **T** | Chrony/NTP wajib (A-74); aplikasi memeriksa status sinkron NTP saat start dan menolak absensi jika jam belum tersinkron; health check menampilkan status NTP; alert jika selisih jam > 1 menit |
 
 ### 2.3 Risiko akun dan aplikasi
@@ -106,7 +106,7 @@ Skala: **K** = kemungkinan, **D** = dampak (R = rendah, S = sedang, T = tinggi).
 - [ ] Minimisasi data (A-07): tanpa NIK/KK.
 - [ ] Data warga hanya terlihat oleh Super Admin dan petugas yang login.
 - [ ] Aplikasi Android menyimpan data seperlunya dan terenkripsi; data dihapus saat logout setelah semua data tersinkron.
-- [ ] Persetujuan petugas untuk lokasi GPS jika fitur ini diaktifkan (T-02).
+- [ ] Aplikasi tidak meminta izin lokasi (K-33).
 - [ ] Backup terenkripsi.
 
 ### 3.6 QR

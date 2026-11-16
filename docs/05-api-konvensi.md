@@ -127,7 +127,7 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | GET | `/saya` | Profil + jadwal hari ini |
 | GET | `/sync/pull?cursor=` | Perubahan data master & status sejak cursor |
 | POST | `/sync/push` | Batch pencatatan & absensi tertunda (lihat §6) |
-| POST | `/absensi/masuk`, `/absensi/pulang` | `{jadwal_id, lat?, lng?, waktu_perangkat}`, waktu dari server |
+| POST | `/absensi/masuk`, `/absensi/pulang` | `{jadwal_id, waktu_perangkat}`, waktu dari server |
 | GET | `/tugas/{id}/rekap` | Rekap tugas |
 | POST | `/tugas/{id}/serahkan` | `{uang_diserahkan, catatan?}`, hanya jika semua data sudah tersinkron |
 

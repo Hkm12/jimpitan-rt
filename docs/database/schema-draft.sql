@@ -64,8 +64,6 @@ CREATE TABLE rumah (
     nominal_default       BIGINT       NOT NULL CHECK (nominal_default >= 0),  -- K-11
     status_hunian         VARCHAR(20)  NOT NULL DEFAULT 'dihuni'
                           CHECK (status_hunian IN ('dihuni', 'kosong', 'tidak_aktif')), -- A-28
-    latitude              NUMERIC(9,6),
-    longitude             NUMERIC(9,6),
     catatan               TEXT,
     created_at            TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at            TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -212,10 +210,6 @@ CREATE TABLE absensi_petugas (
     waktu_pulang_perangkat   TIMESTAMPTZ,
     sumber_masuk             VARCHAR(10) NOT NULL DEFAULT 'online' CHECK (sumber_masuk  IN ('online', 'offline')), -- A-41
     sumber_pulang            VARCHAR(10)                            CHECK (sumber_pulang IN ('online', 'offline')),
-    lat_masuk                NUMERIC(9,6),
-    lng_masuk                NUMERIC(9,6),
-    lat_pulang               NUMERIC(9,6),
-    lng_pulang               NUMERIC(9,6),
     status                   VARCHAR(16) NOT NULL DEFAULT 'masuk'
                              CHECK (status IN ('masuk', 'selesai', 'perlu_tinjauan', 'dikonfirmasi')),
     perangkat_id             UUID REFERENCES perangkat (id),
@@ -246,8 +240,6 @@ CREATE TABLE pencatatan_jimpitan (
     catatan               TEXT,
     dicatat_at_perangkat  TIMESTAMPTZ NOT NULL,
     diterima_server_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-    latitude              NUMERIC(9,6),
-    longitude             NUMERIC(9,6),
     versi                 INTEGER     NOT NULL DEFAULT 1,      -- naik setiap diubah di perangkat
     status_data           VARCHAR(12) NOT NULL DEFAULT 'aktif'
                           CHECK (status_data IN ('aktif', 'konflik', 'dibatalkan')), -- A-24
@@ -469,8 +461,6 @@ INSERT INTO pengaturan (kunci, nilai, keterangan) VALUES
     ('waktu.zona',                 '"Asia/Jakarta"',  'A-01'),
     ('jimpitan.nominal_default',   '2000',            'Nominal default untuk rumah baru (rupiah)'),
     ('periode.hari_mulai',         '1',               'A-10: 1 = Senin (ISO)'),
-    ('absensi.geofence_aktif',     'false',           'A-42'),
-    ('absensi.geofence_radius_m',  '300',             'A-42'),
     ('mobile.versi_minimum',       '"1.0.0"',         'Versi aplikasi Android minimum');
 
 COMMIT;

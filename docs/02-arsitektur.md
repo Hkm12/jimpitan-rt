@@ -138,7 +138,6 @@ apps/web-admin/src/
 | Secure storage | flutter_secure_storage |
 | Background sync | workmanager (sinkron periodik dan saat online) |
 | Konektivitas | connectivity_plus (pemicu sinkron, bukan jaminan online) |
-| Lokasi | geolocator (opsional, T-02) |
 
 ```
 apps/mobile/lib/

@@ -66,7 +66,7 @@ Matriks lengkap ada di [01-analisis-kebutuhan.md §3](docs/01-analisis-kebutuhan
 | 7 | Petugas menyerahkan tugas, lalu Admin **memverifikasi**. Hanya hasil yang disetujui yang masuk kas, sebesar uang yang benar-benar diterima Admin. | K-14, A-31–A-33 |
 | 8 | Transaksi kas terverifikasi **tidak boleh dihapus/diubah**; koreksi hanya dengan transaksi pembalik. | K-20, A-30, A-35 |
 | 9 | Saldo kas dihitung dari transaksi terverifikasi dan tidak disimpan. | A-36 |
-| 10 | Absensi masuk/pulang memakai **waktu server**. | K-30, A-40, A-41 |
+| 10 | Absensi masuk/pulang memakai **waktu server**; boleh offline dengan tinjauan Admin. Tanpa GPS. | K-30, K-32, K-33, A-41 |
 | 11 | Setiap rumah punya **token QR acak** yang dapat dicabut, maksimal satu aktif. | K-31, A-50, A-51 |
 | 12 | Semua aksi penting tercatat di **audit log** yang tidak dapat diubah. | NF-03 |
 
@@ -152,4 +152,4 @@ Setiap tahap dimulai **setelah persetujuan** pemilik proyek.
 
 ## 10. Pertanyaan terbuka
 
-Lihat [00-keputusan-dan-asumsi.md §4](docs/00-keputusan-dan-asumsi.md#4-pertanyaan-terbuka-t). Pertanyaan **T-01** (absensi offline) dan **T-02** (GPS) perlu dijawab sebelum Tahap 2.
+Lihat [00-keputusan-dan-asumsi.md §4](docs/00-keputusan-dan-asumsi.md#4-pertanyaan-terbuka-t). T-01 dan T-02 sudah terjawab (K-32, K-33). Sisa pertanyaan tidak memblokir Tahap 1–2.
