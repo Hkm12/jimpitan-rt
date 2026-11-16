@@ -52,6 +52,7 @@ Jika ada perubahan, perbarui dokumen ini terlebih dahulu, lalu sesuaikan dokumen
 | K-34 | **Regu** = semua petugas yang dijadwalkan pada **periode + tanggal + zona yang sama** (mis. Sabtu, Blok A, 5 petugas). Setiap petugas tetap memakai **akun sendiri** agar tercatat rumah mana ditarik siapa. Jadwal tanpa zona membentuk regu "Tanpa zona" per tanggal. |
 | K-35 | **Setoran ke bendahara digabung per regu**: tugas-tugas yang sudah diserahkan dalam satu regu disetujui sekaligus dengan **satu total uang** yang dihitung bendahara dan menghasilkan **satu kas masuk**. Rincian per petugas tetap tersimpan; selisih dicatat per setoran regu. Verifikasi per petugas tetap tersedia (mis. untuk menolak satu petugas). |
 | K-36 | Di HP petugas dan Web Admin tersedia **ringkasan regu**: anggota & total masing-masing, rumah sudah/belum ditarik beserta pencatatnya, dan **total uang regu**, agar regu bisa mencocokkan uang sebelum disetor. Di dalam regu, nominal antaranggota boleh terlihat (merevisi A-96 untuk lingkup regu). Hari penarikan tetap seperti semula (pengguna: "hari tidak usah diubah dulu"). |
+| K-37 | **Denda Rp10.000 untuk petugas yang tidak hadir** pada jadwalnya (permintaan pemilik proyek). Nominal dapat diubah di Pengaturan (`denda.tidak_hadir`, 0 = nonaktif). Pembayaran denda dicatat sebagai **kas masuk** kategori "Denda petugas". |
 | K-33 | Aplikasi **tidak memakai GPS/lokasi** sama sekali (jawaban T-02): tidak ada pencatatan koordinat, geofence, maupun izin lokasi Android. |
 
 ### Teknologi
@@ -213,6 +214,14 @@ Jika ada perubahan, perbarui dokumen ini terlebih dahulu, lalu sesuaikan dokumen
 | A-108 | "Realtime" diwujudkan dengan **pembaruan berkala**: layar regu di HP ±15 detik dan halaman Pantau Web Admin ±10 detik, ditambah aplikasi **langsung mengirim pencatatan setelah disimpan** bila ada sinyal. Tidak memakai WebSocket agar server STB tetap ringan. |
 | A-109 | Status regu: `berlangsung` → `siap_disetor` (semua anggota sudah menyerahkan) → `sudah_disetor` (semua anggota diverifikasi). Anggota yang sudah siap boleh disetor lebih dulu; sisanya menyusul dalam setoran berikutnya. |
 | A-110 | Rumah dalam ringkasan regu = rumah aktif di zona regu ditambah rumah lain yang kebetulan dicatat anggota regu. Total uang regu = pencatatan aktif milik anggota regu. |
+
+### Denda
+
+| Kode | Asumsi |
+|------|--------|
+| A-111 | **Tidak hadir** = jadwal berstatus terjadwal (tugas tidak dibatalkan) tanpa absen masuk sama sekali (online maupun offline). Denda diterbitkan otomatis setiap hari 00:15 WIB setelah batas absensi lewat (hari tugas + 1, A-88), jadi terbit mulai H+2. Admin juga bisa memprosesnya manual. Satu jadwal maksimal satu denda. |
+| A-112 | Petugas yang **izin** sebaiknya dibatalkan jadwalnya sebelum hari tugas (tidak didenda). Denda yang sudah terbit dapat **dibebaskan** Admin dengan alasan wajib (mis. sakit). Denda yang sudah lunas tidak bisa dibebaskan; koreksi melalui transaksi kas pembalik. |
+| A-113 | Denda **tidak berlaku mundur**: hanya jadwal mulai tanggal `denda.berlaku_mulai` (diisi otomatis tanggal fitur dipasang, dapat diubah di Pengaturan). Nominal denda mengikuti pengaturan saat denda diterbitkan. |
 
 ---
 

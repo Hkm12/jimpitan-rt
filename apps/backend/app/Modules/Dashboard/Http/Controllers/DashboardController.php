@@ -7,6 +7,8 @@ use App\Core\Http\Responses\ApiResponse;
 use App\Core\Support\WaktuServer;
 use App\Modules\Absensi\Enums\StatusAbsensi;
 use App\Modules\Absensi\Models\AbsensiPetugas;
+use App\Modules\Denda\Enums\StatusDenda;
+use App\Modules\Denda\Models\DendaPetugas;
 use App\Modules\Jadwal\Enums\StatusTugas;
 use App\Modules\Jadwal\Models\TugasPetugas;
 use App\Modules\Jimpitan\Enums\StatusData;
@@ -75,6 +77,8 @@ class DashboardController extends Controller
                 'absensi_perlu_tinjauan' => AbsensiPetugas::query()->where('status', StatusAbsensi::PerluTinjauan->value)->count(),
                 'pencatatan_konflik' => PencatatanJimpitan::query()->where('status_data', StatusData::Konflik->value)->count(),
                 'kas_draft' => KasTransaksi::query()->where('status', StatusKas::Draft->value)->count(),
+                'denda_belum_dibayar' => DendaPetugas::query()->where('status', StatusDenda::BelumDibayar->value)->count(),
+                'total_denda_belum_dibayar' => (int) DendaPetugas::query()->where('status', StatusDenda::BelumDibayar->value)->sum('nominal'),
             ],
             'tren' => $tren,
         ]);

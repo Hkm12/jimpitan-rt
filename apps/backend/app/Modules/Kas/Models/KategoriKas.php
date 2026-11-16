@@ -23,6 +23,8 @@ class KategoriKas extends Model
 
     public const PEMBALIKAN_KELUAR = 'PEMBALIKAN_KELUAR';
 
+    public const DENDA = 'DENDA';
+
     protected $table = 'kategori_kas';
 
     protected $attributes = ['aktif' => true];

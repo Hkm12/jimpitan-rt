@@ -1,0 +1,168 @@
+<?php
+
+namespace Tests\Feature\Denda;
+
+use App\Modules\Denda\Models\DendaPetugas;
+use App\Modules\Jadwal\Actions\BatalkanJadwalAction;
+use App\Modules\Kas\Models\KasTransaksi;
+use App\Modules\Pengaturan\Models\Pengaturan;
+use Illuminate\Support\Str;
+use Tests\Concerns\MembuatDataOperasional;
+use Tests\TestCase;
+
+/**
+ * Denda tidak hadir (K-37): jadwal Sabtu 21 Nov 2026 tanpa absensi → denda terbit mulai Senin 23 Nov
+ * (batas absensi = hari tugas + 1 hari, A-88).
+ */
+class DendaTest extends TestCase
+{
+    use MembuatDataOperasional;
+
+    private const SABTU = '2026-11-21';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->bekukanWaktu('2026-11-21 19:00:00');
+        Pengaturan::query()->updateOrCreate(['kunci' => 'denda.berlaku_mulai'], ['nilai' => '2026-11-01']);
+    }
+
+    private function proses()
+    {
+        $this->lupakanAutentikasi();
+
+        return $this->actingAs($this->admin)->postJson('/api/v1/admin/denda/proses')->assertOk();
+    }
+
+    public function test_denda_terbit_setelah_batas_absensi_lewat_dan_idempoten(): void
+    {
+        $budi = $this->buatPetugas(['nama' => 'Budi']);
+        $this->siapkanTugas($budi, self::SABTU);
+
+        $this->travelTo(now()->addDay());                       // Minggu (H+1): masih boleh absen
+        $this->proses()->assertJsonPath('data.diterbitkan', 0);
+
+        $this->travelTo(now()->addDay());                       // Senin (H+2): terbit
+        $this->proses()->assertJsonPath('data.diterbitkan', 1)->assertJsonPath('data.nominal', 10000);
+        $this->proses()->assertJsonPath('data.diterbitkan', 0);
+
+        $this->getJson('/api/v1/admin/denda')->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('meta.ringkasan.total_belum_dibayar', 10000)
+            ->assertJsonPath('data.0.petugas.nama', 'Budi')
+            ->assertJsonPath('data.0.tanggal_tugas', self::SABTU)
+            ->assertJsonPath('data.0.status', 'belum_dibayar');
+        $this->assertDatabaseHas('audit_log', ['aksi' => 'denda.terbit']);
+    }
+
+    public function test_petugas_hadir_atau_jadwal_dibatalkan_tidak_didenda(): void
+    {
+        $hadir = $this->buatPetugas();
+        ['jadwal' => $jadwalHadir] = $this->siapkanTugas($hadir, self::SABTU);
+        $this->absenMasuk($this->loginMobile($hadir), $jadwalHadir);
+
+        $izin = $this->buatPetugas();
+        ['jadwal' => $jadwalIzin] = $this->siapkanTugas($izin, self::SABTU);
+        app(BatalkanJadwalAction::class)($jadwalIzin, 'Izin sakit');
+
+        $this->travelTo(now()->addDays(3));
+        $this->proses()->assertJsonPath('data.diterbitkan', 0);
+    }
+
+    public function test_absen_offline_dihitung_hadir(): void
+    {
+        $petugas = $this->buatPetugas();
+        ['jadwal' => $jadwal] = $this->siapkanTugas($petugas, self::SABTU);
+        $this->push($this->loginMobile($petugas), [[
+            'jenis' => 'absensi', 'id' => (string) Str::uuid(),
+            'data' => ['jadwal_id' => $jadwal->id, 'aksi' => 'masuk', 'waktu_perangkat' => '2026-11-21T18:55:00+07:00'],
+        ]])->assertJsonPath('data.hasil.0.hasil', 'diterima');
+
+        $this->travelTo(now()->addDays(3));
+        $this->proses()->assertJsonPath('data.diterbitkan', 0);
+    }
+
+    public function test_tidak_berlaku_mundur_dan_bisa_dinonaktifkan(): void
+    {
+        $this->siapkanTugas($this->buatPetugas(), self::SABTU);
+        $this->travelTo(now()->addDays(3));
+
+        Pengaturan::query()->where('kunci', 'denda.berlaku_mulai')->update(['nilai' => json_encode('2026-11-22')]);
+        $this->proses()->assertJsonPath('data.diterbitkan', 0);
+
+        Pengaturan::query()->where('kunci', 'denda.berlaku_mulai')->update(['nilai' => json_encode('2026-11-01')]);
+        Pengaturan::query()->updateOrCreate(['kunci' => 'denda.tidak_hadir'], ['nilai' => 0]);
+        $this->proses()->assertJsonPath('data.diterbitkan', 0)->assertJsonPath('data.nominal', 0);
+
+        Pengaturan::query()->where('kunci', 'denda.tidak_hadir')->update(['nilai' => json_encode(15000)]);
+        $this->proses()->assertJsonPath('data.diterbitkan', 1)->assertJsonPath('data.nominal', 15000);
+    }
+
+    public function test_bayar_denda_masuk_kas_dan_tidak_bisa_dua_kali(): void
+    {
+        $this->siapkanTugas($this->buatPetugas(['nama' => 'Budi']), self::SABTU);
+        $this->travelTo(now()->addDays(2));
+        $this->proses();
+        $denda = DendaPetugas::query()->sole();
+
+        $this->postJson("/api/v1/admin/denda/{$denda->id}/bayar")->assertOk()
+            ->assertJsonPath('data.status', 'lunas')
+            ->assertJsonPath('data.kas.nomor', 'KM-2026-000001');
+
+        $kas = KasTransaksi::query()->with('kategori')->sole();
+        $this->assertSame('Denda petugas', $kas->kategori->nama);
+        $this->assertSame('denda', $kas->sumber->value);
+        $this->assertSame(10000, $kas->nominal);
+        $this->getJson('/api/v1/admin/kas/saldo')->assertJsonPath('data.saldo', 10000);
+
+        $this->assertError($this->postJson("/api/v1/admin/denda/{$denda->id}/bayar"), 409, 'DENDA_SUDAH_DIPROSES');
+        $this->assertError($this->postJson("/api/v1/admin/denda/{$denda->id}/bebaskan", ['alasan' => 'x']), 409, 'DENDA_SUDAH_DIPROSES');
+    }
+
+    public function test_bebaskan_denda_wajib_alasan(): void
+    {
+        $this->siapkanTugas($this->buatPetugas(), self::SABTU);
+        $this->travelTo(now()->addDays(2));
+        $this->proses();
+        $denda = DendaPetugas::query()->sole();
+
+        $this->assertError($this->postJson("/api/v1/admin/denda/{$denda->id}/bebaskan"), 422, 'VALIDASI_GAGAL');
+        $this->postJson("/api/v1/admin/denda/{$denda->id}/bebaskan", ['alasan' => 'Sakit, ada surat dokter'])->assertOk()
+            ->assertJsonPath('data.status', 'dibebaskan')
+            ->assertJsonPath('data.alasan_bebas', 'Sakit, ada surat dokter');
+        $this->assertSame(0, KasTransaksi::query()->count());
+    }
+
+    public function test_petugas_melihat_dendanya_dan_admin_di_dashboard_serta_laporan(): void
+    {
+        $budi = $this->buatPetugas(['nama' => 'Budi']);
+        $this->siapkanTugas($budi, self::SABTU);
+        $header = $this->loginMobile($budi);
+        $this->travelTo(now()->addDays(2));
+        $this->artisan('jimpitan:terbitkan-denda')->assertSuccessful();
+
+        $this->lupakanAutentikasi();
+        $this->withHeaders($header)->getJson('/api/v1/mobile/denda')->assertOk()
+            ->assertJsonPath('data.total_belum_dibayar', 10000)
+            ->assertJsonCount(1, 'data.denda');
+
+        $this->lupakanAutentikasi();
+        $this->actingAs($this->admin);
+        $this->getJson('/api/v1/admin/dashboard')->assertOk()
+            ->assertJsonPath('data.perlu_tindakan.denda_belum_dibayar', 1)
+            ->assertJsonPath('data.perlu_tindakan.total_denda_belum_dibayar', 10000);
+        $this->getJson('/api/v1/admin/laporan/petugas?dari=2026-11-01&sampai=2026-11-30')->assertOk()
+            ->assertJsonPath('data.baris.0.tidak_hadir', 1)
+            ->assertJsonPath('data.baris.0.denda', 10000)
+            ->assertJsonPath('data.baris.0.denda_belum_dibayar', 10000);
+    }
+
+    public function test_nominal_denda_bisa_diubah_lewat_pengaturan(): void
+    {
+        $this->actingAs($this->admin = $this->buatAdmin());
+
+        $this->putJson('/api/v1/admin/pengaturan', ['pengaturan' => [['kunci' => 'denda.tidak_hadir', 'nilai' => 5000]]])->assertOk()
+            ->assertJsonFragment(['kunci' => 'denda.tidak_hadir', 'nilai' => 5000]);
+        $this->assertError($this->putJson('/api/v1/admin/pengaturan', ['pengaturan' => [['kunci' => 'denda.tidak_hadir', 'nilai' => -1]]]), 422, 'VALIDASI_GAGAL');
+    }
+}

@@ -117,6 +117,9 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | GET | `/tugas` | Daftar tugas (filter status) |
 | GET | `/tugas/{id}` | Detail tugas + jadwal/absensi + rekap + pencatatan |
 | GET/POST | `/tugas/{id}/verifikasi` | Riwayat / keputusan `{keputusan: disetujui\|ditolak, uang_diterima_admin?, catatan?}` → tugas + verifikasi + kas |
+| GET | `/denda?status=&petugas_id=&periode_id=` | Daftar denda + `meta.ringkasan` (jumlah & total belum dibayar, total lunas) (K-37) |
+| POST | `/denda/proses` | Terbitkan denda yang jatuh tempo sekarang → `{diterbitkan, nominal}` |
+| POST | `/denda/{id}/bayar` `{tanggal?}` / `/denda/{id}/bebaskan` `{alasan}` | Lunas (→ kas masuk "Denda petugas") / dibebaskan |
 | GET | `/pantau?periode_id=&tanggal=` | Ringkasan semua regu pada satu tanggal: anggota, rumah sudah/belum ditarik + pencatat, total regu, setoran (K-36). Dipanggil berkala ±10 dtk |
 | GET/POST | `/setoran-regu` | Daftar / buat setoran gabungan `{periode_id, tanggal_tugas, zona_id\|null, tugas_ids[], uang_diterima_admin, catatan?}` → satu kas masuk (K-35) |
 | GET | `/setoran-regu/{id}` | Detail setoran + rincian per petugas + kas |
@@ -146,6 +149,7 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | POST | `/sync/push` | Batch pencatatan & absensi offline, maks 200 item (lihat §6) |
 | POST | `/absensi/masuk`, `/absensi/pulang` | **Online**: `{jadwal_id, id?, waktu_perangkat?}` — waktu resmi = waktu server. Hanya pada tanggal tugas atau sehari sesudahnya |
 | GET | `/tugas/{id}/rekap` | Rekap tugas sendiri + `verifikasi_terakhir` (alasan bila ditolak) |
+| GET | `/denda` | Denda milik petugas + `total_belum_dibayar` |
 | GET | `/tugas/{id}/regu` | Ringkasan regu tugas ini: anggota & total, rumah sudah/belum ditarik + pencatat, total regu, status regu, setoran (K-36). Dipanggil berkala ±15 dtk |
 | POST | `/tugas/{id}/serahkan` | `{uang_diserahkan, jumlah_pencatatan, catatan?}`. Syarat: sudah absen pulang; `jumlah_pencatatan` = jumlah di server (`409 DATA_BELUM_TERSINKRON`); catatan wajib bila uang ≠ total tercatat |
 

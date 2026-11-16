@@ -31,6 +31,16 @@ final class DaftarPengaturan
                 'bawaan' => 2000,
                 'keterangan' => 'Nominal default (rupiah) yang diusulkan saat menambah rumah baru.',
             ],
+            'denda.tidak_hadir' => [
+                'aturan' => ['required', 'integer', 'min:0', 'max:1000000'],
+                'bawaan' => 10000,
+                'keterangan' => 'Denda (rupiah) untuk petugas yang tidak hadir pada jadwalnya. Isi 0 untuk menonaktifkan.',
+            ],
+            'denda.berlaku_mulai' => [
+                'aturan' => ['present', 'nullable', 'date_format:Y-m-d'],
+                'bawaan' => null,
+                'keterangan' => 'Tanggal jadwal pertama yang dapat dikenai denda (denda tidak berlaku mundur).',
+            ],
             'mobile.versi_minimum' => [
                 'aturan' => ['required', 'string', 'regex:/^\d+\.\d+\.\d+$/'],
                 'bawaan' => '1.0.0',

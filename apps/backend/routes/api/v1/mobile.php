@@ -3,6 +3,7 @@
 use App\Core\Http\Controllers\UmumController;
 use App\Modules\Absensi\Http\Controllers\MobileAbsensiController;
 use App\Modules\Auth\Http\Controllers\MobileAuthController;
+use App\Modules\Denda\Http\Controllers\MobileDendaController;
 use App\Modules\Jadwal\Http\Controllers\MobileTugasController;
 use App\Modules\Regu\Http\Controllers\MobileReguController;
 use App\Modules\Sinkronisasi\Http\Controllers\SinkronisasiController;
@@ -38,6 +39,8 @@ Route::middleware(['auth:sanctum', 'peran:petugas', 'perangkat.aktif', 'akun.sia
     // AP-08 Rekap & penyerahan tugas
     Route::get('tugas/{tugas}/rekap', [MobileTugasController::class, 'rekap'])->name('tugas.rekap');
     Route::post('tugas/{tugas}/serahkan', [MobileTugasController::class, 'serahkan'])->name('tugas.serahkan');
+
+    Route::get('denda', [MobileDendaController::class, 'index'])->name('denda');
 
     // Regu: anggota, rumah sudah/belum ditarik, total regu (K-36)
     Route::get('tugas/{tugas}/regu', [MobileReguController::class, 'show'])->name('tugas.regu');

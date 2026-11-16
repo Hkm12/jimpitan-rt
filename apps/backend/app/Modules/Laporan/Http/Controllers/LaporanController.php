@@ -173,6 +173,14 @@ class LaporanController extends Controller
             ->get(['t.petugas_id', DB::raw('sum(v.uang_diterima_admin) as uang_diterima'), DB::raw('sum(v.selisih) as selisih')])
             ->keyBy('petugas_id');
 
+        $denda = DB::table('denda_petugas')
+            ->whereBetween('tanggal_tugas', [$data['dari'], $data['sampai']])
+            ->groupBy('petugas_id')
+            ->get(['petugas_id',
+                DB::raw("coalesce(sum(nominal) FILTER (WHERE status <> 'dibebaskan'), 0) as denda"),
+                DB::raw("coalesce(sum(nominal) FILTER (WHERE status = 'belum_dibayar'), 0) as denda_belum_dibayar")])
+            ->keyBy('petugas_id');
+
         $hasil = $baris->map(fn ($b) => [
             'kode_petugas' => $b->kode_petugas,
             'nama' => $b->nama,
@@ -186,12 +194,14 @@ class LaporanController extends Controller
             'uang_diterima_admin' => (int) ($verifikasi[$b->id]->uang_diterima ?? 0),
             'selisih_verifikasi' => (int) ($verifikasi[$b->id]->selisih ?? 0),
             'tugas_diverifikasi' => (int) $b->tugas_diverifikasi,
+            'denda' => (int) ($denda[$b->id]->denda ?? 0),
+            'denda_belum_dibayar' => (int) ($denda[$b->id]->denda_belum_dibayar ?? 0),
         ]);
 
         if ($data['format'] === 'csv') {
             return EksporCsv::respon("petugas-{$data['dari']}-{$data['sampai']}.csv",
                 ['Kode', 'Nama', 'Jadwal', 'Hadir', 'Tidak Hadir', 'Absensi Offline', 'Rumah Dicatat', 'Input Manual',
-                    'Total Tercatat', 'Uang Diterima Admin', 'Selisih Verifikasi', 'Tugas Diverifikasi'],
+                    'Total Tercatat', 'Uang Diterima Admin', 'Selisih Verifikasi', 'Tugas Diverifikasi', 'Denda', 'Denda Belum Dibayar'],
                 $hasil->map(fn ($b) => array_values($b)));
         }
 

@@ -4,6 +4,7 @@ use App\Modules\Absensi\Http\Controllers\AbsensiController;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Auth\Http\Controllers\AdminAuthController;
 use App\Modules\Dashboard\Http\Controllers\DashboardController;
+use App\Modules\Denda\Http\Controllers\DendaController;
 use App\Modules\Jadwal\Http\Controllers\JadwalController;
 use App\Modules\Jadwal\Http\Controllers\TugasController;
 use App\Modules\Jimpitan\Http\Controllers\PencatatanController;
@@ -100,6 +101,12 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     Route::get('setoran-regu', [SetoranReguController::class, 'index'])->name('setoran-regu.index');
     Route::post('setoran-regu', [SetoranReguController::class, 'store'])->name('setoran-regu.store');
     Route::get('setoran-regu/{setoran}', [SetoranReguController::class, 'show'])->name('setoran-regu.show');
+
+    // Denda petugas tidak hadir (K-37)
+    Route::get('denda', [DendaController::class, 'index'])->name('denda.index');
+    Route::post('denda/proses', [DendaController::class, 'proses'])->name('denda.proses');
+    Route::post('denda/{denda}/bayar', [DendaController::class, 'bayar'])->name('denda.bayar');
+    Route::post('denda/{denda}/bebaskan', [DendaController::class, 'bebaskan'])->name('denda.bebaskan');
 
     // WA-11 Kas masuk & keluar
     Route::get('kategori-kas', [KategoriKasController::class, 'index'])->name('kategori-kas.index');

@@ -5,6 +5,7 @@ use App\Core\Exceptions\PenerjemahException;
 use App\Core\Http\Middleware\PastikanAkunSiap;
 use App\Core\Http\Middleware\PastikanPeran;
 use App\Core\Http\Middleware\PastikanPerangkatAktif;
+use App\Modules\Denda\Console\TerbitkanDendaCommand;
 use App\Modules\Periode\Console\BuatPeriodeCommand;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([
         BuatPeriodeCommand::class,
+        TerbitkanDendaCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         // Web Admin memakai cookie sesi Sanctum dari domain yang sama (A-62).
