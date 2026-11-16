@@ -61,7 +61,7 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | 419 | `CSRF_TIDAK_VALID` | Token CSRF Web Admin kedaluwarsa |
 | 403 | `AKSES_DITOLAK`, `PERAN_TIDAK_SESUAI` | Tidak berhak; petugas mencoba login web |
 | 404 | `TIDAK_DITEMUKAN` | Data tidak ada atau bukan milik pengguna |
-| 409 | `KONFLIK_STATUS`, `PERIODE_DITUTUP`, `TUGAS_TERKUNCI`, `PERANGKAT_LAIN_AKTIF`, `ZONA_MASIH_DIPAKAI` | Aksi tidak sesuai status/aturan saat ini |
+| 409 | `PERIODE_DITUTUP`, `TUGAS_TERKUNCI`, `PERANGKAT_LAIN_AKTIF`, `ZONA_MASIH_DIPAKAI`, `KAS_BUKAN_DRAFT`, `KAS_SUDAH_DIBALIK`, `TUGAS_BELUM_DISERAHKAN`, `MASIH_ADA_KONFLIK`, … | Aksi tidak sesuai status/aturan saat ini |
 | 422 | `VALIDASI_GAGAL` | Validasi field |
 | 426 | `VERSI_APLIKASI_USANG` | Versi Android di bawah minimum |
 | 429 | `TERLALU_BANYAK_PERMINTAAN` | Rate limit |
@@ -88,17 +88,19 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | POST | `/auth/login`, `/auth/logout` | Login/logout sesi |
 | GET | `/auth/saya` | Profil akun |
 | PUT | `/auth/password` | Ganti password |
-| GET | `/dashboard` | Ringkasan |
+| GET | `/dashboard` | Saldo & kas bulan ini, progres periode berjalan, hal yang perlu tindakan, tren 8 periode |
 | CRUD | `/admin-pengguna` | Akun Super Admin; `POST /admin-pengguna/{id}/reset-password` |
 | CRUD | `/petugas` | Akun petugas; `POST /petugas/{id}/reset-password` |
 | GET/DELETE | `/petugas/{id}/perangkat`, `/perangkat/{id}` | Lihat/cabut perangkat |
 | CRUD | `/zona` | Zona |
-| CRUD | `/rumah` | Rumah; `POST /rumah/impor` (CSV); `GET /rumah/{id}/riwayat-nominal` |
+| CRUD | `/rumah` | Rumah; `GET /rumah/{id}/riwayat-nominal` |
+| POST | `/rumah/impor` | Multipart `berkas` (CSV) + `pratinjau?` → `{dibuat, dilewati, galat, zona_baru}` (A-102) |
 | GET | `/rumah/{id}/qr` | Riwayat QR rumah |
 | POST | `/qr/buat-massal` | Buat QR untuk semua rumah (bukan tidak_aktif) yang belum punya QR aktif |
 | POST | `/rumah/{id}/qr` | Buat/ganti QR (mencabut QR lama) |
 | POST | `/qr/{id}/cabut` | Cabut QR |
-| POST | `/qr/cetak` | PDF label QR (banyak rumah) |
+| GET | `/qr/label` | Data label QR untuk dicetak (`zona_id?`, `rumah_id[]?`, `belum_dicetak?`) (A-98) |
+| POST | `/qr/tandai-dicetak` | `{qr_id: []}` |
 | GET/POST | `/periode` | Daftar (dengan ringkasan) / buat periode `{tanggal?}` (idempoten) |
 | GET | `/periode/{id}` | Detail + ringkasan (jumlah tercatat, total, konflik) |
 | POST | `/periode/{id}/tutup` | Tutup periode (semua tugas diverifikasi/dibatalkan & tanpa konflik) |
@@ -113,15 +115,17 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | POST | `/pencatatan/{id}/selesaikan-konflik` | Pilih pencatatan yang berlaku |
 | GET | `/tugas` | Daftar tugas (filter status) |
 | GET | `/tugas/{id}` | Detail tugas + jadwal/absensi + rekap + pencatatan |
-| POST | `/tugas/{id}/verifikasi` | *(Tahap 5)* `{keputusan, uang_diterima_admin, catatan}` |
-| CRUD | `/kategori-kas` | Kategori (kategori sistem tidak dapat dihapus) |
-| GET/POST | `/kas` | Daftar/buat draft |
+| GET/POST | `/tugas/{id}/verifikasi` | Riwayat / keputusan `{keputusan: disetujui\|ditolak, uang_diterima_admin?, catatan?}` → tugas + verifikasi + kas |
+| GET/POST/PUT/DELETE | `/kategori-kas` | Kategori (kategori sistem tidak dapat diubah/dihapus; kategori terpakai hanya bisa dinonaktifkan) |
+| GET/POST | `/kas` | Daftar (filter `dari, sampai, jenis, status, sumber, kategori_id, cari`) / buat draft (multipart bila ada `lampiran`) |
+| GET | `/kas/{id}`, `/kas/{id}/lampiran` | Detail / unduh bukti |
 | PUT/DELETE | `/kas/{id}` | Ubah/hapus **hanya draft** |
 | POST | `/kas/{id}/verifikasi` | Draft → diverifikasi |
 | POST | `/kas/{id}/batalkan` | Draft → dibatalkan |
 | POST | `/kas/{id}/balik` | Buat transaksi pembalik (alasan wajib) |
-| GET | `/kas/saldo` | Saldo saat ini |
-| GET | `/laporan/jimpitan`, `/laporan/tunggakan`, `/laporan/petugas`, `/laporan/kas` | Laporan; `?format=pdf\|xlsx` |
+| GET | `/kas/saldo` | Saldo (`sampai?`) |
+| GET | `/laporan/jimpitan?periode_id=` | Rekap per rumah termasuk `tidak_didatangi` |
+| GET | `/laporan/tunggakan`, `/laporan/petugas`, `/laporan/kas` `?dari=&sampai=` | Tunggakan per rumah, kinerja petugas, buku kas + saldo berjalan. Semua laporan mendukung `&format=csv` (A-99) |
 | GET/PUT | `/pengaturan` | Pengaturan; PUT `{pengaturan: [{kunci, nilai}]}` |
 | GET | `/audit-log` | Audit log (read-only) |
 
@@ -137,7 +141,7 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | GET | `/sync/pull?cursor=` | Perubahan data sejak cursor (lihat §6) |
 | POST | `/sync/push` | Batch pencatatan & absensi offline, maks 200 item (lihat §6) |
 | POST | `/absensi/masuk`, `/absensi/pulang` | **Online**: `{jadwal_id, id?, waktu_perangkat?}` — waktu resmi = waktu server. Hanya pada tanggal tugas atau sehari sesudahnya |
-| GET | `/tugas/{id}/rekap` | Rekap tugas sendiri |
+| GET | `/tugas/{id}/rekap` | Rekap tugas sendiri + `verifikasi_terakhir` (alasan bila ditolak) |
 | POST | `/tugas/{id}/serahkan` | `{uang_diserahkan, jumlah_pencatatan, catatan?}`. Syarat: sudah absen pulang; `jumlah_pencatatan` = jumlah di server (`409 DATA_BELUM_TERSINKRON`); catatan wajib bila uang ≠ total tercatat |
 
 ## 6. Kontrak sinkronisasi

@@ -2,9 +2,12 @@
 
 namespace App\Modules\QrRumah\Http\Controllers;
 
+use App\Core\Audit\AuditLogger;
 use App\Core\Exceptions\AturanBisnisException;
 use App\Core\Http\Controllers\Controller;
 use App\Core\Http\Responses\ApiResponse;
+use App\Core\Support\WaktuServer;
+use App\Modules\Pengaturan\Support\DaftarPengaturan;
 use App\Modules\QrRumah\Actions\BuatQrRumahAction;
 use App\Modules\QrRumah\Actions\CabutQrRumahAction;
 use App\Modules\QrRumah\Enums\StatusQr;
@@ -16,7 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-/** WA-08: Pengelolaan QR rumah. Cetak label PDF dikerjakan di Tahap 3 (Web Admin). */
+/** WA-08: Pengelolaan QR rumah. Label dicetak dari Web Admin memakai data endpoint label (A-98). */
 class QrRumahController extends Controller
 {
     public function riwayat(Rumah $rumah): JsonResponse
@@ -51,6 +54,55 @@ class QrRumahController extends Controller
             'jumlah_dibuat' => $hasil->count(),
             'qr' => QrRumahResource::collection($hasil)->resolve($request),
         ], 201);
+    }
+
+    /**
+     * Data label QR untuk dicetak dari Web Admin (A-98): kode, alamat, zona, isi QR.
+     * Filter: zona_id, rumah_id[] (default: semua QR aktif).
+     */
+    public function label(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'zona_id' => ['sometimes', 'uuid'],
+            'rumah_id' => ['sometimes', 'array', 'max:500'],
+            'rumah_id.*' => ['uuid'],
+            'belum_dicetak' => ['sometimes', 'boolean'],
+        ]);
+
+        $qr = QrRumah::query()->with('rumah.zona')
+            ->where('status', StatusQr::Aktif->value)
+            ->whereHas('rumah', fn ($q) => $q
+                ->when($data['zona_id'] ?? null, fn ($q, $v) => $q->where('zona_id', $v))
+                ->when($data['rumah_id'] ?? null, fn ($q, $v) => $q->whereIn('id', $v)))
+            ->when($request->boolean('belum_dicetak'), fn ($q) => $q->whereNull('dicetak_at'))
+            ->get()
+            ->sortBy(fn (QrRumah $q) => $q->rumah->kode_rumah)
+            ->values();
+
+        return ApiResponse::data([
+            'rt' => DaftarPengaturan::ambil('rt.nama'),
+            'label' => $qr->map(fn (QrRumah $q) => [
+                'qr_id' => $q->id,
+                'rumah_id' => $q->rumah_id,
+                'kode_rumah' => $q->rumah->kode_rumah,
+                'alamat' => $q->rumah->alamat,
+                'zona' => $q->rumah->zona?->nama,
+                'versi' => $q->versi,
+                'isi_qr' => $q->isiQr(),
+                'dicetak_at' => WaktuServer::iso($q->dicetak_at),
+            ]),
+        ]);
+    }
+
+    public function tandaiDicetak(Request $request): JsonResponse
+    {
+        $data = $request->validate(['qr_id' => ['required', 'array', 'min:1', 'max:500'], 'qr_id.*' => ['uuid']]);
+
+        $jumlah = QrRumah::query()->whereIn('id', $data['qr_id'])->where('status', StatusQr::Aktif->value)
+            ->update(['dicetak_at' => now(), 'updated_at' => now()]);
+        AuditLogger::catat('qr.dicetak', 'qr_rumah', null, ['jumlah' => $jumlah]);
+
+        return ApiResponse::data(['jumlah' => $jumlah]);
     }
 
     public function cabut(Request $request, QrRumah $qr, CabutQrRumahAction $cabutQr): JsonResponse

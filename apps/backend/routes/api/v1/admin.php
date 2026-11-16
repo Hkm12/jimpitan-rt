@@ -3,9 +3,13 @@
 use App\Modules\Absensi\Http\Controllers\AbsensiController;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Auth\Http\Controllers\AdminAuthController;
+use App\Modules\Dashboard\Http\Controllers\DashboardController;
 use App\Modules\Jadwal\Http\Controllers\JadwalController;
 use App\Modules\Jadwal\Http\Controllers\TugasController;
 use App\Modules\Jimpitan\Http\Controllers\PencatatanController;
+use App\Modules\Kas\Http\Controllers\KasController;
+use App\Modules\Kas\Http\Controllers\KategoriKasController;
+use App\Modules\Laporan\Http\Controllers\LaporanController;
 use App\Modules\Pengaturan\Http\Controllers\PengaturanController;
 use App\Modules\Pengguna\Http\Controllers\PerangkatController;
 use App\Modules\Pengguna\Http\Controllers\PetugasController;
@@ -14,6 +18,7 @@ use App\Modules\Periode\Http\Controllers\PeriodeController;
 use App\Modules\QrRumah\Http\Controllers\QrRumahController;
 use App\Modules\Rumah\Http\Controllers\RumahController;
 use App\Modules\Rumah\Http\Controllers\ZonaController;
+use App\Modules\Verifikasi\Http\Controllers\VerifikasiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -32,6 +37,9 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     Route::put('auth/password', [AdminAuthController::class, 'gantiPassword'])
         ->middleware('throttle:login')->name('auth.password');
 
+    // WA-02 Dashboard
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
     // WA-05 Super Admin
     Route::apiResource('admin-pengguna', SuperAdminController::class)->parameters(['admin-pengguna' => 'pengguna']);
     Route::post('admin-pengguna/{pengguna}/reset-password', [SuperAdminController::class, 'resetPassword'])->name('admin-pengguna.reset-password');
@@ -44,6 +52,7 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
 
     // WA-03 Zona & rumah
     Route::apiResource('zona', ZonaController::class)->except('show')->parameters(['zona' => 'zona']);
+    Route::post('rumah/impor', [RumahController::class, 'impor'])->name('rumah.impor');
     Route::apiResource('rumah', RumahController::class)->parameters(['rumah' => 'rumah']);
     Route::get('rumah/{rumah}/riwayat-nominal', [RumahController::class, 'riwayatNominal'])->name('rumah.riwayat-nominal');
 
@@ -51,6 +60,8 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     Route::get('rumah/{rumah}/qr', [QrRumahController::class, 'riwayat'])->name('qr.riwayat');
     Route::post('rumah/{rumah}/qr', [QrRumahController::class, 'buat'])->name('qr.buat');
     Route::post('qr/buat-massal', [QrRumahController::class, 'buatMassal'])->name('qr.buat-massal');
+    Route::get('qr/label', [QrRumahController::class, 'label'])->name('qr.label');
+    Route::post('qr/tandai-dicetak', [QrRumahController::class, 'tandaiDicetak'])->name('qr.tandai-dicetak');
     Route::post('qr/{qr}/cabut', [QrRumahController::class, 'cabut'])->name('qr.cabut');
 
     // WA-09 Periode jimpitan mingguan
@@ -68,6 +79,10 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     Route::get('tugas', [TugasController::class, 'index'])->name('tugas.index');
     Route::get('tugas/{tugas}', [TugasController::class, 'show'])->name('tugas.show');
 
+    // WA-10 Verifikasi hasil tugas
+    Route::get('tugas/{tugas}/verifikasi', [VerifikasiController::class, 'riwayat'])->name('tugas.verifikasi.riwayat');
+    Route::post('tugas/{tugas}/verifikasi', [VerifikasiController::class, 'verifikasi'])->name('tugas.verifikasi');
+
     // WA-07 Absensi
     Route::get('absensi', [AbsensiController::class, 'index'])->name('absensi.index');
     Route::post('absensi/{absensi}/konfirmasi', [AbsensiController::class, 'konfirmasi'])->name('absensi.konfirmasi');
@@ -77,6 +92,24 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     Route::get('pencatatan/{pencatatan}', [PencatatanController::class, 'show'])->name('pencatatan.show');
     Route::post('pencatatan/{pencatatan}/batalkan', [PencatatanController::class, 'batalkan'])->name('pencatatan.batalkan');
     Route::post('pencatatan/{pencatatan}/selesaikan-konflik', [PencatatanController::class, 'selesaikanKonflik'])->name('pencatatan.selesaikan-konflik');
+
+    // WA-11 Kas masuk & keluar
+    Route::get('kategori-kas', [KategoriKasController::class, 'index'])->name('kategori-kas.index');
+    Route::post('kategori-kas', [KategoriKasController::class, 'store'])->name('kategori-kas.store');
+    Route::put('kategori-kas/{kategori}', [KategoriKasController::class, 'update'])->name('kategori-kas.update');
+    Route::delete('kategori-kas/{kategori}', [KategoriKasController::class, 'destroy'])->name('kategori-kas.destroy');
+    Route::get('kas/saldo', [KasController::class, 'saldo'])->name('kas.saldo');
+    Route::apiResource('kas', KasController::class)->parameters(['kas' => 'kas']);
+    Route::post('kas/{kas}/verifikasi', [KasController::class, 'verifikasi'])->name('kas.verifikasi');
+    Route::post('kas/{kas}/batalkan', [KasController::class, 'batalkan'])->name('kas.batalkan');
+    Route::post('kas/{kas}/balik', [KasController::class, 'balik'])->name('kas.balik');
+    Route::get('kas/{kas}/lampiran', [KasController::class, 'lampiran'])->name('kas.lampiran');
+
+    // WA-12 Laporan (?format=csv untuk ekspor)
+    Route::get('laporan/jimpitan', [LaporanController::class, 'jimpitan'])->name('laporan.jimpitan');
+    Route::get('laporan/tunggakan', [LaporanController::class, 'tunggakan'])->name('laporan.tunggakan');
+    Route::get('laporan/petugas', [LaporanController::class, 'petugas'])->name('laporan.petugas');
+    Route::get('laporan/kas', [LaporanController::class, 'kas'])->name('laporan.kas');
 
     // WA-13 Pengaturan & audit log
     Route::get('pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');

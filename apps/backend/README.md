@@ -4,9 +4,9 @@ Backend REST API untuk Jimpitan RT. Sumber kebenaran untuk semua aturan bisnis.
 
 | | |
 |---|---|
-| **Status** | Tahap 1 (fondasi) & Tahap 2 (operasional) selesai |
+| **Status** | Tahap 1, 2, dan 5 selesai — seluruh API untuk Web Admin & Android tersedia |
 | **Teknologi** | PHP 8.3+, Laravel 13, Laravel Sanctum 4, PostgreSQL 16 |
-| **Tes** | 97 tes fitur (PHPUnit) memakai PostgreSQL |
+| **Tes** | 118 tes fitur (PHPUnit) memakai PostgreSQL |
 
 ## Menjalankan di lokal
 
@@ -78,7 +78,11 @@ app/
     ├── Jadwal/                   # Jadwal, tugas, rekap & penyerahan tugas
     ├── Absensi/                  # Absen online/offline, konfirmasi Admin
     ├── Jimpitan/                 # Pencatatan: aturan status/nominal, konflik, pembatalan
-    └── Sinkronisasi/             # Pull inkremental & push idempoten Android
+    ├── Sinkronisasi/             # Pull inkremental & push idempoten Android
+    ├── Verifikasi/               # Verifikasi tugas → kas masuk otomatis
+    ├── Kas/                      # Buku kas, kategori, pembalikan, lampiran, saldo
+    ├── Laporan/                  # Laporan JSON + ekspor CSV
+    └── Dashboard/                # Ringkasan Web Admin
         (setiap modul: Http/{Controllers,Requests,Resources}, Models, Actions, Enums, Support)
 routes/api.php                    # /api/v1 → api/v1/admin.php & api/v1/mobile.php
 database/migrations/              # Diterjemahkan dari docs/database/schema-draft.sql
@@ -139,6 +143,17 @@ Konvensi umum (format respons, error, paginasi) ada di [`docs/05-api-konvensi.md
 | `POST absensi/masuk`, `POST absensi/pulang` | Absensi online (waktu server) |
 | `GET tugas/{id}/rekap`, `POST tugas/{id}/serahkan` | Rekap & penyerahan tugas |
 
+### Tambahan Tahap 5
+
+| Endpoint (Web Admin) | Fungsi |
+|----------------------|--------|
+| `GET dashboard` | Ringkasan dashboard |
+| `GET/POST tugas/{id}/verifikasi` | Riwayat & keputusan verifikasi |
+| `kategori-kas` (GET/POST/PUT/DELETE) | Kategori kas |
+| `kas` (CRUD draft), `GET kas/saldo`, `POST kas/{id}/verifikasi\|batalkan\|balik`, `GET kas/{id}/lampiran` | Buku kas |
+| `GET laporan/jimpitan\|tunggakan\|petugas\|kas` (+ `format=csv`) | Laporan |
+| `POST rumah/impor`, `GET qr/label`, `POST qr/tandai-dicetak` | Impor rumah & cetak QR |
+
 ## Alur login Web Admin (SPA)
 
 1. `GET /sanctum/csrf-cookie` mengirim cookie `XSRF-TOKEN`.
@@ -162,4 +177,7 @@ Konvensi umum (format respons, error, paginasi) ada di [`docs/05-api-konvensi.md
 | Waktu absensi dari server; offline = estimasi + perlu tinjauan (K-30, K-32) | `CatatAbsensiAction` |
 | Pencatatan terkunci setelah tugas diserahkan (A-27) | `TerimaPencatatanAction`, `SerahkanTugasAction` |
 | Waktu disimpan UTC | Trait `SimpanWaktuUtc` di semua model |
+| Verifikasi wajib sebelum masuk kas; kas = uang yang benar-benar diterima (K-14, A-32) | `VerifikasiTugasAction` |
+| Kas terverifikasi tidak bisa dihapus/diubah; koreksi via pembalik (K-20, A-30) | Trigger PostgreSQL + `UbahStatusKasAction` |
+| Satu tugas maks satu kas masuk, satu transaksi maks dibalik sekali | UNIQUE constraint |
 | Minimal satu Super Admin aktif (R-29) | `UbahStatusSuperAdminAction` |

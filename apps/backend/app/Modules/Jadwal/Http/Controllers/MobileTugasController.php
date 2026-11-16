@@ -16,6 +16,7 @@ use App\Modules\Jadwal\Support\RekapTugas;
 use App\Modules\Periode\Enums\StatusPeriode;
 use App\Modules\Periode\Http\Resources\PeriodeResource;
 use App\Modules\Periode\Models\PeriodeJimpitan;
+use App\Modules\Verifikasi\Models\VerifikasiTugas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -50,10 +51,18 @@ class MobileTugasController extends Controller
     public function rekap(Request $request, TugasPetugas $tugas): JsonResponse
     {
         $this->pastikanMilikSendiri($request, $tugas);
+        $terakhir = VerifikasiTugas::query()->where('tugas_id', $tugas->id)->latest('created_at')->first();
 
         return ApiResponse::data([
             'tugas' => (new TugasResource($tugas))->resolve($request),
             'rekap' => RekapTugas::hitung($tugas),
+            // Alasan penolakan / hasil verifikasi terakhir agar petugas tahu yang harus diperbaiki.
+            'verifikasi_terakhir' => $terakhir === null ? null : [
+                'keputusan' => $terakhir->keputusan->value,
+                'catatan' => $terakhir->catatan,
+                'uang_diterima_admin' => $terakhir->uang_diterima_admin,
+                'created_at' => WaktuServer::iso($terakhir->created_at),
+            ],
         ]);
     }
 

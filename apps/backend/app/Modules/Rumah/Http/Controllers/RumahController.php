@@ -6,6 +6,7 @@ use App\Core\Audit\AuditLogger;
 use App\Core\Http\Controllers\Controller;
 use App\Core\Http\Responses\ApiResponse;
 use App\Modules\QrRumah\Actions\CabutQrRumahAction;
+use App\Modules\Rumah\Actions\ImporRumahAction;
 use App\Modules\Rumah\Actions\SimpanRumahAction;
 use App\Modules\Rumah\Enums\StatusHunian;
 use App\Modules\Rumah\Http\Requests\SimpanRumahRequest;
@@ -74,6 +75,19 @@ class RumahController extends Controller
         });
 
         return ApiResponse::kosong();
+    }
+
+    /** Impor CSV (A-86). `pratinjau=1` hanya memeriksa tanpa menyimpan. */
+    public function impor(Request $request, ImporRumahAction $impor): JsonResponse
+    {
+        $data = $request->validate([
+            'berkas' => ['required', 'file', 'mimes:csv,txt', 'max:1024'],
+            'pratinjau' => ['sometimes', 'boolean'],
+        ]);
+
+        $hasil = $impor($data['berkas']->get(), $request->boolean('pratinjau'), $request->user());
+
+        return ApiResponse::data($hasil, $hasil['galat'] === [] ? 200 : 422);
     }
 
     public function riwayatNominal(Rumah $rumah): JsonResponse

@@ -183,6 +183,16 @@ Jika ada perubahan, perbarui dokumen ini terlebih dahulu, lalu sesuaikan dokumen
 | A-96 | Pencatatan petugas lain dikirim ke HP hanya sebagai penanda "rumah sudah dicatat" (tanpa nominal), agar petugas mendapat peringatan sebelum mencatat ganda. |
 | A-97 | Scheduler `jimpitan:buat-periode` berjalan setiap hari pukul 00:05 WIB dan membuat periode minggu ini serta minggu depan bila belum ada. |
 
+### Teknis Tahap 5 (verifikasi, kas, laporan)
+
+| Kode | Asumsi |
+|------|--------|
+| A-98 | Label QR dan laporan **dicetak dari Web Admin** (tampilan cetak browser → "Simpan sebagai PDF"). Backend menyediakan data JSON (`/qr/label`, `/laporan/*`) sehingga server STB tidak perlu pustaka PDF yang berat. |
+| A-99 | Ekspor laporan berformat **CSV** (`?format=csv`) dengan pemisah titik koma dan BOM UTF-8 agar langsung rapi di Excel berbahasa Indonesia. Teks yang diawali `= + - @` diberi tanda kutip untuk mencegah formula injection. |
+| A-100 | Saat verifikasi, total tercatat **dihitung ulang** dari pencatatan aktif terkini. Persetujuan ditolak jika masih ada pencatatan konflik pada tugas. Jika uang diterima = 0, tugas tetap diverifikasi tanpa membuat transaksi kas. Kas jimpitan bertanggal hari verifikasi. |
+| A-101 | Nomor kas berurutan per jenis per tahun (`KM-2026-000001`, `KK-2026-000001`). Draft boleh diubah, dibatalkan, atau dihapus. Transaksi pembalik tidak dapat dibalik lagi, dan satu transaksi hanya bisa dibalik sekali. Lampiran (JPG/PNG/PDF ≤ 5 MB) disimpan privat dan hanya bisa diunduh lewat API. |
+| A-102 | Impor rumah CSV bersifat **semua-atau-tidak**: bila ada baris galat, tidak ada yang disimpan. Kode rumah yang sudah ada dilewati, zona dibuat otomatis berdasarkan nama, nominal kosong memakai nominal default pengaturan, maksimal 2.000 baris. |
+
 ---
 
 ## 3. Di luar cakupan tahap pertama
@@ -204,7 +214,7 @@ Jika ada perubahan, perbarui dokumen ini terlebih dahulu, lalu sesuaikan dokumen
 | ~~T-01~~ | ✅ Terjawab: absensi boleh offline → K-32. | — |
 | ~~T-02~~ | ✅ Terjawab: GPS tidak dipakai → K-33. | — |
 | T-03 | Bagaimana pelunasan tunggakan minggu lalu dicatat? Apakah boleh dibayar di minggu berikutnya sebagai item terpisah? | Skema pencatatan (tahap 2) |
-| T-04 | Format laporan apa yang dibutuhkan (PDF, Excel, cetak)? Apakah ada format laporan RT/RW yang sudah baku? | Modul laporan |
+| T-04 | Format laporan apa yang dibutuhkan? *Sementara dijawab A-98/A-99 (cetak/PDF dari browser + CSV). Jika ada format baku RT/RW, laporan dapat disesuaikan.* | Modul laporan |
 | T-05 | Apa merek/tipe STB dan spesifikasinya (CPU, RAM, storage)? | Rencana deploy |
 | T-06 | Apakah sudah memiliki domain sendiri (untuk Cloudflare Tunnel)? | Infrastruktur |
 | T-07 | Berapa perkiraan jumlah rumah dan jumlah petugas? | Uji kapasitas, desain UI daftar |

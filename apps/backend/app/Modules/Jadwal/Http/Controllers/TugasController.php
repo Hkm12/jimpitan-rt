@@ -10,6 +10,8 @@ use App\Modules\Jadwal\Http\Resources\TugasResource;
 use App\Modules\Jadwal\Models\TugasPetugas;
 use App\Modules\Jadwal\Support\RekapTugas;
 use App\Modules\Jimpitan\Http\Resources\PencatatanResource;
+use App\Modules\Verifikasi\Http\Resources\VerifikasiResource;
+use App\Modules\Verifikasi\Models\VerifikasiTugas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -45,6 +47,9 @@ class TugasController extends Controller
             'jadwal' => (new JadwalResource($tugas->jadwal))->resolve($request),
             'rekap' => RekapTugas::hitung($tugas),
             'pencatatan' => PencatatanResource::collection($pencatatan)->resolve($request),
+            'verifikasi' => VerifikasiResource::collection(
+                VerifikasiTugas::query()->with('admin')->where('tugas_id', $tugas->id)->latest('created_at')->get()
+            )->resolve($request),
         ]);
     }
 }
