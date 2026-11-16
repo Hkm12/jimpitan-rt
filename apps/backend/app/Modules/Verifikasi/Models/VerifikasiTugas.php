@@ -23,7 +23,7 @@ class VerifikasiTugas extends Model
 
     protected $table = 'verifikasi_tugas';
 
-    protected $fillable = ['tugas_id', 'admin_id', 'keputusan', 'total_tercatat', 'uang_diserahkan', 'uang_diterima_admin', 'catatan'];
+    protected $fillable = ['tugas_id', 'admin_id', 'keputusan', 'total_tercatat', 'uang_diserahkan', 'uang_diterima_admin', 'setoran_id', 'catatan'];
 
     protected function casts(): array
     {

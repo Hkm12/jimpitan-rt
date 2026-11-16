@@ -21,6 +21,7 @@ class VerifikasiResource extends JsonResource
             'uang_diserahkan' => $this->uang_diserahkan,
             'uang_diterima_admin' => $this->uang_diterima_admin,
             'selisih' => $this->selisih,
+            'setoran_id' => $this->setoran_id,
             'catatan' => $this->catatan,
             'admin' => $this->whenLoaded('admin', fn () => $this->admin?->nama),
             'created_at' => WaktuServer::iso($this->created_at),

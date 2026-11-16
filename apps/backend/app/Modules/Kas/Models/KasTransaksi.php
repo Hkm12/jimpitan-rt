@@ -30,7 +30,7 @@ class KasTransaksi extends Model
     protected $attributes = ['status' => 'draft'];
 
     protected $fillable = [
-        'nomor', 'tanggal', 'jenis', 'kategori_id', 'nominal', 'keterangan', 'sumber', 'tugas_id', 'membalik_transaksi_id',
+        'nomor', 'tanggal', 'jenis', 'kategori_id', 'nominal', 'keterangan', 'sumber', 'tugas_id', 'setoran_id', 'membalik_transaksi_id',
         'status', 'lampiran_path', 'dibuat_oleh', 'diverifikasi_oleh', 'diverifikasi_at', 'dibatalkan_oleh', 'dibatalkan_at', 'alasan_batal',
     ];
 

@@ -49,6 +49,9 @@ Jika ada perubahan, perbarui dokumen ini terlebih dahulu, lalu sesuaikan dokumen
 | K-30 | Absensi mencatat waktu **masuk** dan **pulang** menggunakan **waktu server**, bukan waktu HP. |
 | K-31 | QR setiap rumah memiliki **token unik yang tidak mudah ditebak**. |
 | K-32 | Absensi **boleh dilakukan saat offline** (jawaban T-01). Mekanismenya mengikuti A-41. |
+| K-34 | **Regu** = semua petugas yang dijadwalkan pada **periode + tanggal + zona yang sama** (mis. Sabtu, Blok A, 5 petugas). Setiap petugas tetap memakai **akun sendiri** agar tercatat rumah mana ditarik siapa. Jadwal tanpa zona membentuk regu "Tanpa zona" per tanggal. |
+| K-35 | **Setoran ke bendahara digabung per regu**: tugas-tugas yang sudah diserahkan dalam satu regu disetujui sekaligus dengan **satu total uang** yang dihitung bendahara dan menghasilkan **satu kas masuk**. Rincian per petugas tetap tersimpan; selisih dicatat per setoran regu. Verifikasi per petugas tetap tersedia (mis. untuk menolak satu petugas). |
+| K-36 | Di HP petugas dan Web Admin tersedia **ringkasan regu**: anggota & total masing-masing, rumah sudah/belum ditarik beserta pencatatnya, dan **total uang regu**, agar regu bisa mencocokkan uang sebelum disetor. Di dalam regu, nominal antaranggota boleh terlihat (merevisi A-96 untuk lingkup regu). Hari penarikan tetap seperti semula (pengguna: "hari tidak usah diubah dulu"). |
 | K-33 | Aplikasi **tidak memakai GPS/lokasi** sama sekali (jawaban T-02): tidak ada pencatatan koordinat, geofence, maupun izin lokasi Android. |
 
 ### Teknologi
@@ -202,6 +205,14 @@ Jika ada perubahan, perbarui dokumen ini terlebih dahulu, lalu sesuaikan dokumen
 | A-105 | Bila edit pencatatan yang sudah ada di server ditolak, aplikasi melakukan pull snapshot penuh untuk memulihkan data server (tidak ada endpoint ambil-satu). |
 | A-106 | APK dibuat oleh CI GitHub Actions (container pengembangan tidak punya Android SDK). Kamera, WorkManager, secure storage, dan SQLCipher di APK **belum diuji di HP sungguhan**. Belum ada PIN/biometrik aplikasi dan ikon khusus. |
 | A-107 | Web Admin mencetak label QR & laporan lewat dialog cetak browser (A-98); dialog cetak/PDF sungguhan belum diuji otomatis, hanya emulasi media print. |
+
+### Fitur regu
+
+| Kode | Asumsi |
+|------|--------|
+| A-108 | "Realtime" diwujudkan dengan **pembaruan berkala**: layar regu di HP ±15 detik dan halaman Pantau Web Admin ±10 detik, ditambah aplikasi **langsung mengirim pencatatan setelah disimpan** bila ada sinyal. Tidak memakai WebSocket agar server STB tetap ringan. |
+| A-109 | Status regu: `berlangsung` → `siap_disetor` (semua anggota sudah menyerahkan) → `sudah_disetor` (semua anggota diverifikasi). Anggota yang sudah siap boleh disetor lebih dulu; sisanya menyusul dalam setoran berikutnya. |
+| A-110 | Rumah dalam ringkasan regu = rumah aktif di zona regu ditambah rumah lain yang kebetulan dicatat anggota regu. Total uang regu = pencatatan aktif milik anggota regu. |
 
 ---
 

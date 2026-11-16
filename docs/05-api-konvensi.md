@@ -117,6 +117,9 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | GET | `/tugas` | Daftar tugas (filter status) |
 | GET | `/tugas/{id}` | Detail tugas + jadwal/absensi + rekap + pencatatan |
 | GET/POST | `/tugas/{id}/verifikasi` | Riwayat / keputusan `{keputusan: disetujui\|ditolak, uang_diterima_admin?, catatan?}` → tugas + verifikasi + kas |
+| GET | `/pantau?periode_id=&tanggal=` | Ringkasan semua regu pada satu tanggal: anggota, rumah sudah/belum ditarik + pencatat, total regu, setoran (K-36). Dipanggil berkala ±10 dtk |
+| GET/POST | `/setoran-regu` | Daftar / buat setoran gabungan `{periode_id, tanggal_tugas, zona_id\|null, tugas_ids[], uang_diterima_admin, catatan?}` → satu kas masuk (K-35) |
+| GET | `/setoran-regu/{id}` | Detail setoran + rincian per petugas + kas |
 | GET/POST/PUT/DELETE | `/kategori-kas` | Kategori (kategori sistem tidak dapat diubah/dihapus; kategori terpakai hanya bisa dinonaktifkan) |
 | GET/POST | `/kas` | Daftar (filter `dari, sampai, jenis, status, sumber, kategori_id, cari`) / buat draft (multipart bila ada `lampiran`) |
 | GET | `/kas/{id}`, `/kas/{id}/lampiran` | Detail / unduh bukti |
@@ -143,6 +146,7 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | POST | `/sync/push` | Batch pencatatan & absensi offline, maks 200 item (lihat §6) |
 | POST | `/absensi/masuk`, `/absensi/pulang` | **Online**: `{jadwal_id, id?, waktu_perangkat?}` — waktu resmi = waktu server. Hanya pada tanggal tugas atau sehari sesudahnya |
 | GET | `/tugas/{id}/rekap` | Rekap tugas sendiri + `verifikasi_terakhir` (alasan bila ditolak) |
+| GET | `/tugas/{id}/regu` | Ringkasan regu tugas ini: anggota & total, rumah sudah/belum ditarik + pencatat, total regu, status regu, setoran (K-36). Dipanggil berkala ±15 dtk |
 | POST | `/tugas/{id}/serahkan` | `{uang_diserahkan, jumlah_pencatatan, catatan?}`. Syarat: sudah absen pulang; `jumlah_pencatatan` = jumlah di server (`409 DATA_BELUM_TERSINKRON`); catatan wajib bila uang ≠ total tercatat |
 
 ## 6. Kontrak sinkronisasi
@@ -235,5 +239,5 @@ Tanpa `cursor`, server mengirim snapshot penuh. Dengan `cursor`, hanya baris yan
 - **Tombstone:** baris dengan `"dihapus": true` harus dihapus dari HP. Ini berlaku untuk rumah yang dihapus atau `tidak_aktif`, QR yang dicabut (tanpa token), dan zona yang dihapus.
 - Cursor baru = waktu mulai request − 60 detik (jeda aman). Baris yang sama bisa terkirim lagi, jadi aplikasi wajib melakukan **upsert**.
 - Jadwal, tugas, absensi, dan pencatatan hanya untuk periode yang berakhir dalam 35 hari terakhir.
-- Pencatatan petugas lain hanya dikirim sebagai penanda "rumah sudah dicatat", tanpa nominal.
+- Pencatatan petugas lain dikirim sebagai penanda "rumah sudah dicatat" beserta `petugas_kode`/`petugas_nama` pencatatnya, tanpa nominal (K-36). Nominal antaranggota regu tersedia lewat `/tugas/{id}/regu`.
 - Data pribadi yang tidak diperlukan petugas (mis. nomor HP warga) tidak dikirim (A-07).

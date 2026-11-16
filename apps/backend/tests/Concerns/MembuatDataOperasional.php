@@ -30,7 +30,7 @@ trait MembuatDataOperasional
     }
 
     /** @return array{jadwal: JadwalPetugas, tugas: TugasPetugas} */
-    protected function siapkanTugas(Petugas $petugas, string $tanggal = self::TANGGAL_TUGAS): array
+    protected function siapkanTugas(Petugas $petugas, string $tanggal = self::TANGGAL_TUGAS, ?string $zonaId = null): array
     {
         $this->admin ??= $this->buatAdmin();
         ['periode' => $periode] = app(BuatPeriodeAction::class)(CarbonImmutable::parse($tanggal));
@@ -39,6 +39,7 @@ trait MembuatDataOperasional
             'periode_id' => $periode->id,
             'petugas_id' => $petugas->id,
             'tanggal_tugas' => $tanggal,
+            'zona_id' => $zonaId,
         ], $this->admin);
 
         return ['jadwal' => $jadwal, 'tugas' => TugasPetugas::query()->where('jadwal_id', $jadwal->id)->sole()];

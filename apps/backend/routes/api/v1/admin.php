@@ -16,6 +16,8 @@ use App\Modules\Pengguna\Http\Controllers\PetugasController;
 use App\Modules\Pengguna\Http\Controllers\SuperAdminController;
 use App\Modules\Periode\Http\Controllers\PeriodeController;
 use App\Modules\QrRumah\Http\Controllers\QrRumahController;
+use App\Modules\Regu\Http\Controllers\PantauReguController;
+use App\Modules\Regu\Http\Controllers\SetoranReguController;
 use App\Modules\Rumah\Http\Controllers\RumahController;
 use App\Modules\Rumah\Http\Controllers\ZonaController;
 use App\Modules\Verifikasi\Http\Controllers\VerifikasiController;
@@ -92,6 +94,12 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     Route::get('pencatatan/{pencatatan}', [PencatatanController::class, 'show'])->name('pencatatan.show');
     Route::post('pencatatan/{pencatatan}/batalkan', [PencatatanController::class, 'batalkan'])->name('pencatatan.batalkan');
     Route::post('pencatatan/{pencatatan}/selesaikan-konflik', [PencatatanController::class, 'selesaikanKonflik'])->name('pencatatan.selesaikan-konflik');
+
+    // Regu: pantau penarikan realtime & setoran gabungan (K-34..K-36)
+    Route::get('pantau', [PantauReguController::class, 'index'])->name('pantau');
+    Route::get('setoran-regu', [SetoranReguController::class, 'index'])->name('setoran-regu.index');
+    Route::post('setoran-regu', [SetoranReguController::class, 'store'])->name('setoran-regu.store');
+    Route::get('setoran-regu/{setoran}', [SetoranReguController::class, 'show'])->name('setoran-regu.show');
 
     // WA-11 Kas masuk & keluar
     Route::get('kategori-kas', [KategoriKasController::class, 'index'])->name('kategori-kas.index');

@@ -23,6 +23,7 @@ class KasResource extends JsonResource
             'keterangan' => $this->keterangan,
             'sumber' => $this->sumber->value,
             'tugas_id' => $this->tugas_id,
+            'setoran_id' => $this->setoran_id,
             'membalik_transaksi_id' => $this->membalik_transaksi_id,
             'transaksi_asal' => $this->whenLoaded('transaksiAsal', fn () => $this->transaksiAsal === null ? null
                 : ['id' => $this->transaksiAsal->id, 'nomor' => $this->transaksiAsal->nomor]),
