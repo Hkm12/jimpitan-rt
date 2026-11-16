@@ -1,0 +1,62 @@
+# ===== Umum =====
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ===== Secret & lingkungan (JANGAN di-commit) =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.age
+*.gpg
+
+# ===== Backend (Laravel) =====
+apps/backend/vendor/
+apps/backend/node_modules/
+apps/backend/public/build/
+apps/backend/public/hot
+apps/backend/public/storage
+apps/backend/storage/*.key
+apps/backend/storage/app/*
+!apps/backend/storage/app/.gitignore
+apps/backend/storage/framework/cache/*
+apps/backend/storage/framework/sessions/*
+apps/backend/storage/framework/views/*
+apps/backend/storage/logs/*
+apps/backend/bootstrap/cache/*.php
+apps/backend/.phpunit.result.cache
+apps/backend/.phpunit.cache/
+
+# ===== Web Admin (React/Vite) =====
+apps/web-admin/node_modules/
+apps/web-admin/dist/
+apps/web-admin/coverage/
+apps/web-admin/*.local
+
+# ===== Mobile (Flutter/Android) =====
+apps/mobile/.dart_tool/
+apps/mobile/.flutter-plugins
+apps/mobile/.flutter-plugins-dependencies
+apps/mobile/.packages
+apps/mobile/build/
+apps/mobile/coverage/
+apps/mobile/android/.gradle/
+apps/mobile/android/local.properties
+apps/mobile/android/key.properties
+apps/mobile/android/app/upload-keystore.jks
+*.jks
+*.keystore
+*.apk
+*.aab
+
+# ===== Infra =====
+infra/backup/*.dump
+infra/backup/*.sql.gz
+infra/**/secrets/
