@@ -6,6 +6,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'Alamat server untuk APK (wajib https), mis. https://xxxx.trycloudflare.com/api/v1. Kosongkan untuk memakai variabel API_BASE_URL.'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -92,7 +97,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: flutter build apk --release --dart-define=API_BASE_URL=${{ vars.API_BASE_URL || 'https://jimpitan.contoh-domain.id/api/v1' }}
+      # Urutan alamat server: isian saat "Run workflow" → variabel repo API_BASE_URL → contoh (tidak bisa dipakai login).
+      - name: Build APK
+        env:
+          ALAMAT_SERVER: ${{ inputs.api_base_url || vars.API_BASE_URL || 'https://jimpitan.contoh-domain.id/api/v1' }}
+        run: |
+          case "$ALAMAT_SERVER" in https://*) ;; *) echo "::error::Alamat server harus diawali https://"; exit 1 ;; esac
+          echo "APK diarahkan ke: $ALAMAT_SERVER"
+          echo "### APK diarahkan ke server: \`$ALAMAT_SERVER\`" >> "$GITHUB_STEP_SUMMARY"
+          flutter build apk --release --dart-define=API_BASE_URL="$ALAMAT_SERVER"
       - uses: actions/upload-artifact@v4
         with:
           name: apk-petugas
