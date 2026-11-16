@@ -65,6 +65,9 @@ class MesinSinkron {
 
   bool get sedangBerjalan => _berjalan != null;
 
+  /// Putaran yang sedang berjalan (null bila tidak ada).
+  Future<HasilSinkron>? get putaranBerjalan => _berjalan;
+
   /// [manual] = dipicu petugas: item yang sedang menunggu backoff ikut dikirim.
   Future<HasilSinkron> sinkron({bool manual = false}) {
     return _berjalan ??= _jalankan(manual).whenComplete(() => _berjalan = null);

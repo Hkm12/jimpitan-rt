@@ -147,8 +147,28 @@ class PencatatanLokal extends Table {
   BoolColumn get pernahTerkirim => boolean().withDefault(const Constant(false))();
   DateTimeColumn get diubahLokalAt => dateTime().nullable()();
 
+  /// Pencatat untuk pencatatan milik petugas lain (`petugas_kode`/`petugas_nama` dari pull,
+  /// K-36: "Ditarik oleh …"). Kosong untuk milik sendiri. Skema v3.
+  TextColumn get petugasKode => text().nullable()();
+  TextColumn get petugasNama => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// Respons terakhir `GET /mobile/tugas/{id}/regu` per tugas (K-36) agar layar regu tetap
+/// menampilkan data terakhir saat offline. Tersimpan di database terenkripsi. Skema v3.
+class ReguCache extends Table {
+  TextColumn get tugasId => text()();
+
+  /// Isi `data` respons apa adanya (JSON).
+  TextColumn get isi => text()();
+
+  /// Waktu HP saat respons diterima.
+  DateTimeColumn get diambilAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {tugasId};
 }
 
 /// Antrean operasi yang belum dikirim (push). Satu baris per entitas: edit berikutnya

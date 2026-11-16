@@ -15,9 +15,11 @@ Dibangun dengan Vite + React + TypeScript, memakai API Laravel di `apps/backend`
 | WA-06 | `/jadwal` | Grid mingguan petugas × tanggal, tambah/ubah/batalkan, salin dari periode lain |
 | WA-07 | `/absensi` | Daftar + filter, `perlu_tinjauan` ditonjolkan, dialog konfirmasi/koreksi waktu (input WIB) |
 | WA-08 | `/qr`, `/qr/cetak` | Buat/ganti/cabut QR + riwayat, buat massal, **halaman cetak label A4** (QR dirender di browser), tandai sudah dicetak |
+| WA-14 | `/pantau`, `/pantau/cetak` | **Pantau Penarikan per regu** (K-34..K-36): pilih periode & tanggal penarikan, ringkasan total tiap regu + total semua regu, kartu regu (status, **total uang regu**, progres rumah, anggota beserta absen/serah/total, daftar rumah Semua/Belum/Sudah + pencatat & nominal, tanda konflik). **Diperbarui otomatis tiap 10 detik** (berhenti saat tab tidak terlihat) dengan indikator "Diperbarui HH:mm:ss" & tombol Segarkan. **Cetak ringkasan regu** (per regu total, anggota & totalnya, rumah belum ditarik, kolom paraf/tanda tangan) |
+| WA-15 | `/verifikasi?status=setoran_regu`, `/setoran-regu/:id` | **Setoran regu** (K-35): tombol **Setor regu ini** (dari kartu regu atau tab Verifikasi) → anggota `diserahkan` tercentang otomatis, yang belum siap/konflik ditampilkan beserta alasannya, total tercatat gabungan & selisih langsung, catatan wajib bila beda → satu kas masuk. Galat `TUGAS_BELUM_DISERAHKAN`/`MASIH_ADA_KONFLIK` ditempel ke baris anggota. Riwayat & detail setoran (rincian per petugas, kas) |
 | WA-09 | `/jimpitan`, `/jimpitan/:id` | Daftar periode + ringkasan, buat & tutup periode, pencatatan (filter status/status_data/metode/petugas), rumah belum dicatat, batalkan pencatatan, **selesaikan konflik** |
-| WA-10 | `/verifikasi`, `/verifikasi/:id` | Tugas `diserahkan`, detail (rekap, pencatatan, absensi, riwayat), setujui (uang diterima, catatan wajib bila beda) / tolak (alasan wajib), nomor kas yang terbentuk |
-| WA-11 | `/kas` | Buku kas + filter, saldo, draft (lampiran JPG/PNG/PDF ≤ 5 MB), ubah/verifikasi/batalkan/hapus draft, **balik** transaksi terverifikasi, unduh lampiran, kategori (kategori sistem terkunci) |
+| WA-10 | `/verifikasi`, `/verifikasi/:id` | Tugas `diserahkan`, detail (rekap, pencatatan, absensi, riwayat), setujui (uang diterima, catatan wajib bila beda) / tolak (alasan wajib), nomor kas yang terbentuk; tugas yang disetujui lewat setoran regu menampilkan "Disetor dalam setoran regu …" (selisih dicatat per setoran) |
+| WA-11 | `/kas` | Buku kas + filter, tautan ke setoran regu/tugas asal, saldo, draft (lampiran JPG/PNG/PDF ≤ 5 MB), ubah/verifikasi/batalkan/hapus draft, **balik** transaksi terverifikasi, unduh lampiran, kategori (kategori sistem terkunci) |
 | WA-12 | `/laporan` | Jimpitan per periode, tunggakan, kinerja petugas, buku kas — tabel + ringkasan, **Cetak** dan **Unduh CSV** |
 | WA-13 | `/pengaturan`, `/audit-log` | Pengaturan (daftar putih A-85), audit log dengan filter & tampilan data lama/baru |
 
@@ -138,7 +140,7 @@ src/
 └── test/           # setup & helper render Vitest
 ```
 
-Fitur: `auth`, `dashboard`, `rumah`, `petugas`, `admin`, `jadwal`, `absensi`, `qr`, `jimpitan`, `verifikasi`,
+Fitur: `auth`, `dashboard`, `regu`, `rumah`, `petugas`, `admin`, `jadwal`, `absensi`, `qr`, `jimpitan`, `verifikasi`,
 `kas`, `laporan`, `pengaturan`, `audit`.
 
 ## Mencetak label QR
@@ -149,6 +151,17 @@ Fitur: `auth`, `dashboard`, `rumah`, `petugas`, `admin`, `jadwal`, `absensi`, `q
    "Simpan sebagai PDF" bila ingin berkas. Label tersusun 3 kolom dengan garis potong putus-putus.
 4. Setelah tercetak, klik **Tandai sudah dicetak** agar label tidak muncul lagi di filter "belum dicetak".
 
+## Pantau & setoran per regu
+
+Regu = petugas pada periode + tanggal + zona yang sama (jadwal tanpa zona → regu "Tanpa zona").
+
+1. Menu **Pantau Penarikan** (atau kartu "Penarikan per regu" di Dashboard). Halaman memperbarui diri tiap ±10 detik
+   selama tab terlihat (A-108, tanpa WebSocket); klik **Segarkan** untuk segera memperbarui.
+2. Saat regu datang menyetor, klik **Setor regu ini** pada kartunya. Hitung uang fisik, isi **Uang dihitung
+   bendahara**, isi catatan bila ada selisih, lalu **Setor & catat kas**. Anggota yang belum menyerahkan dapat disetor
+   menyusul (A-109). Untuk menolak satu petugas, pakai verifikasi per petugas di **Verifikasi Tugas**.
+3. **Cetak ringkasan regu** membuka tampilan cetak A4 (tanpa sidebar) sebagai pegangan bendahara.
+
 ## Mencetak laporan
 
 Menu **Laporan** → pilih jenis & periode/rentang → **Cetak** (kop memakai nama RT dari respons laporan, alamat
@@ -156,6 +169,8 @@ dari pengaturan, kolom tanda tangan muncul hanya saat cetak) atau **Unduh CSV** 
 
 ## Keterbatasan
 
+- Halaman Pantau memuat seluruh rumah tiap regu dalam satu respons; untuk RT sangat besar (ratusan rumah per regu)
+  respons berkala ±10 detik bisa terasa berat di server kecil.
 - Belum ada uji E2E otomatis di repo; smoke test Playwright dijalankan manual saat pengembangan.
 - `rt.alamat` di Pengaturan tidak dapat dikosongkan kembali setelah terisi: backend menyimpan `null` ke kolom
   `NOT NULL` (galat 500). Form mencegahnya dan meminta isi `-`.

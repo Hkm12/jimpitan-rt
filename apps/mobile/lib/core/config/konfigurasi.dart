@@ -16,6 +16,12 @@ abstract final class Konfigurasi {
   /// Selang sinkron periodik di latar belakang (minimum WorkManager = 15 menit).
   static const Duration selangSinkronLatarBelakang = Duration(minutes: 15);
 
+  /// Jeda (debounce) push segera setelah pencatatan disimpan/diubah (A-108).
+  static const Duration jedaPushSegera = Duration(milliseconds: 1500);
+
+  /// Selang pembaruan otomatis layar regu selama terbuka di depan (A-108).
+  static const Duration selangPollingRegu = Duration(seconds: 15);
+
   /// Batas waktu request HTTP.
   static const Duration batasWaktuKoneksi = Duration(seconds: 15);
   static const Duration batasWaktuRespons = Duration(seconds: 45);

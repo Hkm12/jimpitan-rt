@@ -158,6 +158,9 @@ class DioJimpitanApi implements JimpitanApi {
       _kirim(() => _dio.get<dynamic>('${_awalan}tugas/$tugasId/rekap'));
 
   @override
+  Future<Map<String, dynamic>> regu(String tugasId) => _kirim(() => _dio.get<dynamic>('${_awalan}tugas/$tugasId/regu'));
+
+  @override
   Future<Map<String, dynamic>> serahkanTugas(
     String tugasId, {
     required int uangDiserahkan,

@@ -18,13 +18,14 @@ part 'app_database.g.dart';
     AbsensiLokal,
     PencatatanLokal,
     Outbox,
+    ReguCache,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -35,6 +36,12 @@ class AppDatabase extends _$AppDatabase {
         // v2: alasan verifikasi/penolakan Admin pada tugas.
         await m.addColumn(tugasLokal, tugasLokal.keputusanVerifikasi);
         await m.addColumn(tugasLokal, tugasLokal.catatanVerifikasi);
+      }
+      if (dari < 3) {
+        // v3 (fitur regu, K-36): nama pencatat milik petugas lain + cache ringkasan regu.
+        await m.addColumn(pencatatanLokal, pencatatanLokal.petugasKode);
+        await m.addColumn(pencatatanLokal, pencatatanLokal.petugasNama);
+        await m.createTable(reguCache);
       }
     },
   );

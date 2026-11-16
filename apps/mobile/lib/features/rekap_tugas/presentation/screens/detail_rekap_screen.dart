@@ -9,6 +9,7 @@ import '../../../absensi/domain/konteks_tugas.dart';
 import '../../../pencatatan/domain/aturan_pencatatan.dart';
 import '../../data/rekap_repository.dart';
 import '../../domain/rekap_tugas.dart';
+import '../../../regu/presentation/widgets/bagian_total_regu.dart';
 import '../providers/rekap_provider.dart';
 
 /// AP-08: rekap satu tugas + penyerahan uang (hanya online, outbox tugas kosong, sudah absen pulang).
@@ -28,7 +29,11 @@ class _DetailRekapScreenState extends ConsumerState<DetailRekapScreen> {
   bool _memuatServer = false;
   bool _proses = false;
   String? _galat;
-  bool _uangDiisi = false;
+
+  /// Nilai yang terakhir diisikan otomatis; selama petugas belum mengubah isian, isian
+  /// mengikuti total milik sendiri terbaru.
+  int? _uangOtomatis;
+  bool _uangDiubah = false;
 
   @override
   void dispose() {
@@ -96,9 +101,10 @@ class _DetailRekapScreenState extends ConsumerState<DetailRekapScreen> {
     }
     final tugas = konteks.tugas!;
     final totalAcuan = _server?.totalDiterima ?? rekap.totalDiterima;
-    if (!_uangDiisi) {
+    // Uang diserahkan otomatis = total milik sendiri (masih bisa diubah; catatan wajib bila beda).
+    if (!_uangDiubah && _uangOtomatis != totalAcuan) {
       _uang.text = '$totalAcuan';
-      _uangDiisi = true;
+      _uangOtomatis = totalAcuan;
     }
     final teks = Theme.of(context).textTheme;
 
@@ -109,6 +115,8 @@ class _DetailRekapScreenState extends ConsumerState<DetailRekapScreen> {
         children: [
           _StatusTugas(konteks),
           const SizedBox(height: 16),
+          _KartuUangSaya(rekap),
+          const SizedBox(height: 12),
           _KartuRekap(rekap),
           const SizedBox(height: 12),
           if (_server != null)
@@ -123,6 +131,8 @@ class _DetailRekapScreenState extends ConsumerState<DetailRekapScreen> {
               icon: const Icon(Icons.cloud_download),
               label: Text(_memuatServer ? 'Memuat…' : 'Cek rekap di server'),
             ),
+          const SizedBox(height: 24),
+          BagianTotalRegu(tugasId: widget.tugasId),
           if (StatusTugas.bisaDiubahPetugas(tugas.status)) ...[
             const SizedBox(height: 24),
             Text('Serahkan uang ke pengurus', style: teks.titleLarge),
@@ -144,7 +154,10 @@ class _DetailRekapScreenState extends ConsumerState<DetailRekapScreen> {
                 prefixText: 'Rp ',
                 helperText: 'Total tercatat: ${Format.rupiah(totalAcuan)}',
               ),
-              onChanged: (_) => setState(() => _galat = null),
+              onChanged: (_) => setState(() {
+                _galat = null;
+                _uangDiubah = true;
+              }),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -198,6 +211,52 @@ class _StatusTugas extends StatelessWidget {
     return Spanduk(
       [pesan, if (t.catatanPetugas != null) 'Catatan Anda: ${t.catatanPetugas}'].join('\n'),
       galat: t.status == StatusTugas.ditolak,
+    );
+  }
+}
+
+/// Total uang milik sendiri dengan angka besar — dihitung dari HP sehingga tersedia offline.
+/// Layar ini ditunjukkan ke bendahara saat penyerahan.
+class _KartuUangSaya extends StatelessWidget {
+  const _KartuUangSaya(this.r);
+  final RekapTugas r;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    final skema = Theme.of(context).colorScheme;
+    final rincian = [
+      for (final s in StatusPencatatan.values)
+        if ((r.perStatus[s] ?? 0) > 0) '${s.label} ${r.perStatus[s]}',
+    ];
+    return Card(
+      color: skema.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Uang saya', style: teks.titleMedium?.copyWith(color: skema.onPrimaryContainer)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                Format.rupiah(r.totalDiterima),
+                style: teks.displayMedium?.copyWith(fontWeight: FontWeight.bold, color: skema.onPrimaryContainer),
+              ),
+            ),
+            Text(
+              '${r.jumlahRumah} rumah${rincian.isEmpty ? '' : ' · ${rincian.join(' · ')}'}',
+              style: teks.bodyLarge?.copyWith(color: skema.onPrimaryContainer),
+            ),
+            if (r.jumlahTertunda > 0)
+              Text(
+                'Termasuk ${r.jumlahTertunda} pencatatan yang belum terkirim.',
+                style: TextStyle(color: skema.onPrimaryContainer),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

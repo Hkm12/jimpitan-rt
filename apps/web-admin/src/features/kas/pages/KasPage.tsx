@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router';
 import { InputCari } from '@/components/InputCari';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -192,6 +193,16 @@ export default function KasPage() {
                       <p>{x.keterangan}</p>
                       <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-slate-500">
                         {x.kategori?.nama} · {LABEL_SUMBER[x.sumber]}
+                        {x.setoran_id && (
+                          <Link to={`/setoran-regu/${x.setoran_id}`} className="font-medium text-brand-700 hover:underline">
+                            Setoran regu ›
+                          </Link>
+                        )}
+                        {x.tugas_id && (
+                          <Link to={`/verifikasi/${x.tugas_id}`} className="font-medium text-brand-700 hover:underline">
+                            Tugas ›
+                          </Link>
+                        )}
                         {x.transaksi_asal && <Badge nada="ungu">Membalik {x.transaksi_asal.nomor}</Badge>}
                         {x.dibalik_oleh && <Badge nada="ungu">Dibalik oleh {x.dibalik_oleh.nomor}</Badge>}
                       </p>

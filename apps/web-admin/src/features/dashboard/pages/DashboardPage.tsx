@@ -7,6 +7,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LABEL_STATUS } from '@/components/ui/status';
 import { cn } from '@/lib/cn';
 import { formatAngka, formatRupiah, formatWaktu } from '@/lib/format';
+import { KartuPantauDashboard } from '@/features/regu/components/KartuPantauDashboard';
 import { useDashboard } from '../api';
 import { GrafikTren } from '../components/GrafikTren';
 import type { DataDashboard } from '../types';
@@ -105,6 +106,10 @@ export default function DashboardPage() {
         <KartuStatistik label="Saldo kas" nilai={formatRupiah(data.kas.saldo)} keterangan="Dari transaksi terverifikasi" nada={data.kas.saldo < 0 ? 'negatif' : 'netral'} />
         <KartuStatistik label="Kas masuk bulan ini" nilai={formatRupiah(data.kas.masuk_bulan_ini)} nada="positif" />
         <KartuStatistik label="Kas keluar bulan ini" nilai={formatRupiah(data.kas.keluar_bulan_ini)} nada="negatif" />
+      </div>
+
+      <div className="mt-6">
+        <KartuPantauDashboard />
       </div>
 
       <h2 className="mt-8 mb-3 text-sm font-semibold text-slate-700">Perlu tindakan</h2>

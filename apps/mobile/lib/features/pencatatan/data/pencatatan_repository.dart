@@ -70,7 +70,10 @@ class PencatatanRepository {
   }
 
   /// Ada pencatatan aktif petugas lain untuk rumah pada periode (A-24, A-96).
-  Future<bool> adaMilikLain(String periodeId, String rumahId) async {
+  Future<bool> adaMilikLain(String periodeId, String rumahId) async => (await milikLain(periodeId, rumahId)) != null;
+
+  /// Pencatatan aktif petugas lain untuk rumah pada periode (berisi nama pencatat bila ada, K-36).
+  Future<PencatatanLokalData?> milikLain(String periodeId, String rumahId) async {
     final daftar =
         await (_db.select(_db.pencatatanLokal)
               ..where(
@@ -82,7 +85,7 @@ class PencatatanRepository {
               )
               ..limit(1))
             .get();
-    return daftar.isNotEmpty;
+    return daftar.firstOrNull;
   }
 
   /// Membuat pencatatan baru. `nominal_tagihan` = snapshot nominal default rumah (A-20).

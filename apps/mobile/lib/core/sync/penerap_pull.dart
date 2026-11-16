@@ -223,6 +223,9 @@ class PenerapPull {
                 statusData: Value(m['status_data'] as String? ?? StatusData.aktif),
                 statusSync: const Value(StatusSync.terkirim),
                 pernahTerkirim: const Value(true),
+                // K-36: nama pencatat agar daftar rumah bisa menampilkan "Ditarik oleh …".
+                petugasKode: Value(m['petugas_kode'] as String?),
+                petugasNama: Value(m['petugas_nama'] as String?),
               ),
             );
       }

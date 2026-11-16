@@ -35,6 +35,10 @@ export const STATUS: Record<string, [string, NadaBadge]> = {
   dicabut: ['Dicabut', 'merah'],
   // Verifikasi
   disetujui: ['Disetujui', 'hijau'],
+  // Regu (A-109)
+  siap_disetor: ['Siap disetor', 'kuning'],
+  sudah_disetor: ['Sudah disetor', 'hijau'],
+  tanpa_anggota: ['Tanpa anggota', 'abu'],
 };
 
 export const LABEL_STATUS = (kode: string): string => STATUS[kode]?.[0] ?? labelDariKode(kode);

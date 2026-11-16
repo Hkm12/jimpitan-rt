@@ -152,7 +152,7 @@ class _KartuRumah extends ConsumerWidget {
             ),
             const SizedBox(height: 6),
             Lencana(
-              item.status.label,
+              item.labelStatus,
               warna: warna,
               ikon: item.status == StatusCatatRumah.belum ? Icons.radio_button_unchecked : Icons.check_circle,
             ),

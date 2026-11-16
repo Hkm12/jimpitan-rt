@@ -3,7 +3,8 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
-class $MetaSyncTable extends MetaSync with TableInfo<$MetaSyncTable, MetaSyncData> {
+class $MetaSyncTable extends MetaSync
+    with TableInfo<$MetaSyncTable, MetaSyncData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -34,16 +35,25 @@ class $MetaSyncTable extends MetaSync with TableInfo<$MetaSyncTable, MetaSyncDat
   String get actualTableName => $name;
   static const String $name = 'meta_sync';
   @override
-  VerificationContext validateIntegrity(Insertable<MetaSyncData> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<MetaSyncData> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('kunci')) {
-      context.handle(_kunciMeta, kunci.isAcceptableOrUnknown(data['kunci']!, _kunciMeta));
+      context.handle(
+        _kunciMeta,
+        kunci.isAcceptableOrUnknown(data['kunci']!, _kunciMeta),
+      );
     } else if (isInserting) {
       context.missing(_kunciMeta);
     }
     if (data.containsKey('nilai')) {
-      context.handle(_nilaiMeta, nilai.isAcceptableOrUnknown(data['nilai']!, _nilaiMeta));
+      context.handle(
+        _nilaiMeta,
+        nilai.isAcceptableOrUnknown(data['nilai']!, _nilaiMeta),
+      );
     }
     return context;
   }
@@ -54,8 +64,14 @@ class $MetaSyncTable extends MetaSync with TableInfo<$MetaSyncTable, MetaSyncDat
   MetaSyncData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MetaSyncData(
-      kunci: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kunci'])!,
-      nilai: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nilai']),
+      kunci: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kunci'],
+      )!,
+      nilai: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nilai'],
+      ),
     );
   }
 
@@ -82,11 +98,16 @@ class MetaSyncData extends DataClass implements Insertable<MetaSyncData> {
   MetaSyncCompanion toCompanion(bool nullToAbsent) {
     return MetaSyncCompanion(
       kunci: Value(kunci),
-      nilai: nilai == null && nullToAbsent ? const Value.absent() : Value(nilai),
+      nilai: nilai == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nilai),
     );
   }
 
-  factory MetaSyncData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory MetaSyncData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MetaSyncData(
       kunci: serializer.fromJson<String>(json['kunci']),
@@ -96,11 +117,19 @@ class MetaSyncData extends DataClass implements Insertable<MetaSyncData> {
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{'kunci': serializer.toJson<String>(kunci), 'nilai': serializer.toJson<String?>(nilai)};
+    return <String, dynamic>{
+      'kunci': serializer.toJson<String>(kunci),
+      'nilai': serializer.toJson<String?>(nilai),
+    };
   }
 
-  MetaSyncData copyWith({String? kunci, Value<String?> nilai = const Value.absent()}) =>
-      MetaSyncData(kunci: kunci ?? this.kunci, nilai: nilai.present ? nilai.value : this.nilai);
+  MetaSyncData copyWith({
+    String? kunci,
+    Value<String?> nilai = const Value.absent(),
+  }) => MetaSyncData(
+    kunci: kunci ?? this.kunci,
+    nilai: nilai.present ? nilai.value : this.nilai,
+  );
   MetaSyncData copyWithCompanion(MetaSyncCompanion data) {
     return MetaSyncData(
       kunci: data.kunci.present ? data.kunci.value : this.kunci,
@@ -121,7 +150,10 @@ class MetaSyncData extends DataClass implements Insertable<MetaSyncData> {
   int get hashCode => Object.hash(kunci, nilai);
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || (other is MetaSyncData && other.kunci == this.kunci && other.nilai == this.nilai);
+      identical(this, other) ||
+      (other is MetaSyncData &&
+          other.kunci == this.kunci &&
+          other.nilai == this.nilai);
 }
 
 class MetaSyncCompanion extends UpdateCompanion<MetaSyncData> {
@@ -150,8 +182,16 @@ class MetaSyncCompanion extends UpdateCompanion<MetaSyncData> {
     });
   }
 
-  MetaSyncCompanion copyWith({Value<String>? kunci, Value<String?>? nilai, Value<int>? rowid}) {
-    return MetaSyncCompanion(kunci: kunci ?? this.kunci, nilai: nilai ?? this.nilai, rowid: rowid ?? this.rowid);
+  MetaSyncCompanion copyWith({
+    Value<String>? kunci,
+    Value<String?>? nilai,
+    Value<int>? rowid,
+  }) {
+    return MetaSyncCompanion(
+      kunci: kunci ?? this.kunci,
+      nilai: nilai ?? this.nilai,
+      rowid: rowid ?? this.rowid,
+    );
   }
 
   @override
@@ -180,7 +220,8 @@ class MetaSyncCompanion extends UpdateCompanion<MetaSyncData> {
   }
 }
 
-class $ZonaLokalTable extends ZonaLokal with TableInfo<$ZonaLokalTable, ZonaLokalData> {
+class $ZonaLokalTable extends ZonaLokal
+    with TableInfo<$ZonaLokalTable, ZonaLokalData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -220,7 +261,10 @@ class $ZonaLokalTable extends ZonaLokal with TableInfo<$ZonaLokalTable, ZonaLoka
   String get actualTableName => $name;
   static const String $name = 'zona_lokal';
   @override
-  VerificationContext validateIntegrity(Insertable<ZonaLokalData> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<ZonaLokalData> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -229,12 +273,18 @@ class $ZonaLokalTable extends ZonaLokal with TableInfo<$ZonaLokalTable, ZonaLoka
       context.missing(_idMeta);
     }
     if (data.containsKey('nama')) {
-      context.handle(_namaMeta, nama.isAcceptableOrUnknown(data['nama']!, _namaMeta));
+      context.handle(
+        _namaMeta,
+        nama.isAcceptableOrUnknown(data['nama']!, _namaMeta),
+      );
     } else if (isInserting) {
       context.missing(_namaMeta);
     }
     if (data.containsKey('urutan')) {
-      context.handle(_urutanMeta, urutan.isAcceptableOrUnknown(data['urutan']!, _urutanMeta));
+      context.handle(
+        _urutanMeta,
+        urutan.isAcceptableOrUnknown(data['urutan']!, _urutanMeta),
+      );
     }
     return context;
   }
@@ -245,9 +295,18 @@ class $ZonaLokalTable extends ZonaLokal with TableInfo<$ZonaLokalTable, ZonaLoka
   ZonaLokalData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ZonaLokalData(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      nama: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nama'])!,
-      urutan: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}urutan']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      nama: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nama'],
+      )!,
+      urutan: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}urutan'],
+      ),
     );
   }
 
@@ -277,11 +336,16 @@ class ZonaLokalData extends DataClass implements Insertable<ZonaLokalData> {
     return ZonaLokalCompanion(
       id: Value(id),
       nama: Value(nama),
-      urutan: urutan == null && nullToAbsent ? const Value.absent() : Value(urutan),
+      urutan: urutan == null && nullToAbsent
+          ? const Value.absent()
+          : Value(urutan),
     );
   }
 
-  factory ZonaLokalData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory ZonaLokalData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ZonaLokalData(
       id: serializer.fromJson<String>(json['id']),
@@ -299,8 +363,15 @@ class ZonaLokalData extends DataClass implements Insertable<ZonaLokalData> {
     };
   }
 
-  ZonaLokalData copyWith({String? id, String? nama, Value<int?> urutan = const Value.absent()}) =>
-      ZonaLokalData(id: id ?? this.id, nama: nama ?? this.nama, urutan: urutan.present ? urutan.value : this.urutan);
+  ZonaLokalData copyWith({
+    String? id,
+    String? nama,
+    Value<int?> urutan = const Value.absent(),
+  }) => ZonaLokalData(
+    id: id ?? this.id,
+    nama: nama ?? this.nama,
+    urutan: urutan.present ? urutan.value : this.urutan,
+  );
   ZonaLokalData copyWithCompanion(ZonaLokalCompanion data) {
     return ZonaLokalData(
       id: data.id.present ? data.id.value : this.id,
@@ -324,7 +395,10 @@ class ZonaLokalData extends DataClass implements Insertable<ZonaLokalData> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is ZonaLokalData && other.id == this.id && other.nama == this.nama && other.urutan == this.urutan);
+      (other is ZonaLokalData &&
+          other.id == this.id &&
+          other.nama == this.nama &&
+          other.urutan == this.urutan);
 }
 
 class ZonaLokalCompanion extends UpdateCompanion<ZonaLokalData> {
@@ -359,7 +433,12 @@ class ZonaLokalCompanion extends UpdateCompanion<ZonaLokalData> {
     });
   }
 
-  ZonaLokalCompanion copyWith({Value<String>? id, Value<String>? nama, Value<int?>? urutan, Value<int>? rowid}) {
+  ZonaLokalCompanion copyWith({
+    Value<String>? id,
+    Value<String>? nama,
+    Value<int?>? urutan,
+    Value<int>? rowid,
+  }) {
     return ZonaLokalCompanion(
       id: id ?? this.id,
       nama: nama ?? this.nama,
@@ -398,7 +477,8 @@ class ZonaLokalCompanion extends UpdateCompanion<ZonaLokalData> {
   }
 }
 
-class $RumahLokalTable extends RumahLokal with TableInfo<$RumahLokalTable, RumahLokalData> {
+class $RumahLokalTable extends RumahLokal
+    with TableInfo<$RumahLokalTable, RumahLokalData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -412,7 +492,9 @@ class $RumahLokalTable extends RumahLokal with TableInfo<$RumahLokalTable, Rumah
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _kodeRumahMeta = const VerificationMeta('kodeRumah');
+  static const VerificationMeta _kodeRumahMeta = const VerificationMeta(
+    'kodeRumah',
+  );
   @override
   late final GeneratedColumn<String> kodeRumah = GeneratedColumn<String>(
     'kode_rumah',
@@ -439,7 +521,9 @@ class $RumahLokalTable extends RumahLokal with TableInfo<$RumahLokalTable, Rumah
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _nomorRumahMeta = const VerificationMeta('nomorRumah');
+  static const VerificationMeta _nomorRumahMeta = const VerificationMeta(
+    'nomorRumah',
+  );
   @override
   late final GeneratedColumn<String> nomorRumah = GeneratedColumn<String>(
     'nomor_rumah',
@@ -448,16 +532,20 @@ class $RumahLokalTable extends RumahLokal with TableInfo<$RumahLokalTable, Rumah
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _namaKepalaKeluargaMeta = const VerificationMeta('namaKepalaKeluarga');
+  static const VerificationMeta _namaKepalaKeluargaMeta =
+      const VerificationMeta('namaKepalaKeluarga');
   @override
-  late final GeneratedColumn<String> namaKepalaKeluarga = GeneratedColumn<String>(
-    'nama_kepala_keluarga',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
+  late final GeneratedColumn<String> namaKepalaKeluarga =
+      GeneratedColumn<String>(
+        'nama_kepala_keluarga',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _nominalDefaultMeta = const VerificationMeta(
+    'nominalDefault',
   );
-  static const VerificationMeta _nominalDefaultMeta = const VerificationMeta('nominalDefault');
   @override
   late final GeneratedColumn<int> nominalDefault = GeneratedColumn<int>(
     'nominal_default',
@@ -466,7 +554,9 @@ class $RumahLokalTable extends RumahLokal with TableInfo<$RumahLokalTable, Rumah
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _statusHunianMeta = const VerificationMeta('statusHunian');
+  static const VerificationMeta _statusHunianMeta = const VerificationMeta(
+    'statusHunian',
+  );
   @override
   late final GeneratedColumn<String> statusHunian = GeneratedColumn<String>(
     'status_hunian',
@@ -492,7 +582,10 @@ class $RumahLokalTable extends RumahLokal with TableInfo<$RumahLokalTable, Rumah
   String get actualTableName => $name;
   static const String $name = 'rumah_lokal';
   @override
-  VerificationContext validateIntegrity(Insertable<RumahLokalData> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<RumahLokalData> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -501,35 +594,59 @@ class $RumahLokalTable extends RumahLokal with TableInfo<$RumahLokalTable, Rumah
       context.missing(_idMeta);
     }
     if (data.containsKey('kode_rumah')) {
-      context.handle(_kodeRumahMeta, kodeRumah.isAcceptableOrUnknown(data['kode_rumah']!, _kodeRumahMeta));
+      context.handle(
+        _kodeRumahMeta,
+        kodeRumah.isAcceptableOrUnknown(data['kode_rumah']!, _kodeRumahMeta),
+      );
     } else if (isInserting) {
       context.missing(_kodeRumahMeta);
     }
     if (data.containsKey('zona_id')) {
-      context.handle(_zonaIdMeta, zonaId.isAcceptableOrUnknown(data['zona_id']!, _zonaIdMeta));
+      context.handle(
+        _zonaIdMeta,
+        zonaId.isAcceptableOrUnknown(data['zona_id']!, _zonaIdMeta),
+      );
     }
     if (data.containsKey('alamat')) {
-      context.handle(_alamatMeta, alamat.isAcceptableOrUnknown(data['alamat']!, _alamatMeta));
+      context.handle(
+        _alamatMeta,
+        alamat.isAcceptableOrUnknown(data['alamat']!, _alamatMeta),
+      );
     }
     if (data.containsKey('nomor_rumah')) {
-      context.handle(_nomorRumahMeta, nomorRumah.isAcceptableOrUnknown(data['nomor_rumah']!, _nomorRumahMeta));
+      context.handle(
+        _nomorRumahMeta,
+        nomorRumah.isAcceptableOrUnknown(data['nomor_rumah']!, _nomorRumahMeta),
+      );
     }
     if (data.containsKey('nama_kepala_keluarga')) {
       context.handle(
         _namaKepalaKeluargaMeta,
-        namaKepalaKeluarga.isAcceptableOrUnknown(data['nama_kepala_keluarga']!, _namaKepalaKeluargaMeta),
+        namaKepalaKeluarga.isAcceptableOrUnknown(
+          data['nama_kepala_keluarga']!,
+          _namaKepalaKeluargaMeta,
+        ),
       );
     }
     if (data.containsKey('nominal_default')) {
       context.handle(
         _nominalDefaultMeta,
-        nominalDefault.isAcceptableOrUnknown(data['nominal_default']!, _nominalDefaultMeta),
+        nominalDefault.isAcceptableOrUnknown(
+          data['nominal_default']!,
+          _nominalDefaultMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_nominalDefaultMeta);
     }
     if (data.containsKey('status_hunian')) {
-      context.handle(_statusHunianMeta, statusHunian.isAcceptableOrUnknown(data['status_hunian']!, _statusHunianMeta));
+      context.handle(
+        _statusHunianMeta,
+        statusHunian.isAcceptableOrUnknown(
+          data['status_hunian']!,
+          _statusHunianMeta,
+        ),
+      );
     } else if (isInserting) {
       context.missing(_statusHunianMeta);
     }
@@ -542,17 +659,38 @@ class $RumahLokalTable extends RumahLokal with TableInfo<$RumahLokalTable, Rumah
   RumahLokalData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return RumahLokalData(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      kodeRumah: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kode_rumah'])!,
-      zonaId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}zona_id']),
-      alamat: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}alamat']),
-      nomorRumah: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}nomor_rumah']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kodeRumah: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kode_rumah'],
+      )!,
+      zonaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}zona_id'],
+      ),
+      alamat: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alamat'],
+      ),
+      nomorRumah: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nomor_rumah'],
+      ),
       namaKepalaKeluarga: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}nama_kepala_keluarga'],
       ),
-      nominalDefault: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}nominal_default'])!,
-      statusHunian: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status_hunian'])!,
+      nominalDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}nominal_default'],
+      )!,
+      statusHunian: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status_hunian'],
+      )!,
     );
   }
 
@@ -607,16 +745,27 @@ class RumahLokalData extends DataClass implements Insertable<RumahLokalData> {
     return RumahLokalCompanion(
       id: Value(id),
       kodeRumah: Value(kodeRumah),
-      zonaId: zonaId == null && nullToAbsent ? const Value.absent() : Value(zonaId),
-      alamat: alamat == null && nullToAbsent ? const Value.absent() : Value(alamat),
-      nomorRumah: nomorRumah == null && nullToAbsent ? const Value.absent() : Value(nomorRumah),
-      namaKepalaKeluarga: namaKepalaKeluarga == null && nullToAbsent ? const Value.absent() : Value(namaKepalaKeluarga),
+      zonaId: zonaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(zonaId),
+      alamat: alamat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(alamat),
+      nomorRumah: nomorRumah == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nomorRumah),
+      namaKepalaKeluarga: namaKepalaKeluarga == null && nullToAbsent
+          ? const Value.absent()
+          : Value(namaKepalaKeluarga),
       nominalDefault: Value(nominalDefault),
       statusHunian: Value(statusHunian),
     );
   }
 
-  factory RumahLokalData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory RumahLokalData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return RumahLokalData(
       id: serializer.fromJson<String>(json['id']),
@@ -624,7 +773,9 @@ class RumahLokalData extends DataClass implements Insertable<RumahLokalData> {
       zonaId: serializer.fromJson<String?>(json['zonaId']),
       alamat: serializer.fromJson<String?>(json['alamat']),
       nomorRumah: serializer.fromJson<String?>(json['nomorRumah']),
-      namaKepalaKeluarga: serializer.fromJson<String?>(json['namaKepalaKeluarga']),
+      namaKepalaKeluarga: serializer.fromJson<String?>(
+        json['namaKepalaKeluarga'],
+      ),
       nominalDefault: serializer.fromJson<int>(json['nominalDefault']),
       statusHunian: serializer.fromJson<String>(json['statusHunian']),
     );
@@ -659,7 +810,9 @@ class RumahLokalData extends DataClass implements Insertable<RumahLokalData> {
     zonaId: zonaId.present ? zonaId.value : this.zonaId,
     alamat: alamat.present ? alamat.value : this.alamat,
     nomorRumah: nomorRumah.present ? nomorRumah.value : this.nomorRumah,
-    namaKepalaKeluarga: namaKepalaKeluarga.present ? namaKepalaKeluarga.value : this.namaKepalaKeluarga,
+    namaKepalaKeluarga: namaKepalaKeluarga.present
+        ? namaKepalaKeluarga.value
+        : this.namaKepalaKeluarga,
     nominalDefault: nominalDefault ?? this.nominalDefault,
     statusHunian: statusHunian ?? this.statusHunian,
   );
@@ -669,10 +822,18 @@ class RumahLokalData extends DataClass implements Insertable<RumahLokalData> {
       kodeRumah: data.kodeRumah.present ? data.kodeRumah.value : this.kodeRumah,
       zonaId: data.zonaId.present ? data.zonaId.value : this.zonaId,
       alamat: data.alamat.present ? data.alamat.value : this.alamat,
-      nomorRumah: data.nomorRumah.present ? data.nomorRumah.value : this.nomorRumah,
-      namaKepalaKeluarga: data.namaKepalaKeluarga.present ? data.namaKepalaKeluarga.value : this.namaKepalaKeluarga,
-      nominalDefault: data.nominalDefault.present ? data.nominalDefault.value : this.nominalDefault,
-      statusHunian: data.statusHunian.present ? data.statusHunian.value : this.statusHunian,
+      nomorRumah: data.nomorRumah.present
+          ? data.nomorRumah.value
+          : this.nomorRumah,
+      namaKepalaKeluarga: data.namaKepalaKeluarga.present
+          ? data.namaKepalaKeluarga.value
+          : this.namaKepalaKeluarga,
+      nominalDefault: data.nominalDefault.present
+          ? data.nominalDefault.value
+          : this.nominalDefault,
+      statusHunian: data.statusHunian.present
+          ? data.statusHunian.value
+          : this.statusHunian,
     );
   }
 
@@ -692,8 +853,16 @@ class RumahLokalData extends DataClass implements Insertable<RumahLokalData> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, kodeRumah, zonaId, alamat, nomorRumah, namaKepalaKeluarga, nominalDefault, statusHunian);
+  int get hashCode => Object.hash(
+    id,
+    kodeRumah,
+    zonaId,
+    alamat,
+    nomorRumah,
+    namaKepalaKeluarga,
+    nominalDefault,
+    statusHunian,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -760,7 +929,8 @@ class RumahLokalCompanion extends UpdateCompanion<RumahLokalData> {
       if (zonaId != null) 'zona_id': zonaId,
       if (alamat != null) 'alamat': alamat,
       if (nomorRumah != null) 'nomor_rumah': nomorRumah,
-      if (namaKepalaKeluarga != null) 'nama_kepala_keluarga': namaKepalaKeluarga,
+      if (namaKepalaKeluarga != null)
+        'nama_kepala_keluarga': namaKepalaKeluarga,
       if (nominalDefault != null) 'nominal_default': nominalDefault,
       if (statusHunian != null) 'status_hunian': statusHunian,
       if (rowid != null) 'rowid': rowid,
@@ -855,7 +1025,9 @@ class $QrLokalTable extends QrLokal with TableInfo<$QrLokalTable, QrLokalData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _rumahIdMeta = const VerificationMeta('rumahId');
+  static const VerificationMeta _rumahIdMeta = const VerificationMeta(
+    'rumahId',
+  );
   @override
   late final GeneratedColumn<String> rumahId = GeneratedColumn<String>(
     'rumah_id',
@@ -881,7 +1053,9 @@ class $QrLokalTable extends QrLokal with TableInfo<$QrLokalTable, QrLokalData> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("aktif" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("aktif" IN (0, 1))',
+    ),
     defaultValue: const Constant(true),
   );
   @override
@@ -892,7 +1066,10 @@ class $QrLokalTable extends QrLokal with TableInfo<$QrLokalTable, QrLokalData> {
   String get actualTableName => $name;
   static const String $name = 'qr_lokal';
   @override
-  VerificationContext validateIntegrity(Insertable<QrLokalData> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<QrLokalData> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -901,15 +1078,24 @@ class $QrLokalTable extends QrLokal with TableInfo<$QrLokalTable, QrLokalData> {
       context.missing(_idMeta);
     }
     if (data.containsKey('rumah_id')) {
-      context.handle(_rumahIdMeta, rumahId.isAcceptableOrUnknown(data['rumah_id']!, _rumahIdMeta));
+      context.handle(
+        _rumahIdMeta,
+        rumahId.isAcceptableOrUnknown(data['rumah_id']!, _rumahIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_rumahIdMeta);
     }
     if (data.containsKey('isi_qr')) {
-      context.handle(_isiQrMeta, isiQr.isAcceptableOrUnknown(data['isi_qr']!, _isiQrMeta));
+      context.handle(
+        _isiQrMeta,
+        isiQr.isAcceptableOrUnknown(data['isi_qr']!, _isiQrMeta),
+      );
     }
     if (data.containsKey('aktif')) {
-      context.handle(_aktifMeta, aktif.isAcceptableOrUnknown(data['aktif']!, _aktifMeta));
+      context.handle(
+        _aktifMeta,
+        aktif.isAcceptableOrUnknown(data['aktif']!, _aktifMeta),
+      );
     }
     return context;
   }
@@ -920,10 +1106,22 @@ class $QrLokalTable extends QrLokal with TableInfo<$QrLokalTable, QrLokalData> {
   QrLokalData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return QrLokalData(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      rumahId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}rumah_id'])!,
-      isiQr: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}isi_qr']),
-      aktif: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}aktif'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      rumahId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rumah_id'],
+      )!,
+      isiQr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}isi_qr'],
+      ),
+      aktif: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}aktif'],
+      )!,
     );
   }
 
@@ -938,7 +1136,12 @@ class QrLokalData extends DataClass implements Insertable<QrLokalData> {
   final String rumahId;
   final String? isiQr;
   final bool aktif;
-  const QrLokalData({required this.id, required this.rumahId, this.isiQr, required this.aktif});
+  const QrLokalData({
+    required this.id,
+    required this.rumahId,
+    this.isiQr,
+    required this.aktif,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -955,12 +1158,17 @@ class QrLokalData extends DataClass implements Insertable<QrLokalData> {
     return QrLokalCompanion(
       id: Value(id),
       rumahId: Value(rumahId),
-      isiQr: isiQr == null && nullToAbsent ? const Value.absent() : Value(isiQr),
+      isiQr: isiQr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(isiQr),
       aktif: Value(aktif),
     );
   }
 
-  factory QrLokalData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory QrLokalData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return QrLokalData(
       id: serializer.fromJson<String>(json['id']),
@@ -980,13 +1188,17 @@ class QrLokalData extends DataClass implements Insertable<QrLokalData> {
     };
   }
 
-  QrLokalData copyWith({String? id, String? rumahId, Value<String?> isiQr = const Value.absent(), bool? aktif}) =>
-      QrLokalData(
-        id: id ?? this.id,
-        rumahId: rumahId ?? this.rumahId,
-        isiQr: isiQr.present ? isiQr.value : this.isiQr,
-        aktif: aktif ?? this.aktif,
-      );
+  QrLokalData copyWith({
+    String? id,
+    String? rumahId,
+    Value<String?> isiQr = const Value.absent(),
+    bool? aktif,
+  }) => QrLokalData(
+    id: id ?? this.id,
+    rumahId: rumahId ?? this.rumahId,
+    isiQr: isiQr.present ? isiQr.value : this.isiQr,
+    aktif: aktif ?? this.aktif,
+  );
   QrLokalData copyWithCompanion(QrLokalCompanion data) {
     return QrLokalData(
       id: data.id.present ? data.id.value : this.id,
@@ -1106,7 +1318,8 @@ class QrLokalCompanion extends UpdateCompanion<QrLokalData> {
   }
 }
 
-class $PeriodeLokalTable extends PeriodeLokal with TableInfo<$PeriodeLokalTable, PeriodeLokalData> {
+class $PeriodeLokalTable extends PeriodeLokal
+    with TableInfo<$PeriodeLokalTable, PeriodeLokalData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1129,7 +1342,9 @@ class $PeriodeLokalTable extends PeriodeLokal with TableInfo<$PeriodeLokalTable,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _tanggalMulaiMeta = const VerificationMeta('tanggalMulai');
+  static const VerificationMeta _tanggalMulaiMeta = const VerificationMeta(
+    'tanggalMulai',
+  );
   @override
   late final GeneratedColumn<String> tanggalMulai = GeneratedColumn<String>(
     'tanggal_mulai',
@@ -1138,7 +1353,9 @@ class $PeriodeLokalTable extends PeriodeLokal with TableInfo<$PeriodeLokalTable,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _tanggalSelesaiMeta = const VerificationMeta('tanggalSelesai');
+  static const VerificationMeta _tanggalSelesaiMeta = const VerificationMeta(
+    'tanggalSelesai',
+  );
   @override
   late final GeneratedColumn<String> tanggalSelesai = GeneratedColumn<String>(
     'tanggal_selesai',
@@ -1157,14 +1374,23 @@ class $PeriodeLokalTable extends PeriodeLokal with TableInfo<$PeriodeLokalTable,
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, kode, tanggalMulai, tanggalSelesai, status];
+  List<GeneratedColumn> get $columns => [
+    id,
+    kode,
+    tanggalMulai,
+    tanggalSelesai,
+    status,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'periode_lokal';
   @override
-  VerificationContext validateIntegrity(Insertable<PeriodeLokalData> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<PeriodeLokalData> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -1173,25 +1399,40 @@ class $PeriodeLokalTable extends PeriodeLokal with TableInfo<$PeriodeLokalTable,
       context.missing(_idMeta);
     }
     if (data.containsKey('kode')) {
-      context.handle(_kodeMeta, kode.isAcceptableOrUnknown(data['kode']!, _kodeMeta));
+      context.handle(
+        _kodeMeta,
+        kode.isAcceptableOrUnknown(data['kode']!, _kodeMeta),
+      );
     } else if (isInserting) {
       context.missing(_kodeMeta);
     }
     if (data.containsKey('tanggal_mulai')) {
-      context.handle(_tanggalMulaiMeta, tanggalMulai.isAcceptableOrUnknown(data['tanggal_mulai']!, _tanggalMulaiMeta));
+      context.handle(
+        _tanggalMulaiMeta,
+        tanggalMulai.isAcceptableOrUnknown(
+          data['tanggal_mulai']!,
+          _tanggalMulaiMeta,
+        ),
+      );
     } else if (isInserting) {
       context.missing(_tanggalMulaiMeta);
     }
     if (data.containsKey('tanggal_selesai')) {
       context.handle(
         _tanggalSelesaiMeta,
-        tanggalSelesai.isAcceptableOrUnknown(data['tanggal_selesai']!, _tanggalSelesaiMeta),
+        tanggalSelesai.isAcceptableOrUnknown(
+          data['tanggal_selesai']!,
+          _tanggalSelesaiMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_tanggalSelesaiMeta);
     }
     if (data.containsKey('status')) {
-      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
@@ -1204,14 +1445,26 @@ class $PeriodeLokalTable extends PeriodeLokal with TableInfo<$PeriodeLokalTable,
   PeriodeLokalData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PeriodeLokalData(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      kode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kode'])!,
-      tanggalMulai: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}tanggal_mulai'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kode'],
+      )!,
+      tanggalMulai: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tanggal_mulai'],
+      )!,
       tanggalSelesai: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}tanggal_selesai'],
       )!,
-      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
     );
   }
 
@@ -1221,7 +1474,8 @@ class $PeriodeLokalTable extends PeriodeLokal with TableInfo<$PeriodeLokalTable,
   }
 }
 
-class PeriodeLokalData extends DataClass implements Insertable<PeriodeLokalData> {
+class PeriodeLokalData extends DataClass
+    implements Insertable<PeriodeLokalData> {
   final String id;
   final String kode;
   final String tanggalMulai;
@@ -1255,7 +1509,10 @@ class PeriodeLokalData extends DataClass implements Insertable<PeriodeLokalData>
     );
   }
 
-  factory PeriodeLokalData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory PeriodeLokalData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PeriodeLokalData(
       id: serializer.fromJson<String>(json['id']),
@@ -1277,20 +1534,29 @@ class PeriodeLokalData extends DataClass implements Insertable<PeriodeLokalData>
     };
   }
 
-  PeriodeLokalData copyWith({String? id, String? kode, String? tanggalMulai, String? tanggalSelesai, String? status}) =>
-      PeriodeLokalData(
-        id: id ?? this.id,
-        kode: kode ?? this.kode,
-        tanggalMulai: tanggalMulai ?? this.tanggalMulai,
-        tanggalSelesai: tanggalSelesai ?? this.tanggalSelesai,
-        status: status ?? this.status,
-      );
+  PeriodeLokalData copyWith({
+    String? id,
+    String? kode,
+    String? tanggalMulai,
+    String? tanggalSelesai,
+    String? status,
+  }) => PeriodeLokalData(
+    id: id ?? this.id,
+    kode: kode ?? this.kode,
+    tanggalMulai: tanggalMulai ?? this.tanggalMulai,
+    tanggalSelesai: tanggalSelesai ?? this.tanggalSelesai,
+    status: status ?? this.status,
+  );
   PeriodeLokalData copyWithCompanion(PeriodeLokalCompanion data) {
     return PeriodeLokalData(
       id: data.id.present ? data.id.value : this.id,
       kode: data.kode.present ? data.kode.value : this.kode,
-      tanggalMulai: data.tanggalMulai.present ? data.tanggalMulai.value : this.tanggalMulai,
-      tanggalSelesai: data.tanggalSelesai.present ? data.tanggalSelesai.value : this.tanggalSelesai,
+      tanggalMulai: data.tanggalMulai.present
+          ? data.tanggalMulai.value
+          : this.tanggalMulai,
+      tanggalSelesai: data.tanggalSelesai.present
+          ? data.tanggalSelesai.value
+          : this.tanggalSelesai,
       status: data.status.present ? data.status.value : this.status,
     );
   }
@@ -1308,7 +1574,8 @@ class PeriodeLokalData extends DataClass implements Insertable<PeriodeLokalData>
   }
 
   @override
-  int get hashCode => Object.hash(id, kode, tanggalMulai, tanggalSelesai, status);
+  int get hashCode =>
+      Object.hash(id, kode, tanggalMulai, tanggalSelesai, status);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1421,7 +1688,8 @@ class PeriodeLokalCompanion extends UpdateCompanion<PeriodeLokalData> {
   }
 }
 
-class $JadwalLokalTable extends JadwalLokal with TableInfo<$JadwalLokalTable, JadwalLokalData> {
+class $JadwalLokalTable extends JadwalLokal
+    with TableInfo<$JadwalLokalTable, JadwalLokalData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1435,7 +1703,9 @@ class $JadwalLokalTable extends JadwalLokal with TableInfo<$JadwalLokalTable, Ja
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _periodeIdMeta = const VerificationMeta('periodeId');
+  static const VerificationMeta _periodeIdMeta = const VerificationMeta(
+    'periodeId',
+  );
   @override
   late final GeneratedColumn<String> periodeId = GeneratedColumn<String>(
     'periode_id',
@@ -1444,7 +1714,9 @@ class $JadwalLokalTable extends JadwalLokal with TableInfo<$JadwalLokalTable, Ja
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _tanggalTugasMeta = const VerificationMeta('tanggalTugas');
+  static const VerificationMeta _tanggalTugasMeta = const VerificationMeta(
+    'tanggalTugas',
+  );
   @override
   late final GeneratedColumn<String> tanggalTugas = GeneratedColumn<String>(
     'tanggal_tugas',
@@ -1453,7 +1725,9 @@ class $JadwalLokalTable extends JadwalLokal with TableInfo<$JadwalLokalTable, Ja
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _jamMulaiMeta = const VerificationMeta('jamMulai');
+  static const VerificationMeta _jamMulaiMeta = const VerificationMeta(
+    'jamMulai',
+  );
   @override
   late final GeneratedColumn<String> jamMulai = GeneratedColumn<String>(
     'jam_mulai',
@@ -1462,7 +1736,9 @@ class $JadwalLokalTable extends JadwalLokal with TableInfo<$JadwalLokalTable, Ja
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _jamSelesaiMeta = const VerificationMeta('jamSelesai');
+  static const VerificationMeta _jamSelesaiMeta = const VerificationMeta(
+    'jamSelesai',
+  );
   @override
   late final GeneratedColumn<String> jamSelesai = GeneratedColumn<String>(
     'jam_selesai',
@@ -1480,7 +1756,9 @@ class $JadwalLokalTable extends JadwalLokal with TableInfo<$JadwalLokalTable, Ja
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _catatanMeta = const VerificationMeta('catatan');
+  static const VerificationMeta _catatanMeta = const VerificationMeta(
+    'catatan',
+  );
   @override
   late final GeneratedColumn<String> catatan = GeneratedColumn<String>(
     'catatan',
@@ -1498,7 +1776,9 @@ class $JadwalLokalTable extends JadwalLokal with TableInfo<$JadwalLokalTable, Ja
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _zonaNamaMeta = const VerificationMeta('zonaNama');
+  static const VerificationMeta _zonaNamaMeta = const VerificationMeta(
+    'zonaNama',
+  );
   @override
   late final GeneratedColumn<String> zonaNama = GeneratedColumn<String>(
     'zona_nama',
@@ -1525,7 +1805,10 @@ class $JadwalLokalTable extends JadwalLokal with TableInfo<$JadwalLokalTable, Ja
   String get actualTableName => $name;
   static const String $name = 'jadwal_lokal';
   @override
-  VerificationContext validateIntegrity(Insertable<JadwalLokalData> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<JadwalLokalData> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -1534,34 +1817,61 @@ class $JadwalLokalTable extends JadwalLokal with TableInfo<$JadwalLokalTable, Ja
       context.missing(_idMeta);
     }
     if (data.containsKey('periode_id')) {
-      context.handle(_periodeIdMeta, periodeId.isAcceptableOrUnknown(data['periode_id']!, _periodeIdMeta));
+      context.handle(
+        _periodeIdMeta,
+        periodeId.isAcceptableOrUnknown(data['periode_id']!, _periodeIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_periodeIdMeta);
     }
     if (data.containsKey('tanggal_tugas')) {
-      context.handle(_tanggalTugasMeta, tanggalTugas.isAcceptableOrUnknown(data['tanggal_tugas']!, _tanggalTugasMeta));
+      context.handle(
+        _tanggalTugasMeta,
+        tanggalTugas.isAcceptableOrUnknown(
+          data['tanggal_tugas']!,
+          _tanggalTugasMeta,
+        ),
+      );
     } else if (isInserting) {
       context.missing(_tanggalTugasMeta);
     }
     if (data.containsKey('jam_mulai')) {
-      context.handle(_jamMulaiMeta, jamMulai.isAcceptableOrUnknown(data['jam_mulai']!, _jamMulaiMeta));
+      context.handle(
+        _jamMulaiMeta,
+        jamMulai.isAcceptableOrUnknown(data['jam_mulai']!, _jamMulaiMeta),
+      );
     }
     if (data.containsKey('jam_selesai')) {
-      context.handle(_jamSelesaiMeta, jamSelesai.isAcceptableOrUnknown(data['jam_selesai']!, _jamSelesaiMeta));
+      context.handle(
+        _jamSelesaiMeta,
+        jamSelesai.isAcceptableOrUnknown(data['jam_selesai']!, _jamSelesaiMeta),
+      );
     }
     if (data.containsKey('status')) {
-      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
     if (data.containsKey('catatan')) {
-      context.handle(_catatanMeta, catatan.isAcceptableOrUnknown(data['catatan']!, _catatanMeta));
+      context.handle(
+        _catatanMeta,
+        catatan.isAcceptableOrUnknown(data['catatan']!, _catatanMeta),
+      );
     }
     if (data.containsKey('zona_id')) {
-      context.handle(_zonaIdMeta, zonaId.isAcceptableOrUnknown(data['zona_id']!, _zonaIdMeta));
+      context.handle(
+        _zonaIdMeta,
+        zonaId.isAcceptableOrUnknown(data['zona_id']!, _zonaIdMeta),
+      );
     }
     if (data.containsKey('zona_nama')) {
-      context.handle(_zonaNamaMeta, zonaNama.isAcceptableOrUnknown(data['zona_nama']!, _zonaNamaMeta));
+      context.handle(
+        _zonaNamaMeta,
+        zonaNama.isAcceptableOrUnknown(data['zona_nama']!, _zonaNamaMeta),
+      );
     }
     return context;
   }
@@ -1572,15 +1882,42 @@ class $JadwalLokalTable extends JadwalLokal with TableInfo<$JadwalLokalTable, Ja
   JadwalLokalData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return JadwalLokalData(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      periodeId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}periode_id'])!,
-      tanggalTugas: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}tanggal_tugas'])!,
-      jamMulai: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}jam_mulai']),
-      jamSelesai: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}jam_selesai']),
-      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
-      catatan: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}catatan']),
-      zonaId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}zona_id']),
-      zonaNama: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}zona_nama']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      periodeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}periode_id'],
+      )!,
+      tanggalTugas: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tanggal_tugas'],
+      )!,
+      jamMulai: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}jam_mulai'],
+      ),
+      jamSelesai: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}jam_selesai'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      catatan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}catatan'],
+      ),
+      zonaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}zona_id'],
+      ),
+      zonaNama: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}zona_nama'],
+      ),
     );
   }
 
@@ -1641,16 +1978,29 @@ class JadwalLokalData extends DataClass implements Insertable<JadwalLokalData> {
       id: Value(id),
       periodeId: Value(periodeId),
       tanggalTugas: Value(tanggalTugas),
-      jamMulai: jamMulai == null && nullToAbsent ? const Value.absent() : Value(jamMulai),
-      jamSelesai: jamSelesai == null && nullToAbsent ? const Value.absent() : Value(jamSelesai),
+      jamMulai: jamMulai == null && nullToAbsent
+          ? const Value.absent()
+          : Value(jamMulai),
+      jamSelesai: jamSelesai == null && nullToAbsent
+          ? const Value.absent()
+          : Value(jamSelesai),
       status: Value(status),
-      catatan: catatan == null && nullToAbsent ? const Value.absent() : Value(catatan),
-      zonaId: zonaId == null && nullToAbsent ? const Value.absent() : Value(zonaId),
-      zonaNama: zonaNama == null && nullToAbsent ? const Value.absent() : Value(zonaNama),
+      catatan: catatan == null && nullToAbsent
+          ? const Value.absent()
+          : Value(catatan),
+      zonaId: zonaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(zonaId),
+      zonaNama: zonaNama == null && nullToAbsent
+          ? const Value.absent()
+          : Value(zonaNama),
     );
   }
 
-  factory JadwalLokalData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory JadwalLokalData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return JadwalLokalData(
       id: serializer.fromJson<String>(json['id']),
@@ -1705,9 +2055,13 @@ class JadwalLokalData extends DataClass implements Insertable<JadwalLokalData> {
     return JadwalLokalData(
       id: data.id.present ? data.id.value : this.id,
       periodeId: data.periodeId.present ? data.periodeId.value : this.periodeId,
-      tanggalTugas: data.tanggalTugas.present ? data.tanggalTugas.value : this.tanggalTugas,
+      tanggalTugas: data.tanggalTugas.present
+          ? data.tanggalTugas.value
+          : this.tanggalTugas,
       jamMulai: data.jamMulai.present ? data.jamMulai.value : this.jamMulai,
-      jamSelesai: data.jamSelesai.present ? data.jamSelesai.value : this.jamSelesai,
+      jamSelesai: data.jamSelesai.present
+          ? data.jamSelesai.value
+          : this.jamSelesai,
       status: data.status.present ? data.status.value : this.status,
       catatan: data.catatan.present ? data.catatan.value : this.catatan,
       zonaId: data.zonaId.present ? data.zonaId.value : this.zonaId,
@@ -1732,7 +2086,17 @@ class JadwalLokalData extends DataClass implements Insertable<JadwalLokalData> {
   }
 
   @override
-  int get hashCode => Object.hash(id, periodeId, tanggalTugas, jamMulai, jamSelesai, status, catatan, zonaId, zonaNama);
+  int get hashCode => Object.hash(
+    id,
+    periodeId,
+    tanggalTugas,
+    jamMulai,
+    jamSelesai,
+    status,
+    catatan,
+    zonaId,
+    zonaNama,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1892,7 +2256,8 @@ class JadwalLokalCompanion extends UpdateCompanion<JadwalLokalData> {
   }
 }
 
-class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, TugasLokalData> {
+class $TugasLokalTable extends TugasLokal
+    with TableInfo<$TugasLokalTable, TugasLokalData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1906,7 +2271,9 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _jadwalIdMeta = const VerificationMeta('jadwalId');
+  static const VerificationMeta _jadwalIdMeta = const VerificationMeta(
+    'jadwalId',
+  );
   @override
   late final GeneratedColumn<String> jadwalId = GeneratedColumn<String>(
     'jadwal_id',
@@ -1915,7 +2282,9 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _periodeIdMeta = const VerificationMeta('periodeId');
+  static const VerificationMeta _periodeIdMeta = const VerificationMeta(
+    'periodeId',
+  );
   @override
   late final GeneratedColumn<String> periodeId = GeneratedColumn<String>(
     'periode_id',
@@ -1933,7 +2302,9 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _tanggalTugasMeta = const VerificationMeta('tanggalTugas');
+  static const VerificationMeta _tanggalTugasMeta = const VerificationMeta(
+    'tanggalTugas',
+  );
   @override
   late final GeneratedColumn<String> tanggalTugas = GeneratedColumn<String>(
     'tanggal_tugas',
@@ -1942,7 +2313,9 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _jumlahRumahMeta = const VerificationMeta('jumlahRumah');
+  static const VerificationMeta _jumlahRumahMeta = const VerificationMeta(
+    'jumlahRumah',
+  );
   @override
   late final GeneratedColumn<int> jumlahRumah = GeneratedColumn<int>(
     'jumlah_rumah',
@@ -1951,7 +2324,9 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _totalTercatatMeta = const VerificationMeta('totalTercatat');
+  static const VerificationMeta _totalTercatatMeta = const VerificationMeta(
+    'totalTercatat',
+  );
   @override
   late final GeneratedColumn<int> totalTercatat = GeneratedColumn<int>(
     'total_tercatat',
@@ -1960,7 +2335,9 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _uangDiserahkanMeta = const VerificationMeta('uangDiserahkan');
+  static const VerificationMeta _uangDiserahkanMeta = const VerificationMeta(
+    'uangDiserahkan',
+  );
   @override
   late final GeneratedColumn<int> uangDiserahkan = GeneratedColumn<int>(
     'uang_diserahkan',
@@ -1969,7 +2346,9 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _diserahkanAtMeta = const VerificationMeta('diserahkanAt');
+  static const VerificationMeta _diserahkanAtMeta = const VerificationMeta(
+    'diserahkanAt',
+  );
   @override
   late final GeneratedColumn<DateTime> diserahkanAt = GeneratedColumn<DateTime>(
     'diserahkan_at',
@@ -1978,7 +2357,9 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _catatanPetugasMeta = const VerificationMeta('catatanPetugas');
+  static const VerificationMeta _catatanPetugasMeta = const VerificationMeta(
+    'catatanPetugas',
+  );
   @override
   late final GeneratedColumn<String> catatanPetugas = GeneratedColumn<String>(
     'catatan_petugas',
@@ -1987,25 +2368,32 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _keputusanVerifikasiMeta = const VerificationMeta('keputusanVerifikasi');
+  static const VerificationMeta _keputusanVerifikasiMeta =
+      const VerificationMeta('keputusanVerifikasi');
   @override
-  late final GeneratedColumn<String> keputusanVerifikasi = GeneratedColumn<String>(
-    'keputusan_verifikasi',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
+  late final GeneratedColumn<String> keputusanVerifikasi =
+      GeneratedColumn<String>(
+        'keputusan_verifikasi',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _catatanVerifikasiMeta = const VerificationMeta(
+    'catatanVerifikasi',
   );
-  static const VerificationMeta _catatanVerifikasiMeta = const VerificationMeta('catatanVerifikasi');
   @override
-  late final GeneratedColumn<String> catatanVerifikasi = GeneratedColumn<String>(
-    'catatan_verifikasi',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
+  late final GeneratedColumn<String> catatanVerifikasi =
+      GeneratedColumn<String>(
+        'catatan_verifikasi',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -2036,7 +2424,10 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
   String get actualTableName => $name;
   static const String $name = 'tugas_lokal';
   @override
-  VerificationContext validateIntegrity(Insertable<TugasLokalData> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<TugasLokalData> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -2045,61 +2436,106 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
       context.missing(_idMeta);
     }
     if (data.containsKey('jadwal_id')) {
-      context.handle(_jadwalIdMeta, jadwalId.isAcceptableOrUnknown(data['jadwal_id']!, _jadwalIdMeta));
+      context.handle(
+        _jadwalIdMeta,
+        jadwalId.isAcceptableOrUnknown(data['jadwal_id']!, _jadwalIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_jadwalIdMeta);
     }
     if (data.containsKey('periode_id')) {
-      context.handle(_periodeIdMeta, periodeId.isAcceptableOrUnknown(data['periode_id']!, _periodeIdMeta));
+      context.handle(
+        _periodeIdMeta,
+        periodeId.isAcceptableOrUnknown(data['periode_id']!, _periodeIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_periodeIdMeta);
     }
     if (data.containsKey('status')) {
-      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
     if (data.containsKey('tanggal_tugas')) {
-      context.handle(_tanggalTugasMeta, tanggalTugas.isAcceptableOrUnknown(data['tanggal_tugas']!, _tanggalTugasMeta));
+      context.handle(
+        _tanggalTugasMeta,
+        tanggalTugas.isAcceptableOrUnknown(
+          data['tanggal_tugas']!,
+          _tanggalTugasMeta,
+        ),
+      );
     }
     if (data.containsKey('jumlah_rumah')) {
-      context.handle(_jumlahRumahMeta, jumlahRumah.isAcceptableOrUnknown(data['jumlah_rumah']!, _jumlahRumahMeta));
+      context.handle(
+        _jumlahRumahMeta,
+        jumlahRumah.isAcceptableOrUnknown(
+          data['jumlah_rumah']!,
+          _jumlahRumahMeta,
+        ),
+      );
     }
     if (data.containsKey('total_tercatat')) {
       context.handle(
         _totalTercatatMeta,
-        totalTercatat.isAcceptableOrUnknown(data['total_tercatat']!, _totalTercatatMeta),
+        totalTercatat.isAcceptableOrUnknown(
+          data['total_tercatat']!,
+          _totalTercatatMeta,
+        ),
       );
     }
     if (data.containsKey('uang_diserahkan')) {
       context.handle(
         _uangDiserahkanMeta,
-        uangDiserahkan.isAcceptableOrUnknown(data['uang_diserahkan']!, _uangDiserahkanMeta),
+        uangDiserahkan.isAcceptableOrUnknown(
+          data['uang_diserahkan']!,
+          _uangDiserahkanMeta,
+        ),
       );
     }
     if (data.containsKey('diserahkan_at')) {
-      context.handle(_diserahkanAtMeta, diserahkanAt.isAcceptableOrUnknown(data['diserahkan_at']!, _diserahkanAtMeta));
+      context.handle(
+        _diserahkanAtMeta,
+        diserahkanAt.isAcceptableOrUnknown(
+          data['diserahkan_at']!,
+          _diserahkanAtMeta,
+        ),
+      );
     }
     if (data.containsKey('catatan_petugas')) {
       context.handle(
         _catatanPetugasMeta,
-        catatanPetugas.isAcceptableOrUnknown(data['catatan_petugas']!, _catatanPetugasMeta),
+        catatanPetugas.isAcceptableOrUnknown(
+          data['catatan_petugas']!,
+          _catatanPetugasMeta,
+        ),
       );
     }
     if (data.containsKey('keputusan_verifikasi')) {
       context.handle(
         _keputusanVerifikasiMeta,
-        keputusanVerifikasi.isAcceptableOrUnknown(data['keputusan_verifikasi']!, _keputusanVerifikasiMeta),
+        keputusanVerifikasi.isAcceptableOrUnknown(
+          data['keputusan_verifikasi']!,
+          _keputusanVerifikasiMeta,
+        ),
       );
     }
     if (data.containsKey('catatan_verifikasi')) {
       context.handle(
         _catatanVerifikasiMeta,
-        catatanVerifikasi.isAcceptableOrUnknown(data['catatan_verifikasi']!, _catatanVerifikasiMeta),
+        catatanVerifikasi.isAcceptableOrUnknown(
+          data['catatan_verifikasi']!,
+          _catatanVerifikasiMeta,
+        ),
       );
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     }
     return context;
   }
@@ -2110,16 +2546,46 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
   TugasLokalData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TugasLokalData(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      jadwalId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}jadwal_id'])!,
-      periodeId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}periode_id'])!,
-      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
-      tanggalTugas: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}tanggal_tugas']),
-      jumlahRumah: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}jumlah_rumah']),
-      totalTercatat: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}total_tercatat']),
-      uangDiserahkan: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}uang_diserahkan']),
-      diserahkanAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}diserahkan_at']),
-      catatanPetugas: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}catatan_petugas']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      jadwalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}jadwal_id'],
+      )!,
+      periodeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}periode_id'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      tanggalTugas: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tanggal_tugas'],
+      ),
+      jumlahRumah: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}jumlah_rumah'],
+      ),
+      totalTercatat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_tercatat'],
+      ),
+      uangDiserahkan: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}uang_diserahkan'],
+      ),
+      diserahkanAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}diserahkan_at'],
+      ),
+      catatanPetugas: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}catatan_petugas'],
+      ),
       keputusanVerifikasi: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}keputusan_verifikasi'],
@@ -2128,7 +2594,10 @@ class $TugasLokalTable extends TugasLokal with TableInfo<$TugasLokalTable, Tugas
         DriftSqlType.string,
         data['${effectivePrefix}catatan_verifikasi'],
       ),
-      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at']),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
     );
   }
 
@@ -2212,21 +2681,40 @@ class TugasLokalData extends DataClass implements Insertable<TugasLokalData> {
       jadwalId: Value(jadwalId),
       periodeId: Value(periodeId),
       status: Value(status),
-      tanggalTugas: tanggalTugas == null && nullToAbsent ? const Value.absent() : Value(tanggalTugas),
-      jumlahRumah: jumlahRumah == null && nullToAbsent ? const Value.absent() : Value(jumlahRumah),
-      totalTercatat: totalTercatat == null && nullToAbsent ? const Value.absent() : Value(totalTercatat),
-      uangDiserahkan: uangDiserahkan == null && nullToAbsent ? const Value.absent() : Value(uangDiserahkan),
-      diserahkanAt: diserahkanAt == null && nullToAbsent ? const Value.absent() : Value(diserahkanAt),
-      catatanPetugas: catatanPetugas == null && nullToAbsent ? const Value.absent() : Value(catatanPetugas),
+      tanggalTugas: tanggalTugas == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tanggalTugas),
+      jumlahRumah: jumlahRumah == null && nullToAbsent
+          ? const Value.absent()
+          : Value(jumlahRumah),
+      totalTercatat: totalTercatat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(totalTercatat),
+      uangDiserahkan: uangDiserahkan == null && nullToAbsent
+          ? const Value.absent()
+          : Value(uangDiserahkan),
+      diserahkanAt: diserahkanAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(diserahkanAt),
+      catatanPetugas: catatanPetugas == null && nullToAbsent
+          ? const Value.absent()
+          : Value(catatanPetugas),
       keputusanVerifikasi: keputusanVerifikasi == null && nullToAbsent
           ? const Value.absent()
           : Value(keputusanVerifikasi),
-      catatanVerifikasi: catatanVerifikasi == null && nullToAbsent ? const Value.absent() : Value(catatanVerifikasi),
-      updatedAt: updatedAt == null && nullToAbsent ? const Value.absent() : Value(updatedAt),
+      catatanVerifikasi: catatanVerifikasi == null && nullToAbsent
+          ? const Value.absent()
+          : Value(catatanVerifikasi),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
     );
   }
 
-  factory TugasLokalData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory TugasLokalData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TugasLokalData(
       id: serializer.fromJson<String>(json['id']),
@@ -2239,8 +2727,12 @@ class TugasLokalData extends DataClass implements Insertable<TugasLokalData> {
       uangDiserahkan: serializer.fromJson<int?>(json['uangDiserahkan']),
       diserahkanAt: serializer.fromJson<DateTime?>(json['diserahkanAt']),
       catatanPetugas: serializer.fromJson<String?>(json['catatanPetugas']),
-      keputusanVerifikasi: serializer.fromJson<String?>(json['keputusanVerifikasi']),
-      catatanVerifikasi: serializer.fromJson<String?>(json['catatanVerifikasi']),
+      keputusanVerifikasi: serializer.fromJson<String?>(
+        json['keputusanVerifikasi'],
+      ),
+      catatanVerifikasi: serializer.fromJson<String?>(
+        json['catatanVerifikasi'],
+      ),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
     );
   }
@@ -2285,12 +2777,22 @@ class TugasLokalData extends DataClass implements Insertable<TugasLokalData> {
     status: status ?? this.status,
     tanggalTugas: tanggalTugas.present ? tanggalTugas.value : this.tanggalTugas,
     jumlahRumah: jumlahRumah.present ? jumlahRumah.value : this.jumlahRumah,
-    totalTercatat: totalTercatat.present ? totalTercatat.value : this.totalTercatat,
-    uangDiserahkan: uangDiserahkan.present ? uangDiserahkan.value : this.uangDiserahkan,
+    totalTercatat: totalTercatat.present
+        ? totalTercatat.value
+        : this.totalTercatat,
+    uangDiserahkan: uangDiserahkan.present
+        ? uangDiserahkan.value
+        : this.uangDiserahkan,
     diserahkanAt: diserahkanAt.present ? diserahkanAt.value : this.diserahkanAt,
-    catatanPetugas: catatanPetugas.present ? catatanPetugas.value : this.catatanPetugas,
-    keputusanVerifikasi: keputusanVerifikasi.present ? keputusanVerifikasi.value : this.keputusanVerifikasi,
-    catatanVerifikasi: catatanVerifikasi.present ? catatanVerifikasi.value : this.catatanVerifikasi,
+    catatanPetugas: catatanPetugas.present
+        ? catatanPetugas.value
+        : this.catatanPetugas,
+    keputusanVerifikasi: keputusanVerifikasi.present
+        ? keputusanVerifikasi.value
+        : this.keputusanVerifikasi,
+    catatanVerifikasi: catatanVerifikasi.present
+        ? catatanVerifikasi.value
+        : this.catatanVerifikasi,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
   TugasLokalData copyWithCompanion(TugasLokalCompanion data) {
@@ -2299,14 +2801,30 @@ class TugasLokalData extends DataClass implements Insertable<TugasLokalData> {
       jadwalId: data.jadwalId.present ? data.jadwalId.value : this.jadwalId,
       periodeId: data.periodeId.present ? data.periodeId.value : this.periodeId,
       status: data.status.present ? data.status.value : this.status,
-      tanggalTugas: data.tanggalTugas.present ? data.tanggalTugas.value : this.tanggalTugas,
-      jumlahRumah: data.jumlahRumah.present ? data.jumlahRumah.value : this.jumlahRumah,
-      totalTercatat: data.totalTercatat.present ? data.totalTercatat.value : this.totalTercatat,
-      uangDiserahkan: data.uangDiserahkan.present ? data.uangDiserahkan.value : this.uangDiserahkan,
-      diserahkanAt: data.diserahkanAt.present ? data.diserahkanAt.value : this.diserahkanAt,
-      catatanPetugas: data.catatanPetugas.present ? data.catatanPetugas.value : this.catatanPetugas,
-      keputusanVerifikasi: data.keputusanVerifikasi.present ? data.keputusanVerifikasi.value : this.keputusanVerifikasi,
-      catatanVerifikasi: data.catatanVerifikasi.present ? data.catatanVerifikasi.value : this.catatanVerifikasi,
+      tanggalTugas: data.tanggalTugas.present
+          ? data.tanggalTugas.value
+          : this.tanggalTugas,
+      jumlahRumah: data.jumlahRumah.present
+          ? data.jumlahRumah.value
+          : this.jumlahRumah,
+      totalTercatat: data.totalTercatat.present
+          ? data.totalTercatat.value
+          : this.totalTercatat,
+      uangDiserahkan: data.uangDiserahkan.present
+          ? data.uangDiserahkan.value
+          : this.uangDiserahkan,
+      diserahkanAt: data.diserahkanAt.present
+          ? data.diserahkanAt.value
+          : this.diserahkanAt,
+      catatanPetugas: data.catatanPetugas.present
+          ? data.catatanPetugas.value
+          : this.catatanPetugas,
+      keputusanVerifikasi: data.keputusanVerifikasi.present
+          ? data.keputusanVerifikasi.value
+          : this.keputusanVerifikasi,
+      catatanVerifikasi: data.catatanVerifikasi.present
+          ? data.catatanVerifikasi.value
+          : this.catatanVerifikasi,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -2443,7 +2961,8 @@ class TugasLokalCompanion extends UpdateCompanion<TugasLokalData> {
       if (uangDiserahkan != null) 'uang_diserahkan': uangDiserahkan,
       if (diserahkanAt != null) 'diserahkan_at': diserahkanAt,
       if (catatanPetugas != null) 'catatan_petugas': catatanPetugas,
-      if (keputusanVerifikasi != null) 'keputusan_verifikasi': keputusanVerifikasi,
+      if (keputusanVerifikasi != null)
+        'keputusan_verifikasi': keputusanVerifikasi,
       if (catatanVerifikasi != null) 'catatan_verifikasi': catatanVerifikasi,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -2554,7 +3073,8 @@ class TugasLokalCompanion extends UpdateCompanion<TugasLokalData> {
   }
 }
 
-class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable, AbsensiLokalData> {
+class $AbsensiLokalTable extends AbsensiLokal
+    with TableInfo<$AbsensiLokalTable, AbsensiLokalData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -2568,7 +3088,9 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _jadwalIdMeta = const VerificationMeta('jadwalId');
+  static const VerificationMeta _jadwalIdMeta = const VerificationMeta(
+    'jadwalId',
+  );
   @override
   late final GeneratedColumn<String> jadwalId = GeneratedColumn<String>(
     'jadwal_id',
@@ -2578,7 +3100,9 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _waktuMasukMeta = const VerificationMeta('waktuMasuk');
+  static const VerificationMeta _waktuMasukMeta = const VerificationMeta(
+    'waktuMasuk',
+  );
   @override
   late final GeneratedColumn<DateTime> waktuMasuk = GeneratedColumn<DateTime>(
     'waktu_masuk',
@@ -2587,7 +3111,9 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _waktuPulangMeta = const VerificationMeta('waktuPulang');
+  static const VerificationMeta _waktuPulangMeta = const VerificationMeta(
+    'waktuPulang',
+  );
   @override
   late final GeneratedColumn<DateTime> waktuPulang = GeneratedColumn<DateTime>(
     'waktu_pulang',
@@ -2596,25 +3122,31 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _waktuMasukPerangkatMeta = const VerificationMeta('waktuMasukPerangkat');
+  static const VerificationMeta _waktuMasukPerangkatMeta =
+      const VerificationMeta('waktuMasukPerangkat');
   @override
-  late final GeneratedColumn<DateTime> waktuMasukPerangkat = GeneratedColumn<DateTime>(
-    'waktu_masuk_perangkat',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _waktuPulangPerangkatMeta = const VerificationMeta('waktuPulangPerangkat');
+  late final GeneratedColumn<DateTime> waktuMasukPerangkat =
+      GeneratedColumn<DateTime>(
+        'waktu_masuk_perangkat',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _waktuPulangPerangkatMeta =
+      const VerificationMeta('waktuPulangPerangkat');
   @override
-  late final GeneratedColumn<DateTime> waktuPulangPerangkat = GeneratedColumn<DateTime>(
-    'waktu_pulang_perangkat',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
+  late final GeneratedColumn<DateTime> waktuPulangPerangkat =
+      GeneratedColumn<DateTime>(
+        'waktu_pulang_perangkat',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _sumberMasukMeta = const VerificationMeta(
+    'sumberMasuk',
   );
-  static const VerificationMeta _sumberMasukMeta = const VerificationMeta('sumberMasuk');
   @override
   late final GeneratedColumn<String> sumberMasuk = GeneratedColumn<String>(
     'sumber_masuk',
@@ -2623,7 +3155,9 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _sumberPulangMeta = const VerificationMeta('sumberPulang');
+  static const VerificationMeta _sumberPulangMeta = const VerificationMeta(
+    'sumberPulang',
+  );
   @override
   late final GeneratedColumn<String> sumberPulang = GeneratedColumn<String>(
     'sumber_pulang',
@@ -2641,7 +3175,9 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _catatanMeta = const VerificationMeta('catatan');
+  static const VerificationMeta _catatanMeta = const VerificationMeta(
+    'catatan',
+  );
   @override
   late final GeneratedColumn<String> catatan = GeneratedColumn<String>(
     'catatan',
@@ -2650,7 +3186,9 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _masukTertundaMeta = const VerificationMeta('masukTertunda');
+  static const VerificationMeta _masukTertundaMeta = const VerificationMeta(
+    'masukTertunda',
+  );
   @override
   late final GeneratedColumn<bool> masukTertunda = GeneratedColumn<bool>(
     'masuk_tertunda',
@@ -2658,10 +3196,14 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("masuk_tertunda" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("masuk_tertunda" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _pulangTertundaMeta = const VerificationMeta('pulangTertunda');
+  static const VerificationMeta _pulangTertundaMeta = const VerificationMeta(
+    'pulangTertunda',
+  );
   @override
   late final GeneratedColumn<bool> pulangTertunda = GeneratedColumn<bool>(
     'pulang_tertunda',
@@ -2669,10 +3211,14 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("pulang_tertunda" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pulang_tertunda" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _kodeSyncMeta = const VerificationMeta('kodeSync');
+  static const VerificationMeta _kodeSyncMeta = const VerificationMeta(
+    'kodeSync',
+  );
   @override
   late final GeneratedColumn<String> kodeSync = GeneratedColumn<String>(
     'kode_sync',
@@ -2681,7 +3227,9 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _pesanSyncMeta = const VerificationMeta('pesanSync');
+  static const VerificationMeta _pesanSyncMeta = const VerificationMeta(
+    'pesanSync',
+  );
   @override
   late final GeneratedColumn<String> pesanSync = GeneratedColumn<String>(
     'pesan_sync',
@@ -2713,7 +3261,10 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
   String get actualTableName => $name;
   static const String $name = 'absensi_lokal';
   @override
-  VerificationContext validateIntegrity(Insertable<AbsensiLokalData> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<AbsensiLokalData> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -2722,57 +3273,105 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
       context.missing(_idMeta);
     }
     if (data.containsKey('jadwal_id')) {
-      context.handle(_jadwalIdMeta, jadwalId.isAcceptableOrUnknown(data['jadwal_id']!, _jadwalIdMeta));
+      context.handle(
+        _jadwalIdMeta,
+        jadwalId.isAcceptableOrUnknown(data['jadwal_id']!, _jadwalIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_jadwalIdMeta);
     }
     if (data.containsKey('waktu_masuk')) {
-      context.handle(_waktuMasukMeta, waktuMasuk.isAcceptableOrUnknown(data['waktu_masuk']!, _waktuMasukMeta));
+      context.handle(
+        _waktuMasukMeta,
+        waktuMasuk.isAcceptableOrUnknown(data['waktu_masuk']!, _waktuMasukMeta),
+      );
     }
     if (data.containsKey('waktu_pulang')) {
-      context.handle(_waktuPulangMeta, waktuPulang.isAcceptableOrUnknown(data['waktu_pulang']!, _waktuPulangMeta));
+      context.handle(
+        _waktuPulangMeta,
+        waktuPulang.isAcceptableOrUnknown(
+          data['waktu_pulang']!,
+          _waktuPulangMeta,
+        ),
+      );
     }
     if (data.containsKey('waktu_masuk_perangkat')) {
       context.handle(
         _waktuMasukPerangkatMeta,
-        waktuMasukPerangkat.isAcceptableOrUnknown(data['waktu_masuk_perangkat']!, _waktuMasukPerangkatMeta),
+        waktuMasukPerangkat.isAcceptableOrUnknown(
+          data['waktu_masuk_perangkat']!,
+          _waktuMasukPerangkatMeta,
+        ),
       );
     }
     if (data.containsKey('waktu_pulang_perangkat')) {
       context.handle(
         _waktuPulangPerangkatMeta,
-        waktuPulangPerangkat.isAcceptableOrUnknown(data['waktu_pulang_perangkat']!, _waktuPulangPerangkatMeta),
+        waktuPulangPerangkat.isAcceptableOrUnknown(
+          data['waktu_pulang_perangkat']!,
+          _waktuPulangPerangkatMeta,
+        ),
       );
     }
     if (data.containsKey('sumber_masuk')) {
-      context.handle(_sumberMasukMeta, sumberMasuk.isAcceptableOrUnknown(data['sumber_masuk']!, _sumberMasukMeta));
+      context.handle(
+        _sumberMasukMeta,
+        sumberMasuk.isAcceptableOrUnknown(
+          data['sumber_masuk']!,
+          _sumberMasukMeta,
+        ),
+      );
     }
     if (data.containsKey('sumber_pulang')) {
-      context.handle(_sumberPulangMeta, sumberPulang.isAcceptableOrUnknown(data['sumber_pulang']!, _sumberPulangMeta));
+      context.handle(
+        _sumberPulangMeta,
+        sumberPulang.isAcceptableOrUnknown(
+          data['sumber_pulang']!,
+          _sumberPulangMeta,
+        ),
+      );
     }
     if (data.containsKey('status')) {
-      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
     }
     if (data.containsKey('catatan')) {
-      context.handle(_catatanMeta, catatan.isAcceptableOrUnknown(data['catatan']!, _catatanMeta));
+      context.handle(
+        _catatanMeta,
+        catatan.isAcceptableOrUnknown(data['catatan']!, _catatanMeta),
+      );
     }
     if (data.containsKey('masuk_tertunda')) {
       context.handle(
         _masukTertundaMeta,
-        masukTertunda.isAcceptableOrUnknown(data['masuk_tertunda']!, _masukTertundaMeta),
+        masukTertunda.isAcceptableOrUnknown(
+          data['masuk_tertunda']!,
+          _masukTertundaMeta,
+        ),
       );
     }
     if (data.containsKey('pulang_tertunda')) {
       context.handle(
         _pulangTertundaMeta,
-        pulangTertunda.isAcceptableOrUnknown(data['pulang_tertunda']!, _pulangTertundaMeta),
+        pulangTertunda.isAcceptableOrUnknown(
+          data['pulang_tertunda']!,
+          _pulangTertundaMeta,
+        ),
       );
     }
     if (data.containsKey('kode_sync')) {
-      context.handle(_kodeSyncMeta, kodeSync.isAcceptableOrUnknown(data['kode_sync']!, _kodeSyncMeta));
+      context.handle(
+        _kodeSyncMeta,
+        kodeSync.isAcceptableOrUnknown(data['kode_sync']!, _kodeSyncMeta),
+      );
     }
     if (data.containsKey('pesan_sync')) {
-      context.handle(_pesanSyncMeta, pesanSync.isAcceptableOrUnknown(data['pesan_sync']!, _pesanSyncMeta));
+      context.handle(
+        _pesanSyncMeta,
+        pesanSync.isAcceptableOrUnknown(data['pesan_sync']!, _pesanSyncMeta),
+      );
     }
     return context;
   }
@@ -2783,10 +3382,22 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
   AbsensiLokalData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return AbsensiLokalData(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      jadwalId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}jadwal_id'])!,
-      waktuMasuk: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}waktu_masuk']),
-      waktuPulang: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}waktu_pulang']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      jadwalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}jadwal_id'],
+      )!,
+      waktuMasuk: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}waktu_masuk'],
+      ),
+      waktuPulang: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}waktu_pulang'],
+      ),
       waktuMasukPerangkat: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}waktu_masuk_perangkat'],
@@ -2795,14 +3406,38 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
         DriftSqlType.dateTime,
         data['${effectivePrefix}waktu_pulang_perangkat'],
       ),
-      sumberMasuk: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sumber_masuk']),
-      sumberPulang: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sumber_pulang']),
-      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status']),
-      catatan: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}catatan']),
-      masukTertunda: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}masuk_tertunda'])!,
-      pulangTertunda: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}pulang_tertunda'])!,
-      kodeSync: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kode_sync']),
-      pesanSync: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}pesan_sync']),
+      sumberMasuk: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sumber_masuk'],
+      ),
+      sumberPulang: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sumber_pulang'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      ),
+      catatan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}catatan'],
+      ),
+      masukTertunda: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}masuk_tertunda'],
+      )!,
+      pulangTertunda: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pulang_tertunda'],
+      )!,
+      kodeSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kode_sync'],
+      ),
+      pesanSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pesan_sync'],
+      ),
     );
   }
 
@@ -2812,7 +3447,8 @@ class $AbsensiLokalTable extends AbsensiLokal with TableInfo<$AbsensiLokalTable,
   }
 }
 
-class AbsensiLokalData extends DataClass implements Insertable<AbsensiLokalData> {
+class AbsensiLokalData extends DataClass
+    implements Insertable<AbsensiLokalData> {
   final String id;
   final String jadwalId;
   final DateTime? waktuMasuk;
@@ -2887,34 +3523,57 @@ class AbsensiLokalData extends DataClass implements Insertable<AbsensiLokalData>
     return AbsensiLokalCompanion(
       id: Value(id),
       jadwalId: Value(jadwalId),
-      waktuMasuk: waktuMasuk == null && nullToAbsent ? const Value.absent() : Value(waktuMasuk),
-      waktuPulang: waktuPulang == null && nullToAbsent ? const Value.absent() : Value(waktuPulang),
+      waktuMasuk: waktuMasuk == null && nullToAbsent
+          ? const Value.absent()
+          : Value(waktuMasuk),
+      waktuPulang: waktuPulang == null && nullToAbsent
+          ? const Value.absent()
+          : Value(waktuPulang),
       waktuMasukPerangkat: waktuMasukPerangkat == null && nullToAbsent
           ? const Value.absent()
           : Value(waktuMasukPerangkat),
       waktuPulangPerangkat: waktuPulangPerangkat == null && nullToAbsent
           ? const Value.absent()
           : Value(waktuPulangPerangkat),
-      sumberMasuk: sumberMasuk == null && nullToAbsent ? const Value.absent() : Value(sumberMasuk),
-      sumberPulang: sumberPulang == null && nullToAbsent ? const Value.absent() : Value(sumberPulang),
-      status: status == null && nullToAbsent ? const Value.absent() : Value(status),
-      catatan: catatan == null && nullToAbsent ? const Value.absent() : Value(catatan),
+      sumberMasuk: sumberMasuk == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sumberMasuk),
+      sumberPulang: sumberPulang == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sumberPulang),
+      status: status == null && nullToAbsent
+          ? const Value.absent()
+          : Value(status),
+      catatan: catatan == null && nullToAbsent
+          ? const Value.absent()
+          : Value(catatan),
       masukTertunda: Value(masukTertunda),
       pulangTertunda: Value(pulangTertunda),
-      kodeSync: kodeSync == null && nullToAbsent ? const Value.absent() : Value(kodeSync),
-      pesanSync: pesanSync == null && nullToAbsent ? const Value.absent() : Value(pesanSync),
+      kodeSync: kodeSync == null && nullToAbsent
+          ? const Value.absent()
+          : Value(kodeSync),
+      pesanSync: pesanSync == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pesanSync),
     );
   }
 
-  factory AbsensiLokalData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory AbsensiLokalData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AbsensiLokalData(
       id: serializer.fromJson<String>(json['id']),
       jadwalId: serializer.fromJson<String>(json['jadwalId']),
       waktuMasuk: serializer.fromJson<DateTime?>(json['waktuMasuk']),
       waktuPulang: serializer.fromJson<DateTime?>(json['waktuPulang']),
-      waktuMasukPerangkat: serializer.fromJson<DateTime?>(json['waktuMasukPerangkat']),
-      waktuPulangPerangkat: serializer.fromJson<DateTime?>(json['waktuPulangPerangkat']),
+      waktuMasukPerangkat: serializer.fromJson<DateTime?>(
+        json['waktuMasukPerangkat'],
+      ),
+      waktuPulangPerangkat: serializer.fromJson<DateTime?>(
+        json['waktuPulangPerangkat'],
+      ),
       sumberMasuk: serializer.fromJson<String?>(json['sumberMasuk']),
       sumberPulang: serializer.fromJson<String?>(json['sumberPulang']),
       status: serializer.fromJson<String?>(json['status']),
@@ -2934,7 +3593,9 @@ class AbsensiLokalData extends DataClass implements Insertable<AbsensiLokalData>
       'waktuMasuk': serializer.toJson<DateTime?>(waktuMasuk),
       'waktuPulang': serializer.toJson<DateTime?>(waktuPulang),
       'waktuMasukPerangkat': serializer.toJson<DateTime?>(waktuMasukPerangkat),
-      'waktuPulangPerangkat': serializer.toJson<DateTime?>(waktuPulangPerangkat),
+      'waktuPulangPerangkat': serializer.toJson<DateTime?>(
+        waktuPulangPerangkat,
+      ),
       'sumberMasuk': serializer.toJson<String?>(sumberMasuk),
       'sumberPulang': serializer.toJson<String?>(sumberPulang),
       'status': serializer.toJson<String?>(status),
@@ -2966,8 +3627,12 @@ class AbsensiLokalData extends DataClass implements Insertable<AbsensiLokalData>
     jadwalId: jadwalId ?? this.jadwalId,
     waktuMasuk: waktuMasuk.present ? waktuMasuk.value : this.waktuMasuk,
     waktuPulang: waktuPulang.present ? waktuPulang.value : this.waktuPulang,
-    waktuMasukPerangkat: waktuMasukPerangkat.present ? waktuMasukPerangkat.value : this.waktuMasukPerangkat,
-    waktuPulangPerangkat: waktuPulangPerangkat.present ? waktuPulangPerangkat.value : this.waktuPulangPerangkat,
+    waktuMasukPerangkat: waktuMasukPerangkat.present
+        ? waktuMasukPerangkat.value
+        : this.waktuMasukPerangkat,
+    waktuPulangPerangkat: waktuPulangPerangkat.present
+        ? waktuPulangPerangkat.value
+        : this.waktuPulangPerangkat,
     sumberMasuk: sumberMasuk.present ? sumberMasuk.value : this.sumberMasuk,
     sumberPulang: sumberPulang.present ? sumberPulang.value : this.sumberPulang,
     status: status.present ? status.value : this.status,
@@ -2981,18 +3646,32 @@ class AbsensiLokalData extends DataClass implements Insertable<AbsensiLokalData>
     return AbsensiLokalData(
       id: data.id.present ? data.id.value : this.id,
       jadwalId: data.jadwalId.present ? data.jadwalId.value : this.jadwalId,
-      waktuMasuk: data.waktuMasuk.present ? data.waktuMasuk.value : this.waktuMasuk,
-      waktuPulang: data.waktuPulang.present ? data.waktuPulang.value : this.waktuPulang,
-      waktuMasukPerangkat: data.waktuMasukPerangkat.present ? data.waktuMasukPerangkat.value : this.waktuMasukPerangkat,
+      waktuMasuk: data.waktuMasuk.present
+          ? data.waktuMasuk.value
+          : this.waktuMasuk,
+      waktuPulang: data.waktuPulang.present
+          ? data.waktuPulang.value
+          : this.waktuPulang,
+      waktuMasukPerangkat: data.waktuMasukPerangkat.present
+          ? data.waktuMasukPerangkat.value
+          : this.waktuMasukPerangkat,
       waktuPulangPerangkat: data.waktuPulangPerangkat.present
           ? data.waktuPulangPerangkat.value
           : this.waktuPulangPerangkat,
-      sumberMasuk: data.sumberMasuk.present ? data.sumberMasuk.value : this.sumberMasuk,
-      sumberPulang: data.sumberPulang.present ? data.sumberPulang.value : this.sumberPulang,
+      sumberMasuk: data.sumberMasuk.present
+          ? data.sumberMasuk.value
+          : this.sumberMasuk,
+      sumberPulang: data.sumberPulang.present
+          ? data.sumberPulang.value
+          : this.sumberPulang,
       status: data.status.present ? data.status.value : this.status,
       catatan: data.catatan.present ? data.catatan.value : this.catatan,
-      masukTertunda: data.masukTertunda.present ? data.masukTertunda.value : this.masukTertunda,
-      pulangTertunda: data.pulangTertunda.present ? data.pulangTertunda.value : this.pulangTertunda,
+      masukTertunda: data.masukTertunda.present
+          ? data.masukTertunda.value
+          : this.masukTertunda,
+      pulangTertunda: data.pulangTertunda.present
+          ? data.pulangTertunda.value
+          : this.pulangTertunda,
       kodeSync: data.kodeSync.present ? data.kodeSync.value : this.kodeSync,
       pesanSync: data.pesanSync.present ? data.pesanSync.value : this.pesanSync,
     );
@@ -3129,8 +3808,10 @@ class AbsensiLokalCompanion extends UpdateCompanion<AbsensiLokalData> {
       if (jadwalId != null) 'jadwal_id': jadwalId,
       if (waktuMasuk != null) 'waktu_masuk': waktuMasuk,
       if (waktuPulang != null) 'waktu_pulang': waktuPulang,
-      if (waktuMasukPerangkat != null) 'waktu_masuk_perangkat': waktuMasukPerangkat,
-      if (waktuPulangPerangkat != null) 'waktu_pulang_perangkat': waktuPulangPerangkat,
+      if (waktuMasukPerangkat != null)
+        'waktu_masuk_perangkat': waktuMasukPerangkat,
+      if (waktuPulangPerangkat != null)
+        'waktu_pulang_perangkat': waktuPulangPerangkat,
       if (sumberMasuk != null) 'sumber_masuk': sumberMasuk,
       if (sumberPulang != null) 'sumber_pulang': sumberPulang,
       if (status != null) 'status': status,
@@ -3195,10 +3876,14 @@ class AbsensiLokalCompanion extends UpdateCompanion<AbsensiLokalData> {
       map['waktu_pulang'] = Variable<DateTime>(waktuPulang.value);
     }
     if (waktuMasukPerangkat.present) {
-      map['waktu_masuk_perangkat'] = Variable<DateTime>(waktuMasukPerangkat.value);
+      map['waktu_masuk_perangkat'] = Variable<DateTime>(
+        waktuMasukPerangkat.value,
+      );
     }
     if (waktuPulangPerangkat.present) {
-      map['waktu_pulang_perangkat'] = Variable<DateTime>(waktuPulangPerangkat.value);
+      map['waktu_pulang_perangkat'] = Variable<DateTime>(
+        waktuPulangPerangkat.value,
+      );
     }
     if (sumberMasuk.present) {
       map['sumber_masuk'] = Variable<String>(sumberMasuk.value);
@@ -3253,7 +3938,8 @@ class AbsensiLokalCompanion extends UpdateCompanion<AbsensiLokalData> {
   }
 }
 
-class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLokalTable, PencatatanLokalData> {
+class $PencatatanLokalTable extends PencatatanLokal
+    with TableInfo<$PencatatanLokalTable, PencatatanLokalData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -3267,7 +3953,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _periodeIdMeta = const VerificationMeta('periodeId');
+  static const VerificationMeta _periodeIdMeta = const VerificationMeta(
+    'periodeId',
+  );
   @override
   late final GeneratedColumn<String> periodeId = GeneratedColumn<String>(
     'periode_id',
@@ -3276,7 +3964,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _rumahIdMeta = const VerificationMeta('rumahId');
+  static const VerificationMeta _rumahIdMeta = const VerificationMeta(
+    'rumahId',
+  );
   @override
   late final GeneratedColumn<String> rumahId = GeneratedColumn<String>(
     'rumah_id',
@@ -3285,7 +3975,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _tugasIdMeta = const VerificationMeta('tugasId');
+  static const VerificationMeta _tugasIdMeta = const VerificationMeta(
+    'tugasId',
+  );
   @override
   late final GeneratedColumn<String> tugasId = GeneratedColumn<String>(
     'tugas_id',
@@ -3294,7 +3986,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _milikSayaMeta = const VerificationMeta('milikSaya');
+  static const VerificationMeta _milikSayaMeta = const VerificationMeta(
+    'milikSaya',
+  );
   @override
   late final GeneratedColumn<bool> milikSaya = GeneratedColumn<bool>(
     'milik_saya',
@@ -3302,9 +3996,13 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("milik_saya" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("milik_saya" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _nominalTagihanMeta = const VerificationMeta('nominalTagihan');
+  static const VerificationMeta _nominalTagihanMeta = const VerificationMeta(
+    'nominalTagihan',
+  );
   @override
   late final GeneratedColumn<int> nominalTagihan = GeneratedColumn<int>(
     'nominal_tagihan',
@@ -3313,7 +4011,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _nominalDiterimaMeta = const VerificationMeta('nominalDiterima');
+  static const VerificationMeta _nominalDiterimaMeta = const VerificationMeta(
+    'nominalDiterima',
+  );
   @override
   late final GeneratedColumn<int> nominalDiterima = GeneratedColumn<int>(
     'nominal_diterima',
@@ -3331,7 +4031,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _metodeInputMeta = const VerificationMeta('metodeInput');
+  static const VerificationMeta _metodeInputMeta = const VerificationMeta(
+    'metodeInput',
+  );
   @override
   late final GeneratedColumn<String> metodeInput = GeneratedColumn<String>(
     'metode_input',
@@ -3340,7 +4042,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _qrTokenMeta = const VerificationMeta('qrToken');
+  static const VerificationMeta _qrTokenMeta = const VerificationMeta(
+    'qrToken',
+  );
   @override
   late final GeneratedColumn<String> qrToken = GeneratedColumn<String>(
     'qr_token',
@@ -3349,7 +4053,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _catatanMeta = const VerificationMeta('catatan');
+  static const VerificationMeta _catatanMeta = const VerificationMeta(
+    'catatan',
+  );
   @override
   late final GeneratedColumn<String> catatan = GeneratedColumn<String>(
     'catatan',
@@ -3358,15 +4064,17 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _dicatatAtPerangkatMeta = const VerificationMeta('dicatatAtPerangkat');
+  static const VerificationMeta _dicatatAtPerangkatMeta =
+      const VerificationMeta('dicatatAtPerangkat');
   @override
-  late final GeneratedColumn<DateTime> dicatatAtPerangkat = GeneratedColumn<DateTime>(
-    'dicatat_at_perangkat',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
+  late final GeneratedColumn<DateTime> dicatatAtPerangkat =
+      GeneratedColumn<DateTime>(
+        'dicatat_at_perangkat',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _versiMeta = const VerificationMeta('versi');
   @override
   late final GeneratedColumn<int> versi = GeneratedColumn<int>(
@@ -3377,7 +4085,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
-  static const VerificationMeta _statusDataMeta = const VerificationMeta('statusData');
+  static const VerificationMeta _statusDataMeta = const VerificationMeta(
+    'statusData',
+  );
   @override
   late final GeneratedColumn<String> statusData = GeneratedColumn<String>(
     'status_data',
@@ -3387,7 +4097,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     requiredDuringInsert: false,
     defaultValue: const Constant('aktif'),
   );
-  static const VerificationMeta _alasanBatalMeta = const VerificationMeta('alasanBatal');
+  static const VerificationMeta _alasanBatalMeta = const VerificationMeta(
+    'alasanBatal',
+  );
   @override
   late final GeneratedColumn<String> alasanBatal = GeneratedColumn<String>(
     'alasan_batal',
@@ -3396,7 +4108,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _statusSyncMeta = const VerificationMeta('statusSync');
+  static const VerificationMeta _statusSyncMeta = const VerificationMeta(
+    'statusSync',
+  );
   @override
   late final GeneratedColumn<String> statusSync = GeneratedColumn<String>(
     'status_sync',
@@ -3406,7 +4120,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     requiredDuringInsert: false,
     defaultValue: const Constant('terkirim'),
   );
-  static const VerificationMeta _kodeSyncMeta = const VerificationMeta('kodeSync');
+  static const VerificationMeta _kodeSyncMeta = const VerificationMeta(
+    'kodeSync',
+  );
   @override
   late final GeneratedColumn<String> kodeSync = GeneratedColumn<String>(
     'kode_sync',
@@ -3415,7 +4131,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _pesanSyncMeta = const VerificationMeta('pesanSync');
+  static const VerificationMeta _pesanSyncMeta = const VerificationMeta(
+    'pesanSync',
+  );
   @override
   late final GeneratedColumn<String> pesanSync = GeneratedColumn<String>(
     'pesan_sync',
@@ -3424,7 +4142,9 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _pernahTerkirimMeta = const VerificationMeta('pernahTerkirim');
+  static const VerificationMeta _pernahTerkirimMeta = const VerificationMeta(
+    'pernahTerkirim',
+  );
   @override
   late final GeneratedColumn<bool> pernahTerkirim = GeneratedColumn<bool>(
     'pernah_terkirim',
@@ -3432,16 +4152,43 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("pernah_terkirim" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pernah_terkirim" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _diubahLokalAtMeta = const VerificationMeta('diubahLokalAt');
+  static const VerificationMeta _diubahLokalAtMeta = const VerificationMeta(
+    'diubahLokalAt',
+  );
   @override
-  late final GeneratedColumn<DateTime> diubahLokalAt = GeneratedColumn<DateTime>(
-    'diubah_lokal_at',
+  late final GeneratedColumn<DateTime> diubahLokalAt =
+      GeneratedColumn<DateTime>(
+        'diubah_lokal_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _petugasKodeMeta = const VerificationMeta(
+    'petugasKode',
+  );
+  @override
+  late final GeneratedColumn<String> petugasKode = GeneratedColumn<String>(
+    'petugas_kode',
     aliasedName,
     true,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _petugasNamaMeta = const VerificationMeta(
+    'petugasNama',
+  );
+  @override
+  late final GeneratedColumn<String> petugasNama = GeneratedColumn<String>(
+    'petugas_nama',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -3466,6 +4213,8 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
     pesanSync,
     pernahTerkirim,
     diubahLokalAt,
+    petugasKode,
+    petugasNama,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3473,7 +4222,10 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
   String get actualTableName => $name;
   static const String $name = 'pencatatan_lokal';
   @override
-  VerificationContext validateIntegrity(Insertable<PencatatanLokalData> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<PencatatanLokalData> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -3482,81 +4234,162 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
       context.missing(_idMeta);
     }
     if (data.containsKey('periode_id')) {
-      context.handle(_periodeIdMeta, periodeId.isAcceptableOrUnknown(data['periode_id']!, _periodeIdMeta));
+      context.handle(
+        _periodeIdMeta,
+        periodeId.isAcceptableOrUnknown(data['periode_id']!, _periodeIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_periodeIdMeta);
     }
     if (data.containsKey('rumah_id')) {
-      context.handle(_rumahIdMeta, rumahId.isAcceptableOrUnknown(data['rumah_id']!, _rumahIdMeta));
+      context.handle(
+        _rumahIdMeta,
+        rumahId.isAcceptableOrUnknown(data['rumah_id']!, _rumahIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_rumahIdMeta);
     }
     if (data.containsKey('tugas_id')) {
-      context.handle(_tugasIdMeta, tugasId.isAcceptableOrUnknown(data['tugas_id']!, _tugasIdMeta));
+      context.handle(
+        _tugasIdMeta,
+        tugasId.isAcceptableOrUnknown(data['tugas_id']!, _tugasIdMeta),
+      );
     }
     if (data.containsKey('milik_saya')) {
-      context.handle(_milikSayaMeta, milikSaya.isAcceptableOrUnknown(data['milik_saya']!, _milikSayaMeta));
+      context.handle(
+        _milikSayaMeta,
+        milikSaya.isAcceptableOrUnknown(data['milik_saya']!, _milikSayaMeta),
+      );
     } else if (isInserting) {
       context.missing(_milikSayaMeta);
     }
     if (data.containsKey('nominal_tagihan')) {
       context.handle(
         _nominalTagihanMeta,
-        nominalTagihan.isAcceptableOrUnknown(data['nominal_tagihan']!, _nominalTagihanMeta),
+        nominalTagihan.isAcceptableOrUnknown(
+          data['nominal_tagihan']!,
+          _nominalTagihanMeta,
+        ),
       );
     }
     if (data.containsKey('nominal_diterima')) {
       context.handle(
         _nominalDiterimaMeta,
-        nominalDiterima.isAcceptableOrUnknown(data['nominal_diterima']!, _nominalDiterimaMeta),
+        nominalDiterima.isAcceptableOrUnknown(
+          data['nominal_diterima']!,
+          _nominalDiterimaMeta,
+        ),
       );
     }
     if (data.containsKey('status')) {
-      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
     }
     if (data.containsKey('metode_input')) {
-      context.handle(_metodeInputMeta, metodeInput.isAcceptableOrUnknown(data['metode_input']!, _metodeInputMeta));
+      context.handle(
+        _metodeInputMeta,
+        metodeInput.isAcceptableOrUnknown(
+          data['metode_input']!,
+          _metodeInputMeta,
+        ),
+      );
     }
     if (data.containsKey('qr_token')) {
-      context.handle(_qrTokenMeta, qrToken.isAcceptableOrUnknown(data['qr_token']!, _qrTokenMeta));
+      context.handle(
+        _qrTokenMeta,
+        qrToken.isAcceptableOrUnknown(data['qr_token']!, _qrTokenMeta),
+      );
     }
     if (data.containsKey('catatan')) {
-      context.handle(_catatanMeta, catatan.isAcceptableOrUnknown(data['catatan']!, _catatanMeta));
+      context.handle(
+        _catatanMeta,
+        catatan.isAcceptableOrUnknown(data['catatan']!, _catatanMeta),
+      );
     }
     if (data.containsKey('dicatat_at_perangkat')) {
       context.handle(
         _dicatatAtPerangkatMeta,
-        dicatatAtPerangkat.isAcceptableOrUnknown(data['dicatat_at_perangkat']!, _dicatatAtPerangkatMeta),
+        dicatatAtPerangkat.isAcceptableOrUnknown(
+          data['dicatat_at_perangkat']!,
+          _dicatatAtPerangkatMeta,
+        ),
       );
     }
     if (data.containsKey('versi')) {
-      context.handle(_versiMeta, versi.isAcceptableOrUnknown(data['versi']!, _versiMeta));
+      context.handle(
+        _versiMeta,
+        versi.isAcceptableOrUnknown(data['versi']!, _versiMeta),
+      );
     }
     if (data.containsKey('status_data')) {
-      context.handle(_statusDataMeta, statusData.isAcceptableOrUnknown(data['status_data']!, _statusDataMeta));
+      context.handle(
+        _statusDataMeta,
+        statusData.isAcceptableOrUnknown(data['status_data']!, _statusDataMeta),
+      );
     }
     if (data.containsKey('alasan_batal')) {
-      context.handle(_alasanBatalMeta, alasanBatal.isAcceptableOrUnknown(data['alasan_batal']!, _alasanBatalMeta));
+      context.handle(
+        _alasanBatalMeta,
+        alasanBatal.isAcceptableOrUnknown(
+          data['alasan_batal']!,
+          _alasanBatalMeta,
+        ),
+      );
     }
     if (data.containsKey('status_sync')) {
-      context.handle(_statusSyncMeta, statusSync.isAcceptableOrUnknown(data['status_sync']!, _statusSyncMeta));
+      context.handle(
+        _statusSyncMeta,
+        statusSync.isAcceptableOrUnknown(data['status_sync']!, _statusSyncMeta),
+      );
     }
     if (data.containsKey('kode_sync')) {
-      context.handle(_kodeSyncMeta, kodeSync.isAcceptableOrUnknown(data['kode_sync']!, _kodeSyncMeta));
+      context.handle(
+        _kodeSyncMeta,
+        kodeSync.isAcceptableOrUnknown(data['kode_sync']!, _kodeSyncMeta),
+      );
     }
     if (data.containsKey('pesan_sync')) {
-      context.handle(_pesanSyncMeta, pesanSync.isAcceptableOrUnknown(data['pesan_sync']!, _pesanSyncMeta));
+      context.handle(
+        _pesanSyncMeta,
+        pesanSync.isAcceptableOrUnknown(data['pesan_sync']!, _pesanSyncMeta),
+      );
     }
     if (data.containsKey('pernah_terkirim')) {
       context.handle(
         _pernahTerkirimMeta,
-        pernahTerkirim.isAcceptableOrUnknown(data['pernah_terkirim']!, _pernahTerkirimMeta),
+        pernahTerkirim.isAcceptableOrUnknown(
+          data['pernah_terkirim']!,
+          _pernahTerkirimMeta,
+        ),
       );
     }
     if (data.containsKey('diubah_lokal_at')) {
       context.handle(
         _diubahLokalAtMeta,
-        diubahLokalAt.isAcceptableOrUnknown(data['diubah_lokal_at']!, _diubahLokalAtMeta),
+        diubahLokalAt.isAcceptableOrUnknown(
+          data['diubah_lokal_at']!,
+          _diubahLokalAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('petugas_kode')) {
+      context.handle(
+        _petugasKodeMeta,
+        petugasKode.isAcceptableOrUnknown(
+          data['petugas_kode']!,
+          _petugasKodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('petugas_nama')) {
+      context.handle(
+        _petugasNamaMeta,
+        petugasNama.isAcceptableOrUnknown(
+          data['petugas_nama']!,
+          _petugasNamaMeta,
+        ),
       );
     }
     return context;
@@ -3568,31 +4401,93 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
   PencatatanLokalData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PencatatanLokalData(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      periodeId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}periode_id'])!,
-      rumahId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}rumah_id'])!,
-      tugasId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}tugas_id']),
-      milikSaya: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}milik_saya'])!,
-      nominalTagihan: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}nominal_tagihan']),
-      nominalDiterima: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}nominal_diterima']),
-      status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status']),
-      metodeInput: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}metode_input']),
-      qrToken: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}qr_token']),
-      catatan: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}catatan']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      periodeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}periode_id'],
+      )!,
+      rumahId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rumah_id'],
+      )!,
+      tugasId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tugas_id'],
+      ),
+      milikSaya: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}milik_saya'],
+      )!,
+      nominalTagihan: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}nominal_tagihan'],
+      ),
+      nominalDiterima: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}nominal_diterima'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      ),
+      metodeInput: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metode_input'],
+      ),
+      qrToken: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}qr_token'],
+      ),
+      catatan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}catatan'],
+      ),
       dicatatAtPerangkat: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}dicatat_at_perangkat'],
       ),
-      versi: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}versi'])!,
-      statusData: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status_data'])!,
-      alasanBatal: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}alasan_batal']),
-      statusSync: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status_sync'])!,
-      kodeSync: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kode_sync']),
-      pesanSync: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}pesan_sync']),
-      pernahTerkirim: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}pernah_terkirim'])!,
+      versi: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}versi'],
+      )!,
+      statusData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status_data'],
+      )!,
+      alasanBatal: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alasan_batal'],
+      ),
+      statusSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status_sync'],
+      )!,
+      kodeSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kode_sync'],
+      ),
+      pesanSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pesan_sync'],
+      ),
+      pernahTerkirim: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pernah_terkirim'],
+      )!,
       diubahLokalAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}diubah_lokal_at'],
+      ),
+      petugasKode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}petugas_kode'],
+      ),
+      petugasNama: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}petugas_nama'],
       ),
     );
   }
@@ -3603,7 +4498,8 @@ class $PencatatanLokalTable extends PencatatanLokal with TableInfo<$PencatatanLo
   }
 }
 
-class PencatatanLokalData extends DataClass implements Insertable<PencatatanLokalData> {
+class PencatatanLokalData extends DataClass
+    implements Insertable<PencatatanLokalData> {
   final String id;
   final String periodeId;
   final String rumahId;
@@ -3631,6 +4527,11 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
   /// dianggap belum ada di server.
   final bool pernahTerkirim;
   final DateTime? diubahLokalAt;
+
+  /// Pencatat untuk pencatatan milik petugas lain (`petugas_kode`/`petugas_nama` dari pull,
+  /// K-36: "Ditarik oleh …"). Kosong untuk milik sendiri. Skema v3.
+  final String? petugasKode;
+  final String? petugasNama;
   const PencatatanLokalData({
     required this.id,
     required this.periodeId,
@@ -3652,6 +4553,8 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
     this.pesanSync,
     required this.pernahTerkirim,
     this.diubahLokalAt,
+    this.petugasKode,
+    this.petugasNama,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3700,6 +4603,12 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
     if (!nullToAbsent || diubahLokalAt != null) {
       map['diubah_lokal_at'] = Variable<DateTime>(diubahLokalAt);
     }
+    if (!nullToAbsent || petugasKode != null) {
+      map['petugas_kode'] = Variable<String>(petugasKode);
+    }
+    if (!nullToAbsent || petugasNama != null) {
+      map['petugas_nama'] = Variable<String>(petugasNama);
+    }
     return map;
   }
 
@@ -3708,27 +4617,60 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
       id: Value(id),
       periodeId: Value(periodeId),
       rumahId: Value(rumahId),
-      tugasId: tugasId == null && nullToAbsent ? const Value.absent() : Value(tugasId),
+      tugasId: tugasId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tugasId),
       milikSaya: Value(milikSaya),
-      nominalTagihan: nominalTagihan == null && nullToAbsent ? const Value.absent() : Value(nominalTagihan),
-      nominalDiterima: nominalDiterima == null && nullToAbsent ? const Value.absent() : Value(nominalDiterima),
-      status: status == null && nullToAbsent ? const Value.absent() : Value(status),
-      metodeInput: metodeInput == null && nullToAbsent ? const Value.absent() : Value(metodeInput),
-      qrToken: qrToken == null && nullToAbsent ? const Value.absent() : Value(qrToken),
-      catatan: catatan == null && nullToAbsent ? const Value.absent() : Value(catatan),
-      dicatatAtPerangkat: dicatatAtPerangkat == null && nullToAbsent ? const Value.absent() : Value(dicatatAtPerangkat),
+      nominalTagihan: nominalTagihan == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nominalTagihan),
+      nominalDiterima: nominalDiterima == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nominalDiterima),
+      status: status == null && nullToAbsent
+          ? const Value.absent()
+          : Value(status),
+      metodeInput: metodeInput == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metodeInput),
+      qrToken: qrToken == null && nullToAbsent
+          ? const Value.absent()
+          : Value(qrToken),
+      catatan: catatan == null && nullToAbsent
+          ? const Value.absent()
+          : Value(catatan),
+      dicatatAtPerangkat: dicatatAtPerangkat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dicatatAtPerangkat),
       versi: Value(versi),
       statusData: Value(statusData),
-      alasanBatal: alasanBatal == null && nullToAbsent ? const Value.absent() : Value(alasanBatal),
+      alasanBatal: alasanBatal == null && nullToAbsent
+          ? const Value.absent()
+          : Value(alasanBatal),
       statusSync: Value(statusSync),
-      kodeSync: kodeSync == null && nullToAbsent ? const Value.absent() : Value(kodeSync),
-      pesanSync: pesanSync == null && nullToAbsent ? const Value.absent() : Value(pesanSync),
+      kodeSync: kodeSync == null && nullToAbsent
+          ? const Value.absent()
+          : Value(kodeSync),
+      pesanSync: pesanSync == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pesanSync),
       pernahTerkirim: Value(pernahTerkirim),
-      diubahLokalAt: diubahLokalAt == null && nullToAbsent ? const Value.absent() : Value(diubahLokalAt),
+      diubahLokalAt: diubahLokalAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(diubahLokalAt),
+      petugasKode: petugasKode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(petugasKode),
+      petugasNama: petugasNama == null && nullToAbsent
+          ? const Value.absent()
+          : Value(petugasNama),
     );
   }
 
-  factory PencatatanLokalData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory PencatatanLokalData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PencatatanLokalData(
       id: serializer.fromJson<String>(json['id']),
@@ -3742,7 +4684,9 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
       metodeInput: serializer.fromJson<String?>(json['metodeInput']),
       qrToken: serializer.fromJson<String?>(json['qrToken']),
       catatan: serializer.fromJson<String?>(json['catatan']),
-      dicatatAtPerangkat: serializer.fromJson<DateTime?>(json['dicatatAtPerangkat']),
+      dicatatAtPerangkat: serializer.fromJson<DateTime?>(
+        json['dicatatAtPerangkat'],
+      ),
       versi: serializer.fromJson<int>(json['versi']),
       statusData: serializer.fromJson<String>(json['statusData']),
       alasanBatal: serializer.fromJson<String?>(json['alasanBatal']),
@@ -3751,6 +4695,8 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
       pesanSync: serializer.fromJson<String?>(json['pesanSync']),
       pernahTerkirim: serializer.fromJson<bool>(json['pernahTerkirim']),
       diubahLokalAt: serializer.fromJson<DateTime?>(json['diubahLokalAt']),
+      petugasKode: serializer.fromJson<String?>(json['petugasKode']),
+      petugasNama: serializer.fromJson<String?>(json['petugasNama']),
     );
   }
   @override
@@ -3777,6 +4723,8 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
       'pesanSync': serializer.toJson<String?>(pesanSync),
       'pernahTerkirim': serializer.toJson<bool>(pernahTerkirim),
       'diubahLokalAt': serializer.toJson<DateTime?>(diubahLokalAt),
+      'petugasKode': serializer.toJson<String?>(petugasKode),
+      'petugasNama': serializer.toJson<String?>(petugasNama),
     };
   }
 
@@ -3801,19 +4749,27 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
     Value<String?> pesanSync = const Value.absent(),
     bool? pernahTerkirim,
     Value<DateTime?> diubahLokalAt = const Value.absent(),
+    Value<String?> petugasKode = const Value.absent(),
+    Value<String?> petugasNama = const Value.absent(),
   }) => PencatatanLokalData(
     id: id ?? this.id,
     periodeId: periodeId ?? this.periodeId,
     rumahId: rumahId ?? this.rumahId,
     tugasId: tugasId.present ? tugasId.value : this.tugasId,
     milikSaya: milikSaya ?? this.milikSaya,
-    nominalTagihan: nominalTagihan.present ? nominalTagihan.value : this.nominalTagihan,
-    nominalDiterima: nominalDiterima.present ? nominalDiterima.value : this.nominalDiterima,
+    nominalTagihan: nominalTagihan.present
+        ? nominalTagihan.value
+        : this.nominalTagihan,
+    nominalDiterima: nominalDiterima.present
+        ? nominalDiterima.value
+        : this.nominalDiterima,
     status: status.present ? status.value : this.status,
     metodeInput: metodeInput.present ? metodeInput.value : this.metodeInput,
     qrToken: qrToken.present ? qrToken.value : this.qrToken,
     catatan: catatan.present ? catatan.value : this.catatan,
-    dicatatAtPerangkat: dicatatAtPerangkat.present ? dicatatAtPerangkat.value : this.dicatatAtPerangkat,
+    dicatatAtPerangkat: dicatatAtPerangkat.present
+        ? dicatatAtPerangkat.value
+        : this.dicatatAtPerangkat,
     versi: versi ?? this.versi,
     statusData: statusData ?? this.statusData,
     alasanBatal: alasanBatal.present ? alasanBatal.value : this.alasanBatal,
@@ -3821,7 +4777,11 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
     kodeSync: kodeSync.present ? kodeSync.value : this.kodeSync,
     pesanSync: pesanSync.present ? pesanSync.value : this.pesanSync,
     pernahTerkirim: pernahTerkirim ?? this.pernahTerkirim,
-    diubahLokalAt: diubahLokalAt.present ? diubahLokalAt.value : this.diubahLokalAt,
+    diubahLokalAt: diubahLokalAt.present
+        ? diubahLokalAt.value
+        : this.diubahLokalAt,
+    petugasKode: petugasKode.present ? petugasKode.value : this.petugasKode,
+    petugasNama: petugasNama.present ? petugasNama.value : this.petugasNama,
   );
   PencatatanLokalData copyWithCompanion(PencatatanLokalCompanion data) {
     return PencatatanLokalData(
@@ -3830,21 +4790,45 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
       rumahId: data.rumahId.present ? data.rumahId.value : this.rumahId,
       tugasId: data.tugasId.present ? data.tugasId.value : this.tugasId,
       milikSaya: data.milikSaya.present ? data.milikSaya.value : this.milikSaya,
-      nominalTagihan: data.nominalTagihan.present ? data.nominalTagihan.value : this.nominalTagihan,
-      nominalDiterima: data.nominalDiterima.present ? data.nominalDiterima.value : this.nominalDiterima,
+      nominalTagihan: data.nominalTagihan.present
+          ? data.nominalTagihan.value
+          : this.nominalTagihan,
+      nominalDiterima: data.nominalDiterima.present
+          ? data.nominalDiterima.value
+          : this.nominalDiterima,
       status: data.status.present ? data.status.value : this.status,
-      metodeInput: data.metodeInput.present ? data.metodeInput.value : this.metodeInput,
+      metodeInput: data.metodeInput.present
+          ? data.metodeInput.value
+          : this.metodeInput,
       qrToken: data.qrToken.present ? data.qrToken.value : this.qrToken,
       catatan: data.catatan.present ? data.catatan.value : this.catatan,
-      dicatatAtPerangkat: data.dicatatAtPerangkat.present ? data.dicatatAtPerangkat.value : this.dicatatAtPerangkat,
+      dicatatAtPerangkat: data.dicatatAtPerangkat.present
+          ? data.dicatatAtPerangkat.value
+          : this.dicatatAtPerangkat,
       versi: data.versi.present ? data.versi.value : this.versi,
-      statusData: data.statusData.present ? data.statusData.value : this.statusData,
-      alasanBatal: data.alasanBatal.present ? data.alasanBatal.value : this.alasanBatal,
-      statusSync: data.statusSync.present ? data.statusSync.value : this.statusSync,
+      statusData: data.statusData.present
+          ? data.statusData.value
+          : this.statusData,
+      alasanBatal: data.alasanBatal.present
+          ? data.alasanBatal.value
+          : this.alasanBatal,
+      statusSync: data.statusSync.present
+          ? data.statusSync.value
+          : this.statusSync,
       kodeSync: data.kodeSync.present ? data.kodeSync.value : this.kodeSync,
       pesanSync: data.pesanSync.present ? data.pesanSync.value : this.pesanSync,
-      pernahTerkirim: data.pernahTerkirim.present ? data.pernahTerkirim.value : this.pernahTerkirim,
-      diubahLokalAt: data.diubahLokalAt.present ? data.diubahLokalAt.value : this.diubahLokalAt,
+      pernahTerkirim: data.pernahTerkirim.present
+          ? data.pernahTerkirim.value
+          : this.pernahTerkirim,
+      diubahLokalAt: data.diubahLokalAt.present
+          ? data.diubahLokalAt.value
+          : this.diubahLokalAt,
+      petugasKode: data.petugasKode.present
+          ? data.petugasKode.value
+          : this.petugasKode,
+      petugasNama: data.petugasNama.present
+          ? data.petugasNama.value
+          : this.petugasNama,
     );
   }
 
@@ -3870,13 +4854,15 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
           ..write('kodeSync: $kodeSync, ')
           ..write('pesanSync: $pesanSync, ')
           ..write('pernahTerkirim: $pernahTerkirim, ')
-          ..write('diubahLokalAt: $diubahLokalAt')
+          ..write('diubahLokalAt: $diubahLokalAt, ')
+          ..write('petugasKode: $petugasKode, ')
+          ..write('petugasNama: $petugasNama')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     periodeId,
     rumahId,
@@ -3897,7 +4883,9 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
     pesanSync,
     pernahTerkirim,
     diubahLokalAt,
-  );
+    petugasKode,
+    petugasNama,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3921,7 +4909,9 @@ class PencatatanLokalData extends DataClass implements Insertable<PencatatanLoka
           other.kodeSync == this.kodeSync &&
           other.pesanSync == this.pesanSync &&
           other.pernahTerkirim == this.pernahTerkirim &&
-          other.diubahLokalAt == this.diubahLokalAt);
+          other.diubahLokalAt == this.diubahLokalAt &&
+          other.petugasKode == this.petugasKode &&
+          other.petugasNama == this.petugasNama);
 }
 
 class PencatatanLokalCompanion extends UpdateCompanion<PencatatanLokalData> {
@@ -3945,6 +4935,8 @@ class PencatatanLokalCompanion extends UpdateCompanion<PencatatanLokalData> {
   final Value<String?> pesanSync;
   final Value<bool> pernahTerkirim;
   final Value<DateTime?> diubahLokalAt;
+  final Value<String?> petugasKode;
+  final Value<String?> petugasNama;
   final Value<int> rowid;
   const PencatatanLokalCompanion({
     this.id = const Value.absent(),
@@ -3967,6 +4959,8 @@ class PencatatanLokalCompanion extends UpdateCompanion<PencatatanLokalData> {
     this.pesanSync = const Value.absent(),
     this.pernahTerkirim = const Value.absent(),
     this.diubahLokalAt = const Value.absent(),
+    this.petugasKode = const Value.absent(),
+    this.petugasNama = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PencatatanLokalCompanion.insert({
@@ -3990,6 +4984,8 @@ class PencatatanLokalCompanion extends UpdateCompanion<PencatatanLokalData> {
     this.pesanSync = const Value.absent(),
     this.pernahTerkirim = const Value.absent(),
     this.diubahLokalAt = const Value.absent(),
+    this.petugasKode = const Value.absent(),
+    this.petugasNama = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        periodeId = Value(periodeId),
@@ -4016,6 +5012,8 @@ class PencatatanLokalCompanion extends UpdateCompanion<PencatatanLokalData> {
     Expression<String>? pesanSync,
     Expression<bool>? pernahTerkirim,
     Expression<DateTime>? diubahLokalAt,
+    Expression<String>? petugasKode,
+    Expression<String>? petugasNama,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4030,7 +5028,8 @@ class PencatatanLokalCompanion extends UpdateCompanion<PencatatanLokalData> {
       if (metodeInput != null) 'metode_input': metodeInput,
       if (qrToken != null) 'qr_token': qrToken,
       if (catatan != null) 'catatan': catatan,
-      if (dicatatAtPerangkat != null) 'dicatat_at_perangkat': dicatatAtPerangkat,
+      if (dicatatAtPerangkat != null)
+        'dicatat_at_perangkat': dicatatAtPerangkat,
       if (versi != null) 'versi': versi,
       if (statusData != null) 'status_data': statusData,
       if (alasanBatal != null) 'alasan_batal': alasanBatal,
@@ -4039,6 +5038,8 @@ class PencatatanLokalCompanion extends UpdateCompanion<PencatatanLokalData> {
       if (pesanSync != null) 'pesan_sync': pesanSync,
       if (pernahTerkirim != null) 'pernah_terkirim': pernahTerkirim,
       if (diubahLokalAt != null) 'diubah_lokal_at': diubahLokalAt,
+      if (petugasKode != null) 'petugas_kode': petugasKode,
+      if (petugasNama != null) 'petugas_nama': petugasNama,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4064,6 +5065,8 @@ class PencatatanLokalCompanion extends UpdateCompanion<PencatatanLokalData> {
     Value<String?>? pesanSync,
     Value<bool>? pernahTerkirim,
     Value<DateTime?>? diubahLokalAt,
+    Value<String?>? petugasKode,
+    Value<String?>? petugasNama,
     Value<int>? rowid,
   }) {
     return PencatatanLokalCompanion(
@@ -4087,6 +5090,8 @@ class PencatatanLokalCompanion extends UpdateCompanion<PencatatanLokalData> {
       pesanSync: pesanSync ?? this.pesanSync,
       pernahTerkirim: pernahTerkirim ?? this.pernahTerkirim,
       diubahLokalAt: diubahLokalAt ?? this.diubahLokalAt,
+      petugasKode: petugasKode ?? this.petugasKode,
+      petugasNama: petugasNama ?? this.petugasNama,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4128,7 +5133,9 @@ class PencatatanLokalCompanion extends UpdateCompanion<PencatatanLokalData> {
       map['catatan'] = Variable<String>(catatan.value);
     }
     if (dicatatAtPerangkat.present) {
-      map['dicatat_at_perangkat'] = Variable<DateTime>(dicatatAtPerangkat.value);
+      map['dicatat_at_perangkat'] = Variable<DateTime>(
+        dicatatAtPerangkat.value,
+      );
     }
     if (versi.present) {
       map['versi'] = Variable<int>(versi.value);
@@ -4153,6 +5160,12 @@ class PencatatanLokalCompanion extends UpdateCompanion<PencatatanLokalData> {
     }
     if (diubahLokalAt.present) {
       map['diubah_lokal_at'] = Variable<DateTime>(diubahLokalAt.value);
+    }
+    if (petugasKode.present) {
+      map['petugas_kode'] = Variable<String>(petugasKode.value);
+    }
+    if (petugasNama.present) {
+      map['petugas_nama'] = Variable<String>(petugasNama.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -4183,6 +5196,8 @@ class PencatatanLokalCompanion extends UpdateCompanion<PencatatanLokalData> {
           ..write('pesanSync: $pesanSync, ')
           ..write('pernahTerkirim: $pernahTerkirim, ')
           ..write('diubahLokalAt: $diubahLokalAt, ')
+          ..write('petugasKode: $petugasKode, ')
+          ..write('petugasNama: $petugasNama, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4203,7 +5218,9 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
   );
   static const VerificationMeta _jenisMeta = const VerificationMeta('jenis');
   @override
@@ -4214,7 +5231,9 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _entitasIdMeta = const VerificationMeta('entitasId');
+  static const VerificationMeta _entitasIdMeta = const VerificationMeta(
+    'entitasId',
+  );
   @override
   late final GeneratedColumn<String> entitasId = GeneratedColumn<String>(
     'entitas_id',
@@ -4234,7 +5253,9 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
-  static const VerificationMeta _tugasIdMeta = const VerificationMeta('tugasId');
+  static const VerificationMeta _tugasIdMeta = const VerificationMeta(
+    'tugasId',
+  );
   @override
   late final GeneratedColumn<String> tugasId = GeneratedColumn<String>(
     'tugas_id',
@@ -4243,7 +5264,9 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _jadwalIdMeta = const VerificationMeta('jadwalId');
+  static const VerificationMeta _jadwalIdMeta = const VerificationMeta(
+    'jadwalId',
+  );
   @override
   late final GeneratedColumn<String> jadwalId = GeneratedColumn<String>(
     'jadwal_id',
@@ -4252,7 +5275,9 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _payloadMeta = const VerificationMeta('payload');
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
   @override
   late final GeneratedColumn<String> payload = GeneratedColumn<String>(
     'payload',
@@ -4261,7 +5286,9 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _percobaanMeta = const VerificationMeta('percobaan');
+  static const VerificationMeta _percobaanMeta = const VerificationMeta(
+    'percobaan',
+  );
   @override
   late final GeneratedColumn<int> percobaan = GeneratedColumn<int>(
     'percobaan',
@@ -4271,7 +5298,9 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _errorTerakhirMeta = const VerificationMeta('errorTerakhir');
+  static const VerificationMeta _errorTerakhirMeta = const VerificationMeta(
+    'errorTerakhir',
+  );
   @override
   late final GeneratedColumn<String> errorTerakhir = GeneratedColumn<String>(
     'error_terakhir',
@@ -4280,16 +5309,21 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _cobaLagiSetelahMeta = const VerificationMeta('cobaLagiSetelah');
-  @override
-  late final GeneratedColumn<DateTime> cobaLagiSetelah = GeneratedColumn<DateTime>(
-    'coba_lagi_setelah',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
+  static const VerificationMeta _cobaLagiSetelahMeta = const VerificationMeta(
+    'cobaLagiSetelah',
   );
-  static const VerificationMeta _dibuatAtMeta = const VerificationMeta('dibuatAt');
+  @override
+  late final GeneratedColumn<DateTime> cobaLagiSetelah =
+      GeneratedColumn<DateTime>(
+        'coba_lagi_setelah',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _dibuatAtMeta = const VerificationMeta(
+    'dibuatAt',
+  );
   @override
   late final GeneratedColumn<DateTime> dibuatAt = GeneratedColumn<DateTime>(
     'dibuat_at',
@@ -4318,53 +5352,86 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   String get actualTableName => $name;
   static const String $name = 'outbox';
   @override
-  VerificationContext validateIntegrity(Insertable<OutboxData> instance, {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<OutboxData> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('jenis')) {
-      context.handle(_jenisMeta, jenis.isAcceptableOrUnknown(data['jenis']!, _jenisMeta));
+      context.handle(
+        _jenisMeta,
+        jenis.isAcceptableOrUnknown(data['jenis']!, _jenisMeta),
+      );
     } else if (isInserting) {
       context.missing(_jenisMeta);
     }
     if (data.containsKey('entitas_id')) {
-      context.handle(_entitasIdMeta, entitasId.isAcceptableOrUnknown(data['entitas_id']!, _entitasIdMeta));
+      context.handle(
+        _entitasIdMeta,
+        entitasId.isAcceptableOrUnknown(data['entitas_id']!, _entitasIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_entitasIdMeta);
     }
     if (data.containsKey('versi')) {
-      context.handle(_versiMeta, versi.isAcceptableOrUnknown(data['versi']!, _versiMeta));
+      context.handle(
+        _versiMeta,
+        versi.isAcceptableOrUnknown(data['versi']!, _versiMeta),
+      );
     }
     if (data.containsKey('tugas_id')) {
-      context.handle(_tugasIdMeta, tugasId.isAcceptableOrUnknown(data['tugas_id']!, _tugasIdMeta));
+      context.handle(
+        _tugasIdMeta,
+        tugasId.isAcceptableOrUnknown(data['tugas_id']!, _tugasIdMeta),
+      );
     }
     if (data.containsKey('jadwal_id')) {
-      context.handle(_jadwalIdMeta, jadwalId.isAcceptableOrUnknown(data['jadwal_id']!, _jadwalIdMeta));
+      context.handle(
+        _jadwalIdMeta,
+        jadwalId.isAcceptableOrUnknown(data['jadwal_id']!, _jadwalIdMeta),
+      );
     }
     if (data.containsKey('payload')) {
-      context.handle(_payloadMeta, payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta));
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
     } else if (isInserting) {
       context.missing(_payloadMeta);
     }
     if (data.containsKey('percobaan')) {
-      context.handle(_percobaanMeta, percobaan.isAcceptableOrUnknown(data['percobaan']!, _percobaanMeta));
+      context.handle(
+        _percobaanMeta,
+        percobaan.isAcceptableOrUnknown(data['percobaan']!, _percobaanMeta),
+      );
     }
     if (data.containsKey('error_terakhir')) {
       context.handle(
         _errorTerakhirMeta,
-        errorTerakhir.isAcceptableOrUnknown(data['error_terakhir']!, _errorTerakhirMeta),
+        errorTerakhir.isAcceptableOrUnknown(
+          data['error_terakhir']!,
+          _errorTerakhirMeta,
+        ),
       );
     }
     if (data.containsKey('coba_lagi_setelah')) {
       context.handle(
         _cobaLagiSetelahMeta,
-        cobaLagiSetelah.isAcceptableOrUnknown(data['coba_lagi_setelah']!, _cobaLagiSetelahMeta),
+        cobaLagiSetelah.isAcceptableOrUnknown(
+          data['coba_lagi_setelah']!,
+          _cobaLagiSetelahMeta,
+        ),
       );
     }
     if (data.containsKey('dibuat_at')) {
-      context.handle(_dibuatAtMeta, dibuatAt.isAcceptableOrUnknown(data['dibuat_at']!, _dibuatAtMeta));
+      context.handle(
+        _dibuatAtMeta,
+        dibuatAt.isAcceptableOrUnknown(data['dibuat_at']!, _dibuatAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_dibuatAtMeta);
     }
@@ -4377,20 +5444,50 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   OutboxData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return OutboxData(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
-      jenis: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}jenis'])!,
-      entitasId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}entitas_id'])!,
-      versi: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}versi'])!,
-      tugasId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}tugas_id']),
-      jadwalId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}jadwal_id']),
-      payload: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}payload'])!,
-      percobaan: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}percobaan'])!,
-      errorTerakhir: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}error_terakhir']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      jenis: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}jenis'],
+      )!,
+      entitasId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entitas_id'],
+      )!,
+      versi: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}versi'],
+      )!,
+      tugasId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tugas_id'],
+      ),
+      jadwalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}jadwal_id'],
+      ),
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+      percobaan: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}percobaan'],
+      )!,
+      errorTerakhir: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_terakhir'],
+      ),
       cobaLagiSetelah: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}coba_lagi_setelah'],
       ),
-      dibuatAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}dibuat_at'])!,
+      dibuatAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}dibuat_at'],
+      )!,
     );
   }
 
@@ -4460,17 +5557,28 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
       jenis: Value(jenis),
       entitasId: Value(entitasId),
       versi: Value(versi),
-      tugasId: tugasId == null && nullToAbsent ? const Value.absent() : Value(tugasId),
-      jadwalId: jadwalId == null && nullToAbsent ? const Value.absent() : Value(jadwalId),
+      tugasId: tugasId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tugasId),
+      jadwalId: jadwalId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(jadwalId),
       payload: Value(payload),
       percobaan: Value(percobaan),
-      errorTerakhir: errorTerakhir == null && nullToAbsent ? const Value.absent() : Value(errorTerakhir),
-      cobaLagiSetelah: cobaLagiSetelah == null && nullToAbsent ? const Value.absent() : Value(cobaLagiSetelah),
+      errorTerakhir: errorTerakhir == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorTerakhir),
+      cobaLagiSetelah: cobaLagiSetelah == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cobaLagiSetelah),
       dibuatAt: Value(dibuatAt),
     );
   }
 
-  factory OutboxData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory OutboxData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return OutboxData(
       id: serializer.fromJson<int>(json['id']),
@@ -4525,8 +5633,12 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
     jadwalId: jadwalId.present ? jadwalId.value : this.jadwalId,
     payload: payload ?? this.payload,
     percobaan: percobaan ?? this.percobaan,
-    errorTerakhir: errorTerakhir.present ? errorTerakhir.value : this.errorTerakhir,
-    cobaLagiSetelah: cobaLagiSetelah.present ? cobaLagiSetelah.value : this.cobaLagiSetelah,
+    errorTerakhir: errorTerakhir.present
+        ? errorTerakhir.value
+        : this.errorTerakhir,
+    cobaLagiSetelah: cobaLagiSetelah.present
+        ? cobaLagiSetelah.value
+        : this.cobaLagiSetelah,
     dibuatAt: dibuatAt ?? this.dibuatAt,
   );
   OutboxData copyWithCompanion(OutboxCompanion data) {
@@ -4539,8 +5651,12 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
       jadwalId: data.jadwalId.present ? data.jadwalId.value : this.jadwalId,
       payload: data.payload.present ? data.payload.value : this.payload,
       percobaan: data.percobaan.present ? data.percobaan.value : this.percobaan,
-      errorTerakhir: data.errorTerakhir.present ? data.errorTerakhir.value : this.errorTerakhir,
-      cobaLagiSetelah: data.cobaLagiSetelah.present ? data.cobaLagiSetelah.value : this.cobaLagiSetelah,
+      errorTerakhir: data.errorTerakhir.present
+          ? data.errorTerakhir.value
+          : this.errorTerakhir,
+      cobaLagiSetelah: data.cobaLagiSetelah.present
+          ? data.cobaLagiSetelah.value
+          : this.cobaLagiSetelah,
       dibuatAt: data.dibuatAt.present ? data.dibuatAt.value : this.dibuatAt,
     );
   }
@@ -4749,6 +5865,274 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
   }
 }
 
+class $ReguCacheTable extends ReguCache
+    with TableInfo<$ReguCacheTable, ReguCacheData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReguCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _tugasIdMeta = const VerificationMeta(
+    'tugasId',
+  );
+  @override
+  late final GeneratedColumn<String> tugasId = GeneratedColumn<String>(
+    'tugas_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isiMeta = const VerificationMeta('isi');
+  @override
+  late final GeneratedColumn<String> isi = GeneratedColumn<String>(
+    'isi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _diambilAtMeta = const VerificationMeta(
+    'diambilAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> diambilAt = GeneratedColumn<DateTime>(
+    'diambil_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [tugasId, isi, diambilAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'regu_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReguCacheData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('tugas_id')) {
+      context.handle(
+        _tugasIdMeta,
+        tugasId.isAcceptableOrUnknown(data['tugas_id']!, _tugasIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tugasIdMeta);
+    }
+    if (data.containsKey('isi')) {
+      context.handle(
+        _isiMeta,
+        isi.isAcceptableOrUnknown(data['isi']!, _isiMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isiMeta);
+    }
+    if (data.containsKey('diambil_at')) {
+      context.handle(
+        _diambilAtMeta,
+        diambilAt.isAcceptableOrUnknown(data['diambil_at']!, _diambilAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_diambilAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {tugasId};
+  @override
+  ReguCacheData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReguCacheData(
+      tugasId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tugas_id'],
+      )!,
+      isi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}isi'],
+      )!,
+      diambilAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}diambil_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ReguCacheTable createAlias(String alias) {
+    return $ReguCacheTable(attachedDatabase, alias);
+  }
+}
+
+class ReguCacheData extends DataClass implements Insertable<ReguCacheData> {
+  final String tugasId;
+
+  /// Isi `data` respons apa adanya (JSON).
+  final String isi;
+
+  /// Waktu HP saat respons diterima.
+  final DateTime diambilAt;
+  const ReguCacheData({
+    required this.tugasId,
+    required this.isi,
+    required this.diambilAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['tugas_id'] = Variable<String>(tugasId);
+    map['isi'] = Variable<String>(isi);
+    map['diambil_at'] = Variable<DateTime>(diambilAt);
+    return map;
+  }
+
+  ReguCacheCompanion toCompanion(bool nullToAbsent) {
+    return ReguCacheCompanion(
+      tugasId: Value(tugasId),
+      isi: Value(isi),
+      diambilAt: Value(diambilAt),
+    );
+  }
+
+  factory ReguCacheData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReguCacheData(
+      tugasId: serializer.fromJson<String>(json['tugasId']),
+      isi: serializer.fromJson<String>(json['isi']),
+      diambilAt: serializer.fromJson<DateTime>(json['diambilAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'tugasId': serializer.toJson<String>(tugasId),
+      'isi': serializer.toJson<String>(isi),
+      'diambilAt': serializer.toJson<DateTime>(diambilAt),
+    };
+  }
+
+  ReguCacheData copyWith({String? tugasId, String? isi, DateTime? diambilAt}) =>
+      ReguCacheData(
+        tugasId: tugasId ?? this.tugasId,
+        isi: isi ?? this.isi,
+        diambilAt: diambilAt ?? this.diambilAt,
+      );
+  ReguCacheData copyWithCompanion(ReguCacheCompanion data) {
+    return ReguCacheData(
+      tugasId: data.tugasId.present ? data.tugasId.value : this.tugasId,
+      isi: data.isi.present ? data.isi.value : this.isi,
+      diambilAt: data.diambilAt.present ? data.diambilAt.value : this.diambilAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReguCacheData(')
+          ..write('tugasId: $tugasId, ')
+          ..write('isi: $isi, ')
+          ..write('diambilAt: $diambilAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(tugasId, isi, diambilAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReguCacheData &&
+          other.tugasId == this.tugasId &&
+          other.isi == this.isi &&
+          other.diambilAt == this.diambilAt);
+}
+
+class ReguCacheCompanion extends UpdateCompanion<ReguCacheData> {
+  final Value<String> tugasId;
+  final Value<String> isi;
+  final Value<DateTime> diambilAt;
+  final Value<int> rowid;
+  const ReguCacheCompanion({
+    this.tugasId = const Value.absent(),
+    this.isi = const Value.absent(),
+    this.diambilAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReguCacheCompanion.insert({
+    required String tugasId,
+    required String isi,
+    required DateTime diambilAt,
+    this.rowid = const Value.absent(),
+  }) : tugasId = Value(tugasId),
+       isi = Value(isi),
+       diambilAt = Value(diambilAt);
+  static Insertable<ReguCacheData> custom({
+    Expression<String>? tugasId,
+    Expression<String>? isi,
+    Expression<DateTime>? diambilAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (tugasId != null) 'tugas_id': tugasId,
+      if (isi != null) 'isi': isi,
+      if (diambilAt != null) 'diambil_at': diambilAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReguCacheCompanion copyWith({
+    Value<String>? tugasId,
+    Value<String>? isi,
+    Value<DateTime>? diambilAt,
+    Value<int>? rowid,
+  }) {
+    return ReguCacheCompanion(
+      tugasId: tugasId ?? this.tugasId,
+      isi: isi ?? this.isi,
+      diambilAt: diambilAt ?? this.diambilAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (tugasId.present) {
+      map['tugas_id'] = Variable<String>(tugasId.value);
+    }
+    if (isi.present) {
+      map['isi'] = Variable<String>(isi.value);
+    }
+    if (diambilAt.present) {
+      map['diambil_at'] = Variable<DateTime>(diambilAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReguCacheCompanion(')
+          ..write('tugasId: $tugasId, ')
+          ..write('isi: $isi, ')
+          ..write('diambilAt: $diambilAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4760,10 +6144,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $JadwalLokalTable jadwalLokal = $JadwalLokalTable(this);
   late final $TugasLokalTable tugasLokal = $TugasLokalTable(this);
   late final $AbsensiLokalTable absensiLokal = $AbsensiLokalTable(this);
-  late final $PencatatanLokalTable pencatatanLokal = $PencatatanLokalTable(this);
+  late final $PencatatanLokalTable pencatatanLokal = $PencatatanLokalTable(
+    this,
+  );
   late final $OutboxTable outbox = $OutboxTable(this);
+  late final $ReguCacheTable reguCache = $ReguCacheTable(this);
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     metaSync,
@@ -4776,9 +6164,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     absensiLokal,
     pencatatanLokal,
     outbox,
+    reguCache,
   ];
   @override
-  DriftDatabaseOptions get options => const DriftDatabaseOptions(storeDateTimeAsText: true);
+  DriftDatabaseOptions get options =>
+      const DriftDatabaseOptions(storeDateTimeAsText: true);
 }
 
 typedef $$MetaSyncTableCreateCompanionBuilder = MetaSyncCompanion Function({
@@ -4792,7 +6182,8 @@ typedef $$MetaSyncTableUpdateCompanionBuilder = MetaSyncCompanion Function({
   Value<int> rowid,
 });
 
-class $$MetaSyncTableFilterComposer extends Composer<_$AppDatabase, $MetaSyncTable> {
+class $$MetaSyncTableFilterComposer
+    extends Composer<_$AppDatabase, $MetaSyncTable> {
   $$MetaSyncTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -4800,14 +6191,19 @@ class $$MetaSyncTableFilterComposer extends Composer<_$AppDatabase, $MetaSyncTab
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get kunci =>
-      $composableBuilder(column: $table.kunci, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get kunci => $composableBuilder(
+    column: $table.kunci,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get nilai =>
-      $composableBuilder(column: $table.nilai, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get nilai => $composableBuilder(
+    column: $table.nilai,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$MetaSyncTableOrderingComposer extends Composer<_$AppDatabase, $MetaSyncTable> {
+class $$MetaSyncTableOrderingComposer
+    extends Composer<_$AppDatabase, $MetaSyncTable> {
   $$MetaSyncTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4815,14 +6211,19 @@ class $$MetaSyncTableOrderingComposer extends Composer<_$AppDatabase, $MetaSyncT
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get kunci =>
-      $composableBuilder(column: $table.kunci, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get kunci => $composableBuilder(
+    column: $table.kunci,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get nilai =>
-      $composableBuilder(column: $table.nilai, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get nilai => $composableBuilder(
+    column: $table.nilai,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$MetaSyncTableAnnotationComposer extends Composer<_$AppDatabase, $MetaSyncTable> {
+class $$MetaSyncTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MetaSyncTable> {
   $$MetaSyncTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4830,9 +6231,11 @@ class $$MetaSyncTableAnnotationComposer extends Composer<_$AppDatabase, $MetaSyn
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get kunci => $composableBuilder(column: $table.kunci, builder: (column) => column);
+  GeneratedColumn<String> get kunci =>
+      $composableBuilder(column: $table.kunci, builder: (column) => column);
 
-  GeneratedColumn<String> get nilai => $composableBuilder(column: $table.nilai, builder: (column) => column);
+  GeneratedColumn<String> get nilai =>
+      $composableBuilder(column: $table.nilai, builder: (column) => column);
 }
 
 class $$MetaSyncTableTableManager
@@ -4846,7 +6249,10 @@ class $$MetaSyncTableTableManager
           $$MetaSyncTableAnnotationComposer,
           $$MetaSyncTableCreateCompanionBuilder,
           $$MetaSyncTableUpdateCompanionBuilder,
-          (MetaSyncData, BaseReferences<_$AppDatabase, $MetaSyncTable, MetaSyncData>),
+          (
+            MetaSyncData,
+            BaseReferences<_$AppDatabase, $MetaSyncTable, MetaSyncData>,
+          ),
           MetaSyncData,
           PrefetchHooks Function()
         > {
@@ -4855,24 +6261,36 @@ class $$MetaSyncTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$MetaSyncTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$MetaSyncTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$MetaSyncTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$MetaSyncTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MetaSyncTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MetaSyncTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> kunci = const Value.absent(),
             Value<String?> nilai = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) => MetaSyncCompanion(kunci: kunci, nilai: nilai, rowid: rowid),
-          createCompanionCallback: ({
-            required String kunci,
-            Value<String?> nilai = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => MetaSyncCompanion.insert(kunci: kunci, nilai: nilai, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String kunci,
+                Value<String?> nilai = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MetaSyncCompanion.insert(
+                kunci: kunci,
+                nilai: nilai,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<$MetaSyncTable, MetaSyncData>(table),
-                  BaseReferences<_$AppDatabase, $MetaSyncTable, MetaSyncData>(db, table, e),
+                  BaseReferences<_$AppDatabase, $MetaSyncTable, MetaSyncData>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
@@ -4891,7 +6309,10 @@ typedef $$MetaSyncTableProcessedTableManager =
       $$MetaSyncTableAnnotationComposer,
       $$MetaSyncTableCreateCompanionBuilder,
       $$MetaSyncTableUpdateCompanionBuilder,
-      (MetaSyncData, BaseReferences<_$AppDatabase, $MetaSyncTable, MetaSyncData>),
+      (
+        MetaSyncData,
+        BaseReferences<_$AppDatabase, $MetaSyncTable, MetaSyncData>,
+      ),
       MetaSyncData,
       PrefetchHooks Function()
     >;
@@ -4908,7 +6329,8 @@ typedef $$ZonaLokalTableUpdateCompanionBuilder = ZonaLokalCompanion Function({
   Value<int> rowid,
 });
 
-class $$ZonaLokalTableFilterComposer extends Composer<_$AppDatabase, $ZonaLokalTable> {
+class $$ZonaLokalTableFilterComposer
+    extends Composer<_$AppDatabase, $ZonaLokalTable> {
   $$ZonaLokalTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -4916,15 +6338,24 @@ class $$ZonaLokalTableFilterComposer extends Composer<_$AppDatabase, $ZonaLokalT
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get nama => $composableBuilder(column: $table.nama, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get nama => $composableBuilder(
+    column: $table.nama,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get urutan =>
-      $composableBuilder(column: $table.urutan, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get urutan => $composableBuilder(
+    column: $table.urutan,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$ZonaLokalTableOrderingComposer extends Composer<_$AppDatabase, $ZonaLokalTable> {
+class $$ZonaLokalTableOrderingComposer
+    extends Composer<_$AppDatabase, $ZonaLokalTable> {
   $$ZonaLokalTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4932,16 +6363,24 @@ class $$ZonaLokalTableOrderingComposer extends Composer<_$AppDatabase, $ZonaLoka
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get nama =>
-      $composableBuilder(column: $table.nama, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get nama => $composableBuilder(
+    column: $table.nama,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get urutan =>
-      $composableBuilder(column: $table.urutan, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get urutan => $composableBuilder(
+    column: $table.urutan,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$ZonaLokalTableAnnotationComposer extends Composer<_$AppDatabase, $ZonaLokalTable> {
+class $$ZonaLokalTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ZonaLokalTable> {
   $$ZonaLokalTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4949,11 +6388,14 @@ class $$ZonaLokalTableAnnotationComposer extends Composer<_$AppDatabase, $ZonaLo
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get nama => $composableBuilder(column: $table.nama, builder: (column) => column);
+  GeneratedColumn<String> get nama =>
+      $composableBuilder(column: $table.nama, builder: (column) => column);
 
-  GeneratedColumn<int> get urutan => $composableBuilder(column: $table.urutan, builder: (column) => column);
+  GeneratedColumn<int> get urutan =>
+      $composableBuilder(column: $table.urutan, builder: (column) => column);
 }
 
 class $$ZonaLokalTableTableManager
@@ -4967,7 +6409,10 @@ class $$ZonaLokalTableTableManager
           $$ZonaLokalTableAnnotationComposer,
           $$ZonaLokalTableCreateCompanionBuilder,
           $$ZonaLokalTableUpdateCompanionBuilder,
-          (ZonaLokalData, BaseReferences<_$AppDatabase, $ZonaLokalTable, ZonaLokalData>),
+          (
+            ZonaLokalData,
+            BaseReferences<_$AppDatabase, $ZonaLokalTable, ZonaLokalData>,
+          ),
           ZonaLokalData,
           PrefetchHooks Function()
         > {
@@ -4976,26 +6421,45 @@ class $$ZonaLokalTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$ZonaLokalTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$ZonaLokalTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$ZonaLokalTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> nama = const Value.absent(),
-            Value<int?> urutan = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => ZonaLokalCompanion(id: id, nama: nama, urutan: urutan, rowid: rowid),
-          createCompanionCallback: ({
-            required String id,
-            required String nama,
-            Value<int?> urutan = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => ZonaLokalCompanion.insert(id: id, nama: nama, urutan: urutan, rowid: rowid),
+          createFilteringComposer: () =>
+              $$ZonaLokalTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ZonaLokalTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ZonaLokalTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> nama = const Value.absent(),
+                Value<int?> urutan = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ZonaLokalCompanion(
+                id: id,
+                nama: nama,
+                urutan: urutan,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String nama,
+                Value<int?> urutan = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ZonaLokalCompanion.insert(
+                id: id,
+                nama: nama,
+                urutan: urutan,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<$ZonaLokalTable, ZonaLokalData>(table),
-                  BaseReferences<_$AppDatabase, $ZonaLokalTable, ZonaLokalData>(db, table, e),
+                  BaseReferences<_$AppDatabase, $ZonaLokalTable, ZonaLokalData>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
@@ -5014,7 +6478,10 @@ typedef $$ZonaLokalTableProcessedTableManager =
       $$ZonaLokalTableAnnotationComposer,
       $$ZonaLokalTableCreateCompanionBuilder,
       $$ZonaLokalTableUpdateCompanionBuilder,
-      (ZonaLokalData, BaseReferences<_$AppDatabase, $ZonaLokalTable, ZonaLokalData>),
+      (
+        ZonaLokalData,
+        BaseReferences<_$AppDatabase, $ZonaLokalTable, ZonaLokalData>,
+      ),
       ZonaLokalData,
       PrefetchHooks Function()
     >;
@@ -5041,7 +6508,8 @@ typedef $$RumahLokalTableUpdateCompanionBuilder = RumahLokalCompanion Function({
   Value<int> rowid,
 });
 
-class $$RumahLokalTableFilterComposer extends Composer<_$AppDatabase, $RumahLokalTable> {
+class $$RumahLokalTableFilterComposer
+    extends Composer<_$AppDatabase, $RumahLokalTable> {
   $$RumahLokalTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5049,31 +6517,49 @@ class $$RumahLokalTableFilterComposer extends Composer<_$AppDatabase, $RumahLoka
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get kodeRumah =>
-      $composableBuilder(column: $table.kodeRumah, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get kodeRumah => $composableBuilder(
+    column: $table.kodeRumah,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get zonaId =>
-      $composableBuilder(column: $table.zonaId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get zonaId => $composableBuilder(
+    column: $table.zonaId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get alamat =>
-      $composableBuilder(column: $table.alamat, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get alamat => $composableBuilder(
+    column: $table.alamat,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get nomorRumah =>
-      $composableBuilder(column: $table.nomorRumah, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get nomorRumah => $composableBuilder(
+    column: $table.nomorRumah,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get namaKepalaKeluarga =>
-      $composableBuilder(column: $table.namaKepalaKeluarga, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get namaKepalaKeluarga => $composableBuilder(
+    column: $table.namaKepalaKeluarga,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get nominalDefault =>
-      $composableBuilder(column: $table.nominalDefault, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get nominalDefault => $composableBuilder(
+    column: $table.nominalDefault,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get statusHunian =>
-      $composableBuilder(column: $table.statusHunian, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get statusHunian => $composableBuilder(
+    column: $table.statusHunian,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$RumahLokalTableOrderingComposer extends Composer<_$AppDatabase, $RumahLokalTable> {
+class $$RumahLokalTableOrderingComposer
+    extends Composer<_$AppDatabase, $RumahLokalTable> {
   $$RumahLokalTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5081,31 +6567,49 @@ class $$RumahLokalTableOrderingComposer extends Composer<_$AppDatabase, $RumahLo
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get kodeRumah =>
-      $composableBuilder(column: $table.kodeRumah, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get kodeRumah => $composableBuilder(
+    column: $table.kodeRumah,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get zonaId =>
-      $composableBuilder(column: $table.zonaId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get zonaId => $composableBuilder(
+    column: $table.zonaId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get alamat =>
-      $composableBuilder(column: $table.alamat, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get alamat => $composableBuilder(
+    column: $table.alamat,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get nomorRumah =>
-      $composableBuilder(column: $table.nomorRumah, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get nomorRumah => $composableBuilder(
+    column: $table.nomorRumah,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get namaKepalaKeluarga =>
-      $composableBuilder(column: $table.namaKepalaKeluarga, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get namaKepalaKeluarga => $composableBuilder(
+    column: $table.namaKepalaKeluarga,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get nominalDefault =>
-      $composableBuilder(column: $table.nominalDefault, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get nominalDefault => $composableBuilder(
+    column: $table.nominalDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get statusHunian =>
-      $composableBuilder(column: $table.statusHunian, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get statusHunian => $composableBuilder(
+    column: $table.statusHunian,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$RumahLokalTableAnnotationComposer extends Composer<_$AppDatabase, $RumahLokalTable> {
+class $$RumahLokalTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RumahLokalTable> {
   $$RumahLokalTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5113,24 +6617,37 @@ class $$RumahLokalTableAnnotationComposer extends Composer<_$AppDatabase, $Rumah
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get kodeRumah => $composableBuilder(column: $table.kodeRumah, builder: (column) => column);
+  GeneratedColumn<String> get kodeRumah =>
+      $composableBuilder(column: $table.kodeRumah, builder: (column) => column);
 
-  GeneratedColumn<String> get zonaId => $composableBuilder(column: $table.zonaId, builder: (column) => column);
+  GeneratedColumn<String> get zonaId =>
+      $composableBuilder(column: $table.zonaId, builder: (column) => column);
 
-  GeneratedColumn<String> get alamat => $composableBuilder(column: $table.alamat, builder: (column) => column);
+  GeneratedColumn<String> get alamat =>
+      $composableBuilder(column: $table.alamat, builder: (column) => column);
 
-  GeneratedColumn<String> get nomorRumah => $composableBuilder(column: $table.nomorRumah, builder: (column) => column);
+  GeneratedColumn<String> get nomorRumah => $composableBuilder(
+    column: $table.nomorRumah,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get namaKepalaKeluarga =>
-      $composableBuilder(column: $table.namaKepalaKeluarga, builder: (column) => column);
+  GeneratedColumn<String> get namaKepalaKeluarga => $composableBuilder(
+    column: $table.namaKepalaKeluarga,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get nominalDefault =>
-      $composableBuilder(column: $table.nominalDefault, builder: (column) => column);
+  GeneratedColumn<int> get nominalDefault => $composableBuilder(
+    column: $table.nominalDefault,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get statusHunian =>
-      $composableBuilder(column: $table.statusHunian, builder: (column) => column);
+  GeneratedColumn<String> get statusHunian => $composableBuilder(
+    column: $table.statusHunian,
+    builder: (column) => column,
+  );
 }
 
 class $$RumahLokalTableTableManager
@@ -5144,7 +6661,10 @@ class $$RumahLokalTableTableManager
           $$RumahLokalTableAnnotationComposer,
           $$RumahLokalTableCreateCompanionBuilder,
           $$RumahLokalTableUpdateCompanionBuilder,
-          (RumahLokalData, BaseReferences<_$AppDatabase, $RumahLokalTable, RumahLokalData>),
+          (
+            RumahLokalData,
+            BaseReferences<_$AppDatabase, $RumahLokalTable, RumahLokalData>,
+          ),
           RumahLokalData,
           PrefetchHooks Function()
         > {
@@ -5153,9 +6673,12 @@ class $$RumahLokalTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$RumahLokalTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$RumahLokalTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$RumahLokalTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$RumahLokalTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RumahLokalTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RumahLokalTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -5204,7 +6727,11 @@ class $$RumahLokalTableTableManager
               .map(
                 (e) => (
                   e.readTable<$RumahLokalTable, RumahLokalData>(table),
-                  BaseReferences<_$AppDatabase, $RumahLokalTable, RumahLokalData>(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $RumahLokalTable,
+                    RumahLokalData
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -5223,7 +6750,10 @@ typedef $$RumahLokalTableProcessedTableManager =
       $$RumahLokalTableAnnotationComposer,
       $$RumahLokalTableCreateCompanionBuilder,
       $$RumahLokalTableUpdateCompanionBuilder,
-      (RumahLokalData, BaseReferences<_$AppDatabase, $RumahLokalTable, RumahLokalData>),
+      (
+        RumahLokalData,
+        BaseReferences<_$AppDatabase, $RumahLokalTable, RumahLokalData>,
+      ),
       RumahLokalData,
       PrefetchHooks Function()
     >;
@@ -5242,7 +6772,8 @@ typedef $$QrLokalTableUpdateCompanionBuilder = QrLokalCompanion Function({
   Value<int> rowid,
 });
 
-class $$QrLokalTableFilterComposer extends Composer<_$AppDatabase, $QrLokalTable> {
+class $$QrLokalTableFilterComposer
+    extends Composer<_$AppDatabase, $QrLokalTable> {
   $$QrLokalTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5250,18 +6781,29 @@ class $$QrLokalTableFilterComposer extends Composer<_$AppDatabase, $QrLokalTable
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get rumahId =>
-      $composableBuilder(column: $table.rumahId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rumahId => $composableBuilder(
+    column: $table.rumahId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get isiQr =>
-      $composableBuilder(column: $table.isiQr, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get isiQr => $composableBuilder(
+    column: $table.isiQr,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get aktif => $composableBuilder(column: $table.aktif, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get aktif => $composableBuilder(
+    column: $table.aktif,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$QrLokalTableOrderingComposer extends Composer<_$AppDatabase, $QrLokalTable> {
+class $$QrLokalTableOrderingComposer
+    extends Composer<_$AppDatabase, $QrLokalTable> {
   $$QrLokalTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5269,19 +6811,29 @@ class $$QrLokalTableOrderingComposer extends Composer<_$AppDatabase, $QrLokalTab
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rumahId =>
-      $composableBuilder(column: $table.rumahId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rumahId => $composableBuilder(
+    column: $table.rumahId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get isiQr =>
-      $composableBuilder(column: $table.isiQr, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get isiQr => $composableBuilder(
+    column: $table.isiQr,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get aktif =>
-      $composableBuilder(column: $table.aktif, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get aktif => $composableBuilder(
+    column: $table.aktif,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$QrLokalTableAnnotationComposer extends Composer<_$AppDatabase, $QrLokalTable> {
+class $$QrLokalTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QrLokalTable> {
   $$QrLokalTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5289,13 +6841,17 @@ class $$QrLokalTableAnnotationComposer extends Composer<_$AppDatabase, $QrLokalT
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get rumahId => $composableBuilder(column: $table.rumahId, builder: (column) => column);
+  GeneratedColumn<String> get rumahId =>
+      $composableBuilder(column: $table.rumahId, builder: (column) => column);
 
-  GeneratedColumn<String> get isiQr => $composableBuilder(column: $table.isiQr, builder: (column) => column);
+  GeneratedColumn<String> get isiQr =>
+      $composableBuilder(column: $table.isiQr, builder: (column) => column);
 
-  GeneratedColumn<bool> get aktif => $composableBuilder(column: $table.aktif, builder: (column) => column);
+  GeneratedColumn<bool> get aktif =>
+      $composableBuilder(column: $table.aktif, builder: (column) => column);
 }
 
 class $$QrLokalTableTableManager
@@ -5309,7 +6865,10 @@ class $$QrLokalTableTableManager
           $$QrLokalTableAnnotationComposer,
           $$QrLokalTableCreateCompanionBuilder,
           $$QrLokalTableUpdateCompanionBuilder,
-          (QrLokalData, BaseReferences<_$AppDatabase, $QrLokalTable, QrLokalData>),
+          (
+            QrLokalData,
+            BaseReferences<_$AppDatabase, $QrLokalTable, QrLokalData>,
+          ),
           QrLokalData,
           PrefetchHooks Function()
         > {
@@ -5318,28 +6877,49 @@ class $$QrLokalTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$QrLokalTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$QrLokalTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$QrLokalTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> rumahId = const Value.absent(),
-            Value<String?> isiQr = const Value.absent(),
-            Value<bool> aktif = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => QrLokalCompanion(id: id, rumahId: rumahId, isiQr: isiQr, aktif: aktif, rowid: rowid),
-          createCompanionCallback: ({
-            required String id,
-            required String rumahId,
-            Value<String?> isiQr = const Value.absent(),
-            Value<bool> aktif = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => QrLokalCompanion.insert(id: id, rumahId: rumahId, isiQr: isiQr, aktif: aktif, rowid: rowid),
+          createFilteringComposer: () =>
+              $$QrLokalTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QrLokalTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QrLokalTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> rumahId = const Value.absent(),
+                Value<String?> isiQr = const Value.absent(),
+                Value<bool> aktif = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QrLokalCompanion(
+                id: id,
+                rumahId: rumahId,
+                isiQr: isiQr,
+                aktif: aktif,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String rumahId,
+                Value<String?> isiQr = const Value.absent(),
+                Value<bool> aktif = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QrLokalCompanion.insert(
+                id: id,
+                rumahId: rumahId,
+                isiQr: isiQr,
+                aktif: aktif,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<$QrLokalTable, QrLokalData>(table),
-                  BaseReferences<_$AppDatabase, $QrLokalTable, QrLokalData>(db, table, e),
+                  BaseReferences<_$AppDatabase, $QrLokalTable, QrLokalData>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
@@ -5362,24 +6942,27 @@ typedef $$QrLokalTableProcessedTableManager =
       QrLokalData,
       PrefetchHooks Function()
     >;
-typedef $$PeriodeLokalTableCreateCompanionBuilder = PeriodeLokalCompanion Function({
-  required String id,
-  required String kode,
-  required String tanggalMulai,
-  required String tanggalSelesai,
-  required String status,
-  Value<int> rowid,
-});
-typedef $$PeriodeLokalTableUpdateCompanionBuilder = PeriodeLokalCompanion Function({
-  Value<String> id,
-  Value<String> kode,
-  Value<String> tanggalMulai,
-  Value<String> tanggalSelesai,
-  Value<String> status,
-  Value<int> rowid,
-});
+typedef $$PeriodeLokalTableCreateCompanionBuilder =
+    PeriodeLokalCompanion Function({
+      required String id,
+      required String kode,
+      required String tanggalMulai,
+      required String tanggalSelesai,
+      required String status,
+      Value<int> rowid,
+    });
+typedef $$PeriodeLokalTableUpdateCompanionBuilder =
+    PeriodeLokalCompanion Function({
+      Value<String> id,
+      Value<String> kode,
+      Value<String> tanggalMulai,
+      Value<String> tanggalSelesai,
+      Value<String> status,
+      Value<int> rowid,
+    });
 
-class $$PeriodeLokalTableFilterComposer extends Composer<_$AppDatabase, $PeriodeLokalTable> {
+class $$PeriodeLokalTableFilterComposer
+    extends Composer<_$AppDatabase, $PeriodeLokalTable> {
   $$PeriodeLokalTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5387,21 +6970,34 @@ class $$PeriodeLokalTableFilterComposer extends Composer<_$AppDatabase, $Periode
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get kode => $composableBuilder(column: $table.kode, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get kode => $composableBuilder(
+    column: $table.kode,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get tanggalMulai =>
-      $composableBuilder(column: $table.tanggalMulai, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get tanggalMulai => $composableBuilder(
+    column: $table.tanggalMulai,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get tanggalSelesai =>
-      $composableBuilder(column: $table.tanggalSelesai, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get tanggalSelesai => $composableBuilder(
+    column: $table.tanggalSelesai,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$PeriodeLokalTableOrderingComposer extends Composer<_$AppDatabase, $PeriodeLokalTable> {
+class $$PeriodeLokalTableOrderingComposer
+    extends Composer<_$AppDatabase, $PeriodeLokalTable> {
   $$PeriodeLokalTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5409,22 +7005,34 @@ class $$PeriodeLokalTableOrderingComposer extends Composer<_$AppDatabase, $Perio
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get kode =>
-      $composableBuilder(column: $table.kode, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get kode => $composableBuilder(
+    column: $table.kode,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get tanggalMulai =>
-      $composableBuilder(column: $table.tanggalMulai, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get tanggalMulai => $composableBuilder(
+    column: $table.tanggalMulai,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get tanggalSelesai =>
-      $composableBuilder(column: $table.tanggalSelesai, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get tanggalSelesai => $composableBuilder(
+    column: $table.tanggalSelesai,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$PeriodeLokalTableAnnotationComposer extends Composer<_$AppDatabase, $PeriodeLokalTable> {
+class $$PeriodeLokalTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PeriodeLokalTable> {
   $$PeriodeLokalTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5432,17 +7040,24 @@ class $$PeriodeLokalTableAnnotationComposer extends Composer<_$AppDatabase, $Per
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get kode => $composableBuilder(column: $table.kode, builder: (column) => column);
+  GeneratedColumn<String> get kode =>
+      $composableBuilder(column: $table.kode, builder: (column) => column);
 
-  GeneratedColumn<String> get tanggalMulai =>
-      $composableBuilder(column: $table.tanggalMulai, builder: (column) => column);
+  GeneratedColumn<String> get tanggalMulai => $composableBuilder(
+    column: $table.tanggalMulai,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get tanggalSelesai =>
-      $composableBuilder(column: $table.tanggalSelesai, builder: (column) => column);
+  GeneratedColumn<String> get tanggalSelesai => $composableBuilder(
+    column: $table.tanggalSelesai,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
 }
 
 class $$PeriodeLokalTableTableManager
@@ -5456,7 +7071,10 @@ class $$PeriodeLokalTableTableManager
           $$PeriodeLokalTableAnnotationComposer,
           $$PeriodeLokalTableCreateCompanionBuilder,
           $$PeriodeLokalTableUpdateCompanionBuilder,
-          (PeriodeLokalData, BaseReferences<_$AppDatabase, $PeriodeLokalTable, PeriodeLokalData>),
+          (
+            PeriodeLokalData,
+            BaseReferences<_$AppDatabase, $PeriodeLokalTable, PeriodeLokalData>,
+          ),
           PeriodeLokalData,
           PrefetchHooks Function()
         > {
@@ -5465,9 +7083,12 @@ class $$PeriodeLokalTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$PeriodeLokalTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$PeriodeLokalTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$PeriodeLokalTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$PeriodeLokalTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PeriodeLokalTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PeriodeLokalTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -5504,7 +7125,11 @@ class $$PeriodeLokalTableTableManager
               .map(
                 (e) => (
                   e.readTable<$PeriodeLokalTable, PeriodeLokalData>(table),
-                  BaseReferences<_$AppDatabase, $PeriodeLokalTable, PeriodeLokalData>(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PeriodeLokalTable,
+                    PeriodeLokalData
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -5523,36 +7148,42 @@ typedef $$PeriodeLokalTableProcessedTableManager =
       $$PeriodeLokalTableAnnotationComposer,
       $$PeriodeLokalTableCreateCompanionBuilder,
       $$PeriodeLokalTableUpdateCompanionBuilder,
-      (PeriodeLokalData, BaseReferences<_$AppDatabase, $PeriodeLokalTable, PeriodeLokalData>),
+      (
+        PeriodeLokalData,
+        BaseReferences<_$AppDatabase, $PeriodeLokalTable, PeriodeLokalData>,
+      ),
       PeriodeLokalData,
       PrefetchHooks Function()
     >;
-typedef $$JadwalLokalTableCreateCompanionBuilder = JadwalLokalCompanion Function({
-  required String id,
-  required String periodeId,
-  required String tanggalTugas,
-  Value<String?> jamMulai,
-  Value<String?> jamSelesai,
-  required String status,
-  Value<String?> catatan,
-  Value<String?> zonaId,
-  Value<String?> zonaNama,
-  Value<int> rowid,
-});
-typedef $$JadwalLokalTableUpdateCompanionBuilder = JadwalLokalCompanion Function({
-  Value<String> id,
-  Value<String> periodeId,
-  Value<String> tanggalTugas,
-  Value<String?> jamMulai,
-  Value<String?> jamSelesai,
-  Value<String> status,
-  Value<String?> catatan,
-  Value<String?> zonaId,
-  Value<String?> zonaNama,
-  Value<int> rowid,
-});
+typedef $$JadwalLokalTableCreateCompanionBuilder =
+    JadwalLokalCompanion Function({
+      required String id,
+      required String periodeId,
+      required String tanggalTugas,
+      Value<String?> jamMulai,
+      Value<String?> jamSelesai,
+      required String status,
+      Value<String?> catatan,
+      Value<String?> zonaId,
+      Value<String?> zonaNama,
+      Value<int> rowid,
+    });
+typedef $$JadwalLokalTableUpdateCompanionBuilder =
+    JadwalLokalCompanion Function({
+      Value<String> id,
+      Value<String> periodeId,
+      Value<String> tanggalTugas,
+      Value<String?> jamMulai,
+      Value<String?> jamSelesai,
+      Value<String> status,
+      Value<String?> catatan,
+      Value<String?> zonaId,
+      Value<String?> zonaNama,
+      Value<int> rowid,
+    });
 
-class $$JadwalLokalTableFilterComposer extends Composer<_$AppDatabase, $JadwalLokalTable> {
+class $$JadwalLokalTableFilterComposer
+    extends Composer<_$AppDatabase, $JadwalLokalTable> {
   $$JadwalLokalTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5560,34 +7191,54 @@ class $$JadwalLokalTableFilterComposer extends Composer<_$AppDatabase, $JadwalLo
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get periodeId =>
-      $composableBuilder(column: $table.periodeId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get periodeId => $composableBuilder(
+    column: $table.periodeId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get tanggalTugas =>
-      $composableBuilder(column: $table.tanggalTugas, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get tanggalTugas => $composableBuilder(
+    column: $table.tanggalTugas,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get jamMulai =>
-      $composableBuilder(column: $table.jamMulai, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get jamMulai => $composableBuilder(
+    column: $table.jamMulai,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get jamSelesai =>
-      $composableBuilder(column: $table.jamSelesai, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get jamSelesai => $composableBuilder(
+    column: $table.jamSelesai,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get catatan =>
-      $composableBuilder(column: $table.catatan, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get catatan => $composableBuilder(
+    column: $table.catatan,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get zonaId =>
-      $composableBuilder(column: $table.zonaId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get zonaId => $composableBuilder(
+    column: $table.zonaId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get zonaNama =>
-      $composableBuilder(column: $table.zonaNama, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get zonaNama => $composableBuilder(
+    column: $table.zonaNama,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$JadwalLokalTableOrderingComposer extends Composer<_$AppDatabase, $JadwalLokalTable> {
+class $$JadwalLokalTableOrderingComposer
+    extends Composer<_$AppDatabase, $JadwalLokalTable> {
   $$JadwalLokalTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5595,34 +7246,54 @@ class $$JadwalLokalTableOrderingComposer extends Composer<_$AppDatabase, $Jadwal
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get periodeId =>
-      $composableBuilder(column: $table.periodeId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get periodeId => $composableBuilder(
+    column: $table.periodeId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get tanggalTugas =>
-      $composableBuilder(column: $table.tanggalTugas, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get tanggalTugas => $composableBuilder(
+    column: $table.tanggalTugas,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get jamMulai =>
-      $composableBuilder(column: $table.jamMulai, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get jamMulai => $composableBuilder(
+    column: $table.jamMulai,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get jamSelesai =>
-      $composableBuilder(column: $table.jamSelesai, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get jamSelesai => $composableBuilder(
+    column: $table.jamSelesai,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get catatan =>
-      $composableBuilder(column: $table.catatan, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get catatan => $composableBuilder(
+    column: $table.catatan,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get zonaId =>
-      $composableBuilder(column: $table.zonaId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get zonaId => $composableBuilder(
+    column: $table.zonaId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get zonaNama =>
-      $composableBuilder(column: $table.zonaNama, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get zonaNama => $composableBuilder(
+    column: $table.zonaNama,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$JadwalLokalTableAnnotationComposer extends Composer<_$AppDatabase, $JadwalLokalTable> {
+class $$JadwalLokalTableAnnotationComposer
+    extends Composer<_$AppDatabase, $JadwalLokalTable> {
   $$JadwalLokalTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5630,24 +7301,36 @@ class $$JadwalLokalTableAnnotationComposer extends Composer<_$AppDatabase, $Jadw
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get periodeId => $composableBuilder(column: $table.periodeId, builder: (column) => column);
+  GeneratedColumn<String> get periodeId =>
+      $composableBuilder(column: $table.periodeId, builder: (column) => column);
 
-  GeneratedColumn<String> get tanggalTugas =>
-      $composableBuilder(column: $table.tanggalTugas, builder: (column) => column);
+  GeneratedColumn<String> get tanggalTugas => $composableBuilder(
+    column: $table.tanggalTugas,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get jamMulai => $composableBuilder(column: $table.jamMulai, builder: (column) => column);
+  GeneratedColumn<String> get jamMulai =>
+      $composableBuilder(column: $table.jamMulai, builder: (column) => column);
 
-  GeneratedColumn<String> get jamSelesai => $composableBuilder(column: $table.jamSelesai, builder: (column) => column);
+  GeneratedColumn<String> get jamSelesai => $composableBuilder(
+    column: $table.jamSelesai,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<String> get catatan => $composableBuilder(column: $table.catatan, builder: (column) => column);
+  GeneratedColumn<String> get catatan =>
+      $composableBuilder(column: $table.catatan, builder: (column) => column);
 
-  GeneratedColumn<String> get zonaId => $composableBuilder(column: $table.zonaId, builder: (column) => column);
+  GeneratedColumn<String> get zonaId =>
+      $composableBuilder(column: $table.zonaId, builder: (column) => column);
 
-  GeneratedColumn<String> get zonaNama => $composableBuilder(column: $table.zonaNama, builder: (column) => column);
+  GeneratedColumn<String> get zonaNama =>
+      $composableBuilder(column: $table.zonaNama, builder: (column) => column);
 }
 
 class $$JadwalLokalTableTableManager
@@ -5661,7 +7344,10 @@ class $$JadwalLokalTableTableManager
           $$JadwalLokalTableAnnotationComposer,
           $$JadwalLokalTableCreateCompanionBuilder,
           $$JadwalLokalTableUpdateCompanionBuilder,
-          (JadwalLokalData, BaseReferences<_$AppDatabase, $JadwalLokalTable, JadwalLokalData>),
+          (
+            JadwalLokalData,
+            BaseReferences<_$AppDatabase, $JadwalLokalTable, JadwalLokalData>,
+          ),
           JadwalLokalData,
           PrefetchHooks Function()
         > {
@@ -5670,9 +7356,12 @@ class $$JadwalLokalTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$JadwalLokalTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$JadwalLokalTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$JadwalLokalTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$JadwalLokalTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$JadwalLokalTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$JadwalLokalTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -5725,7 +7414,11 @@ class $$JadwalLokalTableTableManager
               .map(
                 (e) => (
                   e.readTable<$JadwalLokalTable, JadwalLokalData>(table),
-                  BaseReferences<_$AppDatabase, $JadwalLokalTable, JadwalLokalData>(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $JadwalLokalTable,
+                    JadwalLokalData
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -5744,7 +7437,10 @@ typedef $$JadwalLokalTableProcessedTableManager =
       $$JadwalLokalTableAnnotationComposer,
       $$JadwalLokalTableCreateCompanionBuilder,
       $$JadwalLokalTableUpdateCompanionBuilder,
-      (JadwalLokalData, BaseReferences<_$AppDatabase, $JadwalLokalTable, JadwalLokalData>),
+      (
+        JadwalLokalData,
+        BaseReferences<_$AppDatabase, $JadwalLokalTable, JadwalLokalData>,
+      ),
       JadwalLokalData,
       PrefetchHooks Function()
     >;
@@ -5781,7 +7477,8 @@ typedef $$TugasLokalTableUpdateCompanionBuilder = TugasLokalCompanion Function({
   Value<int> rowid,
 });
 
-class $$TugasLokalTableFilterComposer extends Composer<_$AppDatabase, $TugasLokalTable> {
+class $$TugasLokalTableFilterComposer
+    extends Composer<_$AppDatabase, $TugasLokalTable> {
   $$TugasLokalTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5789,46 +7486,74 @@ class $$TugasLokalTableFilterComposer extends Composer<_$AppDatabase, $TugasLoka
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get jadwalId =>
-      $composableBuilder(column: $table.jadwalId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get jadwalId => $composableBuilder(
+    column: $table.jadwalId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get periodeId =>
-      $composableBuilder(column: $table.periodeId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get periodeId => $composableBuilder(
+    column: $table.periodeId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get tanggalTugas =>
-      $composableBuilder(column: $table.tanggalTugas, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get tanggalTugas => $composableBuilder(
+    column: $table.tanggalTugas,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get jumlahRumah =>
-      $composableBuilder(column: $table.jumlahRumah, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get jumlahRumah => $composableBuilder(
+    column: $table.jumlahRumah,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get totalTercatat =>
-      $composableBuilder(column: $table.totalTercatat, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get totalTercatat => $composableBuilder(
+    column: $table.totalTercatat,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get uangDiserahkan =>
-      $composableBuilder(column: $table.uangDiserahkan, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get uangDiserahkan => $composableBuilder(
+    column: $table.uangDiserahkan,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get diserahkanAt =>
-      $composableBuilder(column: $table.diserahkanAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get diserahkanAt => $composableBuilder(
+    column: $table.diserahkanAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get catatanPetugas =>
-      $composableBuilder(column: $table.catatanPetugas, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get catatanPetugas => $composableBuilder(
+    column: $table.catatanPetugas,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get keputusanVerifikasi =>
-      $composableBuilder(column: $table.keputusanVerifikasi, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get keputusanVerifikasi => $composableBuilder(
+    column: $table.keputusanVerifikasi,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get catatanVerifikasi =>
-      $composableBuilder(column: $table.catatanVerifikasi, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get catatanVerifikasi => $composableBuilder(
+    column: $table.catatanVerifikasi,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$TugasLokalTableOrderingComposer extends Composer<_$AppDatabase, $TugasLokalTable> {
+class $$TugasLokalTableOrderingComposer
+    extends Composer<_$AppDatabase, $TugasLokalTable> {
   $$TugasLokalTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5836,46 +7561,74 @@ class $$TugasLokalTableOrderingComposer extends Composer<_$AppDatabase, $TugasLo
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get jadwalId =>
-      $composableBuilder(column: $table.jadwalId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get jadwalId => $composableBuilder(
+    column: $table.jadwalId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get periodeId =>
-      $composableBuilder(column: $table.periodeId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get periodeId => $composableBuilder(
+    column: $table.periodeId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get tanggalTugas =>
-      $composableBuilder(column: $table.tanggalTugas, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get tanggalTugas => $composableBuilder(
+    column: $table.tanggalTugas,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get jumlahRumah =>
-      $composableBuilder(column: $table.jumlahRumah, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get jumlahRumah => $composableBuilder(
+    column: $table.jumlahRumah,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get totalTercatat =>
-      $composableBuilder(column: $table.totalTercatat, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get totalTercatat => $composableBuilder(
+    column: $table.totalTercatat,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get uangDiserahkan =>
-      $composableBuilder(column: $table.uangDiserahkan, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get uangDiserahkan => $composableBuilder(
+    column: $table.uangDiserahkan,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get diserahkanAt =>
-      $composableBuilder(column: $table.diserahkanAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get diserahkanAt => $composableBuilder(
+    column: $table.diserahkanAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get catatanPetugas =>
-      $composableBuilder(column: $table.catatanPetugas, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get catatanPetugas => $composableBuilder(
+    column: $table.catatanPetugas,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get keputusanVerifikasi =>
-      $composableBuilder(column: $table.keputusanVerifikasi, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get keputusanVerifikasi => $composableBuilder(
+    column: $table.keputusanVerifikasi,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get catatanVerifikasi =>
-      $composableBuilder(column: $table.catatanVerifikasi, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get catatanVerifikasi => $composableBuilder(
+    column: $table.catatanVerifikasi,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$TugasLokalTableAnnotationComposer extends Composer<_$AppDatabase, $TugasLokalTable> {
+class $$TugasLokalTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TugasLokalTable> {
   $$TugasLokalTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5883,38 +7636,60 @@ class $$TugasLokalTableAnnotationComposer extends Composer<_$AppDatabase, $Tugas
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get jadwalId => $composableBuilder(column: $table.jadwalId, builder: (column) => column);
+  GeneratedColumn<String> get jadwalId =>
+      $composableBuilder(column: $table.jadwalId, builder: (column) => column);
 
-  GeneratedColumn<String> get periodeId => $composableBuilder(column: $table.periodeId, builder: (column) => column);
+  GeneratedColumn<String> get periodeId =>
+      $composableBuilder(column: $table.periodeId, builder: (column) => column);
 
-  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<String> get tanggalTugas =>
-      $composableBuilder(column: $table.tanggalTugas, builder: (column) => column);
+  GeneratedColumn<String> get tanggalTugas => $composableBuilder(
+    column: $table.tanggalTugas,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get jumlahRumah => $composableBuilder(column: $table.jumlahRumah, builder: (column) => column);
+  GeneratedColumn<int> get jumlahRumah => $composableBuilder(
+    column: $table.jumlahRumah,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get totalTercatat =>
-      $composableBuilder(column: $table.totalTercatat, builder: (column) => column);
+  GeneratedColumn<int> get totalTercatat => $composableBuilder(
+    column: $table.totalTercatat,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get uangDiserahkan =>
-      $composableBuilder(column: $table.uangDiserahkan, builder: (column) => column);
+  GeneratedColumn<int> get uangDiserahkan => $composableBuilder(
+    column: $table.uangDiserahkan,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<DateTime> get diserahkanAt =>
-      $composableBuilder(column: $table.diserahkanAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get diserahkanAt => $composableBuilder(
+    column: $table.diserahkanAt,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get catatanPetugas =>
-      $composableBuilder(column: $table.catatanPetugas, builder: (column) => column);
+  GeneratedColumn<String> get catatanPetugas => $composableBuilder(
+    column: $table.catatanPetugas,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get keputusanVerifikasi =>
-      $composableBuilder(column: $table.keputusanVerifikasi, builder: (column) => column);
+  GeneratedColumn<String> get keputusanVerifikasi => $composableBuilder(
+    column: $table.keputusanVerifikasi,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get catatanVerifikasi =>
-      $composableBuilder(column: $table.catatanVerifikasi, builder: (column) => column);
+  GeneratedColumn<String> get catatanVerifikasi => $composableBuilder(
+    column: $table.catatanVerifikasi,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
 class $$TugasLokalTableTableManager
@@ -5928,7 +7703,10 @@ class $$TugasLokalTableTableManager
           $$TugasLokalTableAnnotationComposer,
           $$TugasLokalTableCreateCompanionBuilder,
           $$TugasLokalTableUpdateCompanionBuilder,
-          (TugasLokalData, BaseReferences<_$AppDatabase, $TugasLokalTable, TugasLokalData>),
+          (
+            TugasLokalData,
+            BaseReferences<_$AppDatabase, $TugasLokalTable, TugasLokalData>,
+          ),
           TugasLokalData,
           PrefetchHooks Function()
         > {
@@ -5937,9 +7715,12 @@ class $$TugasLokalTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$TugasLokalTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$TugasLokalTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$TugasLokalTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$TugasLokalTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TugasLokalTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TugasLokalTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -6008,7 +7789,11 @@ class $$TugasLokalTableTableManager
               .map(
                 (e) => (
                   e.readTable<$TugasLokalTable, TugasLokalData>(table),
-                  BaseReferences<_$AppDatabase, $TugasLokalTable, TugasLokalData>(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $TugasLokalTable,
+                    TugasLokalData
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -6027,46 +7812,52 @@ typedef $$TugasLokalTableProcessedTableManager =
       $$TugasLokalTableAnnotationComposer,
       $$TugasLokalTableCreateCompanionBuilder,
       $$TugasLokalTableUpdateCompanionBuilder,
-      (TugasLokalData, BaseReferences<_$AppDatabase, $TugasLokalTable, TugasLokalData>),
+      (
+        TugasLokalData,
+        BaseReferences<_$AppDatabase, $TugasLokalTable, TugasLokalData>,
+      ),
       TugasLokalData,
       PrefetchHooks Function()
     >;
-typedef $$AbsensiLokalTableCreateCompanionBuilder = AbsensiLokalCompanion Function({
-  required String id,
-  required String jadwalId,
-  Value<DateTime?> waktuMasuk,
-  Value<DateTime?> waktuPulang,
-  Value<DateTime?> waktuMasukPerangkat,
-  Value<DateTime?> waktuPulangPerangkat,
-  Value<String?> sumberMasuk,
-  Value<String?> sumberPulang,
-  Value<String?> status,
-  Value<String?> catatan,
-  Value<bool> masukTertunda,
-  Value<bool> pulangTertunda,
-  Value<String?> kodeSync,
-  Value<String?> pesanSync,
-  Value<int> rowid,
-});
-typedef $$AbsensiLokalTableUpdateCompanionBuilder = AbsensiLokalCompanion Function({
-  Value<String> id,
-  Value<String> jadwalId,
-  Value<DateTime?> waktuMasuk,
-  Value<DateTime?> waktuPulang,
-  Value<DateTime?> waktuMasukPerangkat,
-  Value<DateTime?> waktuPulangPerangkat,
-  Value<String?> sumberMasuk,
-  Value<String?> sumberPulang,
-  Value<String?> status,
-  Value<String?> catatan,
-  Value<bool> masukTertunda,
-  Value<bool> pulangTertunda,
-  Value<String?> kodeSync,
-  Value<String?> pesanSync,
-  Value<int> rowid,
-});
+typedef $$AbsensiLokalTableCreateCompanionBuilder =
+    AbsensiLokalCompanion Function({
+      required String id,
+      required String jadwalId,
+      Value<DateTime?> waktuMasuk,
+      Value<DateTime?> waktuPulang,
+      Value<DateTime?> waktuMasukPerangkat,
+      Value<DateTime?> waktuPulangPerangkat,
+      Value<String?> sumberMasuk,
+      Value<String?> sumberPulang,
+      Value<String?> status,
+      Value<String?> catatan,
+      Value<bool> masukTertunda,
+      Value<bool> pulangTertunda,
+      Value<String?> kodeSync,
+      Value<String?> pesanSync,
+      Value<int> rowid,
+    });
+typedef $$AbsensiLokalTableUpdateCompanionBuilder =
+    AbsensiLokalCompanion Function({
+      Value<String> id,
+      Value<String> jadwalId,
+      Value<DateTime?> waktuMasuk,
+      Value<DateTime?> waktuPulang,
+      Value<DateTime?> waktuMasukPerangkat,
+      Value<DateTime?> waktuPulangPerangkat,
+      Value<String?> sumberMasuk,
+      Value<String?> sumberPulang,
+      Value<String?> status,
+      Value<String?> catatan,
+      Value<bool> masukTertunda,
+      Value<bool> pulangTertunda,
+      Value<String?> kodeSync,
+      Value<String?> pesanSync,
+      Value<int> rowid,
+    });
 
-class $$AbsensiLokalTableFilterComposer extends Composer<_$AppDatabase, $AbsensiLokalTable> {
+class $$AbsensiLokalTableFilterComposer
+    extends Composer<_$AppDatabase, $AbsensiLokalTable> {
   $$AbsensiLokalTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6074,49 +7865,79 @@ class $$AbsensiLokalTableFilterComposer extends Composer<_$AppDatabase, $Absensi
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get jadwalId =>
-      $composableBuilder(column: $table.jadwalId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get jadwalId => $composableBuilder(
+    column: $table.jadwalId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get waktuMasuk =>
-      $composableBuilder(column: $table.waktuMasuk, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get waktuMasuk => $composableBuilder(
+    column: $table.waktuMasuk,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get waktuPulang =>
-      $composableBuilder(column: $table.waktuPulang, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get waktuPulang => $composableBuilder(
+    column: $table.waktuPulang,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get waktuMasukPerangkat =>
-      $composableBuilder(column: $table.waktuMasukPerangkat, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get waktuMasukPerangkat => $composableBuilder(
+    column: $table.waktuMasukPerangkat,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get waktuPulangPerangkat =>
-      $composableBuilder(column: $table.waktuPulangPerangkat, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get waktuPulangPerangkat => $composableBuilder(
+    column: $table.waktuPulangPerangkat,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get sumberMasuk =>
-      $composableBuilder(column: $table.sumberMasuk, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get sumberMasuk => $composableBuilder(
+    column: $table.sumberMasuk,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get sumberPulang =>
-      $composableBuilder(column: $table.sumberPulang, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get sumberPulang => $composableBuilder(
+    column: $table.sumberPulang,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get catatan =>
-      $composableBuilder(column: $table.catatan, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get catatan => $composableBuilder(
+    column: $table.catatan,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get masukTertunda =>
-      $composableBuilder(column: $table.masukTertunda, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get masukTertunda => $composableBuilder(
+    column: $table.masukTertunda,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get pulangTertunda =>
-      $composableBuilder(column: $table.pulangTertunda, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get pulangTertunda => $composableBuilder(
+    column: $table.pulangTertunda,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get kodeSync =>
-      $composableBuilder(column: $table.kodeSync, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get kodeSync => $composableBuilder(
+    column: $table.kodeSync,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get pesanSync =>
-      $composableBuilder(column: $table.pesanSync, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get pesanSync => $composableBuilder(
+    column: $table.pesanSync,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$AbsensiLokalTableOrderingComposer extends Composer<_$AppDatabase, $AbsensiLokalTable> {
+class $$AbsensiLokalTableOrderingComposer
+    extends Composer<_$AppDatabase, $AbsensiLokalTable> {
   $$AbsensiLokalTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6124,49 +7945,79 @@ class $$AbsensiLokalTableOrderingComposer extends Composer<_$AppDatabase, $Absen
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get jadwalId =>
-      $composableBuilder(column: $table.jadwalId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get jadwalId => $composableBuilder(
+    column: $table.jadwalId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get waktuMasuk =>
-      $composableBuilder(column: $table.waktuMasuk, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get waktuMasuk => $composableBuilder(
+    column: $table.waktuMasuk,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get waktuPulang =>
-      $composableBuilder(column: $table.waktuPulang, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get waktuPulang => $composableBuilder(
+    column: $table.waktuPulang,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get waktuMasukPerangkat =>
-      $composableBuilder(column: $table.waktuMasukPerangkat, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get waktuMasukPerangkat => $composableBuilder(
+    column: $table.waktuMasukPerangkat,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get waktuPulangPerangkat =>
-      $composableBuilder(column: $table.waktuPulangPerangkat, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get waktuPulangPerangkat => $composableBuilder(
+    column: $table.waktuPulangPerangkat,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get sumberMasuk =>
-      $composableBuilder(column: $table.sumberMasuk, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get sumberMasuk => $composableBuilder(
+    column: $table.sumberMasuk,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get sumberPulang =>
-      $composableBuilder(column: $table.sumberPulang, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get sumberPulang => $composableBuilder(
+    column: $table.sumberPulang,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get catatan =>
-      $composableBuilder(column: $table.catatan, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get catatan => $composableBuilder(
+    column: $table.catatan,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get masukTertunda =>
-      $composableBuilder(column: $table.masukTertunda, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get masukTertunda => $composableBuilder(
+    column: $table.masukTertunda,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get pulangTertunda =>
-      $composableBuilder(column: $table.pulangTertunda, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get pulangTertunda => $composableBuilder(
+    column: $table.pulangTertunda,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get kodeSync =>
-      $composableBuilder(column: $table.kodeSync, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get kodeSync => $composableBuilder(
+    column: $table.kodeSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get pesanSync =>
-      $composableBuilder(column: $table.pesanSync, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get pesanSync => $composableBuilder(
+    column: $table.pesanSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$AbsensiLokalTableAnnotationComposer extends Composer<_$AppDatabase, $AbsensiLokalTable> {
+class $$AbsensiLokalTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AbsensiLokalTable> {
   $$AbsensiLokalTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6174,41 +8025,63 @@ class $$AbsensiLokalTableAnnotationComposer extends Composer<_$AppDatabase, $Abs
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get jadwalId => $composableBuilder(column: $table.jadwalId, builder: (column) => column);
+  GeneratedColumn<String> get jadwalId =>
+      $composableBuilder(column: $table.jadwalId, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get waktuMasuk =>
-      $composableBuilder(column: $table.waktuMasuk, builder: (column) => column);
+  GeneratedColumn<DateTime> get waktuMasuk => $composableBuilder(
+    column: $table.waktuMasuk,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<DateTime> get waktuPulang =>
-      $composableBuilder(column: $table.waktuPulang, builder: (column) => column);
+  GeneratedColumn<DateTime> get waktuPulang => $composableBuilder(
+    column: $table.waktuPulang,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<DateTime> get waktuMasukPerangkat =>
-      $composableBuilder(column: $table.waktuMasukPerangkat, builder: (column) => column);
+  GeneratedColumn<DateTime> get waktuMasukPerangkat => $composableBuilder(
+    column: $table.waktuMasukPerangkat,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<DateTime> get waktuPulangPerangkat =>
-      $composableBuilder(column: $table.waktuPulangPerangkat, builder: (column) => column);
+  GeneratedColumn<DateTime> get waktuPulangPerangkat => $composableBuilder(
+    column: $table.waktuPulangPerangkat,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get sumberMasuk =>
-      $composableBuilder(column: $table.sumberMasuk, builder: (column) => column);
+  GeneratedColumn<String> get sumberMasuk => $composableBuilder(
+    column: $table.sumberMasuk,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get sumberPulang =>
-      $composableBuilder(column: $table.sumberPulang, builder: (column) => column);
+  GeneratedColumn<String> get sumberPulang => $composableBuilder(
+    column: $table.sumberPulang,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<String> get catatan => $composableBuilder(column: $table.catatan, builder: (column) => column);
+  GeneratedColumn<String> get catatan =>
+      $composableBuilder(column: $table.catatan, builder: (column) => column);
 
-  GeneratedColumn<bool> get masukTertunda =>
-      $composableBuilder(column: $table.masukTertunda, builder: (column) => column);
+  GeneratedColumn<bool> get masukTertunda => $composableBuilder(
+    column: $table.masukTertunda,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get pulangTertunda =>
-      $composableBuilder(column: $table.pulangTertunda, builder: (column) => column);
+  GeneratedColumn<bool> get pulangTertunda => $composableBuilder(
+    column: $table.pulangTertunda,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get kodeSync => $composableBuilder(column: $table.kodeSync, builder: (column) => column);
+  GeneratedColumn<String> get kodeSync =>
+      $composableBuilder(column: $table.kodeSync, builder: (column) => column);
 
-  GeneratedColumn<String> get pesanSync => $composableBuilder(column: $table.pesanSync, builder: (column) => column);
+  GeneratedColumn<String> get pesanSync =>
+      $composableBuilder(column: $table.pesanSync, builder: (column) => column);
 }
 
 class $$AbsensiLokalTableTableManager
@@ -6222,7 +8095,10 @@ class $$AbsensiLokalTableTableManager
           $$AbsensiLokalTableAnnotationComposer,
           $$AbsensiLokalTableCreateCompanionBuilder,
           $$AbsensiLokalTableUpdateCompanionBuilder,
-          (AbsensiLokalData, BaseReferences<_$AppDatabase, $AbsensiLokalTable, AbsensiLokalData>),
+          (
+            AbsensiLokalData,
+            BaseReferences<_$AppDatabase, $AbsensiLokalTable, AbsensiLokalData>,
+          ),
           AbsensiLokalData,
           PrefetchHooks Function()
         > {
@@ -6231,9 +8107,12 @@ class $$AbsensiLokalTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$AbsensiLokalTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$AbsensiLokalTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$AbsensiLokalTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$AbsensiLokalTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AbsensiLokalTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AbsensiLokalTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -6306,7 +8185,11 @@ class $$AbsensiLokalTableTableManager
               .map(
                 (e) => (
                   e.readTable<$AbsensiLokalTable, AbsensiLokalData>(table),
-                  BaseReferences<_$AppDatabase, $AbsensiLokalTable, AbsensiLokalData>(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AbsensiLokalTable,
+                    AbsensiLokalData
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -6325,58 +8208,68 @@ typedef $$AbsensiLokalTableProcessedTableManager =
       $$AbsensiLokalTableAnnotationComposer,
       $$AbsensiLokalTableCreateCompanionBuilder,
       $$AbsensiLokalTableUpdateCompanionBuilder,
-      (AbsensiLokalData, BaseReferences<_$AppDatabase, $AbsensiLokalTable, AbsensiLokalData>),
+      (
+        AbsensiLokalData,
+        BaseReferences<_$AppDatabase, $AbsensiLokalTable, AbsensiLokalData>,
+      ),
       AbsensiLokalData,
       PrefetchHooks Function()
     >;
-typedef $$PencatatanLokalTableCreateCompanionBuilder = PencatatanLokalCompanion Function({
-  required String id,
-  required String periodeId,
-  required String rumahId,
-  Value<String?> tugasId,
-  required bool milikSaya,
-  Value<int?> nominalTagihan,
-  Value<int?> nominalDiterima,
-  Value<String?> status,
-  Value<String?> metodeInput,
-  Value<String?> qrToken,
-  Value<String?> catatan,
-  Value<DateTime?> dicatatAtPerangkat,
-  Value<int> versi,
-  Value<String> statusData,
-  Value<String?> alasanBatal,
-  Value<String> statusSync,
-  Value<String?> kodeSync,
-  Value<String?> pesanSync,
-  Value<bool> pernahTerkirim,
-  Value<DateTime?> diubahLokalAt,
-  Value<int> rowid,
-});
-typedef $$PencatatanLokalTableUpdateCompanionBuilder = PencatatanLokalCompanion Function({
-  Value<String> id,
-  Value<String> periodeId,
-  Value<String> rumahId,
-  Value<String?> tugasId,
-  Value<bool> milikSaya,
-  Value<int?> nominalTagihan,
-  Value<int?> nominalDiterima,
-  Value<String?> status,
-  Value<String?> metodeInput,
-  Value<String?> qrToken,
-  Value<String?> catatan,
-  Value<DateTime?> dicatatAtPerangkat,
-  Value<int> versi,
-  Value<String> statusData,
-  Value<String?> alasanBatal,
-  Value<String> statusSync,
-  Value<String?> kodeSync,
-  Value<String?> pesanSync,
-  Value<bool> pernahTerkirim,
-  Value<DateTime?> diubahLokalAt,
-  Value<int> rowid,
-});
+typedef $$PencatatanLokalTableCreateCompanionBuilder =
+    PencatatanLokalCompanion Function({
+      required String id,
+      required String periodeId,
+      required String rumahId,
+      Value<String?> tugasId,
+      required bool milikSaya,
+      Value<int?> nominalTagihan,
+      Value<int?> nominalDiterima,
+      Value<String?> status,
+      Value<String?> metodeInput,
+      Value<String?> qrToken,
+      Value<String?> catatan,
+      Value<DateTime?> dicatatAtPerangkat,
+      Value<int> versi,
+      Value<String> statusData,
+      Value<String?> alasanBatal,
+      Value<String> statusSync,
+      Value<String?> kodeSync,
+      Value<String?> pesanSync,
+      Value<bool> pernahTerkirim,
+      Value<DateTime?> diubahLokalAt,
+      Value<String?> petugasKode,
+      Value<String?> petugasNama,
+      Value<int> rowid,
+    });
+typedef $$PencatatanLokalTableUpdateCompanionBuilder =
+    PencatatanLokalCompanion Function({
+      Value<String> id,
+      Value<String> periodeId,
+      Value<String> rumahId,
+      Value<String?> tugasId,
+      Value<bool> milikSaya,
+      Value<int?> nominalTagihan,
+      Value<int?> nominalDiterima,
+      Value<String?> status,
+      Value<String?> metodeInput,
+      Value<String?> qrToken,
+      Value<String?> catatan,
+      Value<DateTime?> dicatatAtPerangkat,
+      Value<int> versi,
+      Value<String> statusData,
+      Value<String?> alasanBatal,
+      Value<String> statusSync,
+      Value<String?> kodeSync,
+      Value<String?> pesanSync,
+      Value<bool> pernahTerkirim,
+      Value<DateTime?> diubahLokalAt,
+      Value<String?> petugasKode,
+      Value<String?> petugasNama,
+      Value<int> rowid,
+    });
 
-class $$PencatatanLokalTableFilterComposer extends Composer<_$AppDatabase, $PencatatanLokalTable> {
+class $$PencatatanLokalTableFilterComposer
+    extends Composer<_$AppDatabase, $PencatatanLokalTable> {
   $$PencatatanLokalTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6384,66 +8277,119 @@ class $$PencatatanLokalTableFilterComposer extends Composer<_$AppDatabase, $Penc
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get periodeId =>
-      $composableBuilder(column: $table.periodeId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get periodeId => $composableBuilder(
+    column: $table.periodeId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get rumahId =>
-      $composableBuilder(column: $table.rumahId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rumahId => $composableBuilder(
+    column: $table.rumahId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get tugasId =>
-      $composableBuilder(column: $table.tugasId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get tugasId => $composableBuilder(
+    column: $table.tugasId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get milikSaya =>
-      $composableBuilder(column: $table.milikSaya, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get milikSaya => $composableBuilder(
+    column: $table.milikSaya,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get nominalTagihan =>
-      $composableBuilder(column: $table.nominalTagihan, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get nominalTagihan => $composableBuilder(
+    column: $table.nominalTagihan,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get nominalDiterima =>
-      $composableBuilder(column: $table.nominalDiterima, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get nominalDiterima => $composableBuilder(
+    column: $table.nominalDiterima,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get metodeInput =>
-      $composableBuilder(column: $table.metodeInput, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get metodeInput => $composableBuilder(
+    column: $table.metodeInput,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get qrToken =>
-      $composableBuilder(column: $table.qrToken, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get qrToken => $composableBuilder(
+    column: $table.qrToken,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get catatan =>
-      $composableBuilder(column: $table.catatan, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get catatan => $composableBuilder(
+    column: $table.catatan,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get dicatatAtPerangkat =>
-      $composableBuilder(column: $table.dicatatAtPerangkat, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get dicatatAtPerangkat => $composableBuilder(
+    column: $table.dicatatAtPerangkat,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get versi => $composableBuilder(column: $table.versi, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get versi => $composableBuilder(
+    column: $table.versi,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get statusData =>
-      $composableBuilder(column: $table.statusData, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get statusData => $composableBuilder(
+    column: $table.statusData,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get alasanBatal =>
-      $composableBuilder(column: $table.alasanBatal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get alasanBatal => $composableBuilder(
+    column: $table.alasanBatal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get statusSync =>
-      $composableBuilder(column: $table.statusSync, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get statusSync => $composableBuilder(
+    column: $table.statusSync,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get kodeSync =>
-      $composableBuilder(column: $table.kodeSync, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get kodeSync => $composableBuilder(
+    column: $table.kodeSync,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get pesanSync =>
-      $composableBuilder(column: $table.pesanSync, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get pesanSync => $composableBuilder(
+    column: $table.pesanSync,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get pernahTerkirim =>
-      $composableBuilder(column: $table.pernahTerkirim, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get pernahTerkirim => $composableBuilder(
+    column: $table.pernahTerkirim,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get diubahLokalAt =>
-      $composableBuilder(column: $table.diubahLokalAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get diubahLokalAt => $composableBuilder(
+    column: $table.diubahLokalAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get petugasKode => $composableBuilder(
+    column: $table.petugasKode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get petugasNama => $composableBuilder(
+    column: $table.petugasNama,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$PencatatanLokalTableOrderingComposer extends Composer<_$AppDatabase, $PencatatanLokalTable> {
+class $$PencatatanLokalTableOrderingComposer
+    extends Composer<_$AppDatabase, $PencatatanLokalTable> {
   $$PencatatanLokalTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6451,67 +8397,119 @@ class $$PencatatanLokalTableOrderingComposer extends Composer<_$AppDatabase, $Pe
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get periodeId =>
-      $composableBuilder(column: $table.periodeId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get periodeId => $composableBuilder(
+    column: $table.periodeId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rumahId =>
-      $composableBuilder(column: $table.rumahId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rumahId => $composableBuilder(
+    column: $table.rumahId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get tugasId =>
-      $composableBuilder(column: $table.tugasId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get tugasId => $composableBuilder(
+    column: $table.tugasId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get milikSaya =>
-      $composableBuilder(column: $table.milikSaya, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get milikSaya => $composableBuilder(
+    column: $table.milikSaya,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get nominalTagihan =>
-      $composableBuilder(column: $table.nominalTagihan, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get nominalTagihan => $composableBuilder(
+    column: $table.nominalTagihan,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get nominalDiterima =>
-      $composableBuilder(column: $table.nominalDiterima, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get nominalDiterima => $composableBuilder(
+    column: $table.nominalDiterima,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get metodeInput =>
-      $composableBuilder(column: $table.metodeInput, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get metodeInput => $composableBuilder(
+    column: $table.metodeInput,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get qrToken =>
-      $composableBuilder(column: $table.qrToken, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get qrToken => $composableBuilder(
+    column: $table.qrToken,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get catatan =>
-      $composableBuilder(column: $table.catatan, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get catatan => $composableBuilder(
+    column: $table.catatan,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get dicatatAtPerangkat =>
-      $composableBuilder(column: $table.dicatatAtPerangkat, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get dicatatAtPerangkat => $composableBuilder(
+    column: $table.dicatatAtPerangkat,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get versi =>
-      $composableBuilder(column: $table.versi, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get versi => $composableBuilder(
+    column: $table.versi,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get statusData =>
-      $composableBuilder(column: $table.statusData, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get statusData => $composableBuilder(
+    column: $table.statusData,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get alasanBatal =>
-      $composableBuilder(column: $table.alasanBatal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get alasanBatal => $composableBuilder(
+    column: $table.alasanBatal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get statusSync =>
-      $composableBuilder(column: $table.statusSync, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get statusSync => $composableBuilder(
+    column: $table.statusSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get kodeSync =>
-      $composableBuilder(column: $table.kodeSync, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get kodeSync => $composableBuilder(
+    column: $table.kodeSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get pesanSync =>
-      $composableBuilder(column: $table.pesanSync, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get pesanSync => $composableBuilder(
+    column: $table.pesanSync,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get pernahTerkirim =>
-      $composableBuilder(column: $table.pernahTerkirim, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get pernahTerkirim => $composableBuilder(
+    column: $table.pernahTerkirim,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get diubahLokalAt =>
-      $composableBuilder(column: $table.diubahLokalAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get diubahLokalAt => $composableBuilder(
+    column: $table.diubahLokalAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get petugasKode => $composableBuilder(
+    column: $table.petugasKode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get petugasNama => $composableBuilder(
+    column: $table.petugasNama,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$PencatatanLokalTableAnnotationComposer extends Composer<_$AppDatabase, $PencatatanLokalTable> {
+class $$PencatatanLokalTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PencatatanLokalTable> {
   $$PencatatanLokalTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6519,52 +8517,93 @@ class $$PencatatanLokalTableAnnotationComposer extends Composer<_$AppDatabase, $
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get periodeId => $composableBuilder(column: $table.periodeId, builder: (column) => column);
+  GeneratedColumn<String> get periodeId =>
+      $composableBuilder(column: $table.periodeId, builder: (column) => column);
 
-  GeneratedColumn<String> get rumahId => $composableBuilder(column: $table.rumahId, builder: (column) => column);
+  GeneratedColumn<String> get rumahId =>
+      $composableBuilder(column: $table.rumahId, builder: (column) => column);
 
-  GeneratedColumn<String> get tugasId => $composableBuilder(column: $table.tugasId, builder: (column) => column);
+  GeneratedColumn<String> get tugasId =>
+      $composableBuilder(column: $table.tugasId, builder: (column) => column);
 
-  GeneratedColumn<bool> get milikSaya => $composableBuilder(column: $table.milikSaya, builder: (column) => column);
+  GeneratedColumn<bool> get milikSaya =>
+      $composableBuilder(column: $table.milikSaya, builder: (column) => column);
 
-  GeneratedColumn<int> get nominalTagihan =>
-      $composableBuilder(column: $table.nominalTagihan, builder: (column) => column);
+  GeneratedColumn<int> get nominalTagihan => $composableBuilder(
+    column: $table.nominalTagihan,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get nominalDiterima =>
-      $composableBuilder(column: $table.nominalDiterima, builder: (column) => column);
+  GeneratedColumn<int> get nominalDiterima => $composableBuilder(
+    column: $table.nominalDiterima,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<String> get metodeInput =>
-      $composableBuilder(column: $table.metodeInput, builder: (column) => column);
+  GeneratedColumn<String> get metodeInput => $composableBuilder(
+    column: $table.metodeInput,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get qrToken => $composableBuilder(column: $table.qrToken, builder: (column) => column);
+  GeneratedColumn<String> get qrToken =>
+      $composableBuilder(column: $table.qrToken, builder: (column) => column);
 
-  GeneratedColumn<String> get catatan => $composableBuilder(column: $table.catatan, builder: (column) => column);
+  GeneratedColumn<String> get catatan =>
+      $composableBuilder(column: $table.catatan, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get dicatatAtPerangkat =>
-      $composableBuilder(column: $table.dicatatAtPerangkat, builder: (column) => column);
+  GeneratedColumn<DateTime> get dicatatAtPerangkat => $composableBuilder(
+    column: $table.dicatatAtPerangkat,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get versi => $composableBuilder(column: $table.versi, builder: (column) => column);
+  GeneratedColumn<int> get versi =>
+      $composableBuilder(column: $table.versi, builder: (column) => column);
 
-  GeneratedColumn<String> get statusData => $composableBuilder(column: $table.statusData, builder: (column) => column);
+  GeneratedColumn<String> get statusData => $composableBuilder(
+    column: $table.statusData,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get alasanBatal =>
-      $composableBuilder(column: $table.alasanBatal, builder: (column) => column);
+  GeneratedColumn<String> get alasanBatal => $composableBuilder(
+    column: $table.alasanBatal,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get statusSync => $composableBuilder(column: $table.statusSync, builder: (column) => column);
+  GeneratedColumn<String> get statusSync => $composableBuilder(
+    column: $table.statusSync,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get kodeSync => $composableBuilder(column: $table.kodeSync, builder: (column) => column);
+  GeneratedColumn<String> get kodeSync =>
+      $composableBuilder(column: $table.kodeSync, builder: (column) => column);
 
-  GeneratedColumn<String> get pesanSync => $composableBuilder(column: $table.pesanSync, builder: (column) => column);
+  GeneratedColumn<String> get pesanSync =>
+      $composableBuilder(column: $table.pesanSync, builder: (column) => column);
 
-  GeneratedColumn<bool> get pernahTerkirim =>
-      $composableBuilder(column: $table.pernahTerkirim, builder: (column) => column);
+  GeneratedColumn<bool> get pernahTerkirim => $composableBuilder(
+    column: $table.pernahTerkirim,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<DateTime> get diubahLokalAt =>
-      $composableBuilder(column: $table.diubahLokalAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get diubahLokalAt => $composableBuilder(
+    column: $table.diubahLokalAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get petugasKode => $composableBuilder(
+    column: $table.petugasKode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get petugasNama => $composableBuilder(
+    column: $table.petugasNama,
+    builder: (column) => column,
+  );
 }
 
 class $$PencatatanLokalTableTableManager
@@ -6578,18 +8617,30 @@ class $$PencatatanLokalTableTableManager
           $$PencatatanLokalTableAnnotationComposer,
           $$PencatatanLokalTableCreateCompanionBuilder,
           $$PencatatanLokalTableUpdateCompanionBuilder,
-          (PencatatanLokalData, BaseReferences<_$AppDatabase, $PencatatanLokalTable, PencatatanLokalData>),
+          (
+            PencatatanLokalData,
+            BaseReferences<
+              _$AppDatabase,
+              $PencatatanLokalTable,
+              PencatatanLokalData
+            >,
+          ),
           PencatatanLokalData,
           PrefetchHooks Function()
         > {
-  $$PencatatanLokalTableTableManager(_$AppDatabase db, $PencatatanLokalTable table)
-    : super(
+  $$PencatatanLokalTableTableManager(
+    _$AppDatabase db,
+    $PencatatanLokalTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$PencatatanLokalTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$PencatatanLokalTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$PencatatanLokalTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$PencatatanLokalTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PencatatanLokalTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PencatatanLokalTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -6612,6 +8663,8 @@ class $$PencatatanLokalTableTableManager
                 Value<String?> pesanSync = const Value.absent(),
                 Value<bool> pernahTerkirim = const Value.absent(),
                 Value<DateTime?> diubahLokalAt = const Value.absent(),
+                Value<String?> petugasKode = const Value.absent(),
+                Value<String?> petugasNama = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PencatatanLokalCompanion(
                 id: id,
@@ -6634,6 +8687,8 @@ class $$PencatatanLokalTableTableManager
                 pesanSync: pesanSync,
                 pernahTerkirim: pernahTerkirim,
                 diubahLokalAt: diubahLokalAt,
+                petugasKode: petugasKode,
+                petugasNama: petugasNama,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6658,6 +8713,8 @@ class $$PencatatanLokalTableTableManager
                 Value<String?> pesanSync = const Value.absent(),
                 Value<bool> pernahTerkirim = const Value.absent(),
                 Value<DateTime?> diubahLokalAt = const Value.absent(),
+                Value<String?> petugasKode = const Value.absent(),
+                Value<String?> petugasNama = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PencatatanLokalCompanion.insert(
                 id: id,
@@ -6680,13 +8737,21 @@ class $$PencatatanLokalTableTableManager
                 pesanSync: pesanSync,
                 pernahTerkirim: pernahTerkirim,
                 diubahLokalAt: diubahLokalAt,
+                petugasKode: petugasKode,
+                petugasNama: petugasNama,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$PencatatanLokalTable, PencatatanLokalData>(table),
-                  BaseReferences<_$AppDatabase, $PencatatanLokalTable, PencatatanLokalData>(db, table, e),
+                  e.readTable<$PencatatanLokalTable, PencatatanLokalData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PencatatanLokalTable,
+                    PencatatanLokalData
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -6705,7 +8770,14 @@ typedef $$PencatatanLokalTableProcessedTableManager =
       $$PencatatanLokalTableAnnotationComposer,
       $$PencatatanLokalTableCreateCompanionBuilder,
       $$PencatatanLokalTableUpdateCompanionBuilder,
-      (PencatatanLokalData, BaseReferences<_$AppDatabase, $PencatatanLokalTable, PencatatanLokalData>),
+      (
+        PencatatanLokalData,
+        BaseReferences<
+          _$AppDatabase,
+          $PencatatanLokalTable,
+          PencatatanLokalData
+        >,
+      ),
       PencatatanLokalData,
       PrefetchHooks Function()
     >;
@@ -6736,7 +8808,8 @@ typedef $$OutboxTableUpdateCompanionBuilder = OutboxCompanion Function({
   Value<DateTime> dibuatAt,
 });
 
-class $$OutboxTableFilterComposer extends Composer<_$AppDatabase, $OutboxTable> {
+class $$OutboxTableFilterComposer
+    extends Composer<_$AppDatabase, $OutboxTable> {
   $$OutboxTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6744,39 +8817,64 @@ class $$OutboxTableFilterComposer extends Composer<_$AppDatabase, $OutboxTable> 
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get jenis =>
-      $composableBuilder(column: $table.jenis, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get jenis => $composableBuilder(
+    column: $table.jenis,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get entitasId =>
-      $composableBuilder(column: $table.entitasId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get entitasId => $composableBuilder(
+    column: $table.entitasId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get versi => $composableBuilder(column: $table.versi, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get versi => $composableBuilder(
+    column: $table.versi,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get tugasId =>
-      $composableBuilder(column: $table.tugasId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get tugasId => $composableBuilder(
+    column: $table.tugasId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get jadwalId =>
-      $composableBuilder(column: $table.jadwalId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get jadwalId => $composableBuilder(
+    column: $table.jadwalId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get payload =>
-      $composableBuilder(column: $table.payload, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get percobaan =>
-      $composableBuilder(column: $table.percobaan, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get percobaan => $composableBuilder(
+    column: $table.percobaan,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get errorTerakhir =>
-      $composableBuilder(column: $table.errorTerakhir, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get errorTerakhir => $composableBuilder(
+    column: $table.errorTerakhir,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get cobaLagiSetelah =>
-      $composableBuilder(column: $table.cobaLagiSetelah, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get cobaLagiSetelah => $composableBuilder(
+    column: $table.cobaLagiSetelah,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get dibuatAt =>
-      $composableBuilder(column: $table.dibuatAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get dibuatAt => $composableBuilder(
+    column: $table.dibuatAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$OutboxTableOrderingComposer extends Composer<_$AppDatabase, $OutboxTable> {
+class $$OutboxTableOrderingComposer
+    extends Composer<_$AppDatabase, $OutboxTable> {
   $$OutboxTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6784,40 +8882,64 @@ class $$OutboxTableOrderingComposer extends Composer<_$AppDatabase, $OutboxTable
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get jenis =>
-      $composableBuilder(column: $table.jenis, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get jenis => $composableBuilder(
+    column: $table.jenis,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get entitasId =>
-      $composableBuilder(column: $table.entitasId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get entitasId => $composableBuilder(
+    column: $table.entitasId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get versi =>
-      $composableBuilder(column: $table.versi, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get versi => $composableBuilder(
+    column: $table.versi,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get tugasId =>
-      $composableBuilder(column: $table.tugasId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get tugasId => $composableBuilder(
+    column: $table.tugasId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get jadwalId =>
-      $composableBuilder(column: $table.jadwalId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get jadwalId => $composableBuilder(
+    column: $table.jadwalId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get payload =>
-      $composableBuilder(column: $table.payload, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get percobaan =>
-      $composableBuilder(column: $table.percobaan, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get percobaan => $composableBuilder(
+    column: $table.percobaan,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get errorTerakhir =>
-      $composableBuilder(column: $table.errorTerakhir, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get errorTerakhir => $composableBuilder(
+    column: $table.errorTerakhir,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get cobaLagiSetelah =>
-      $composableBuilder(column: $table.cobaLagiSetelah, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get cobaLagiSetelah => $composableBuilder(
+    column: $table.cobaLagiSetelah,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get dibuatAt =>
-      $composableBuilder(column: $table.dibuatAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get dibuatAt => $composableBuilder(
+    column: $table.dibuatAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$OutboxTableAnnotationComposer extends Composer<_$AppDatabase, $OutboxTable> {
+class $$OutboxTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OutboxTable> {
   $$OutboxTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6825,29 +8947,42 @@ class $$OutboxTableAnnotationComposer extends Composer<_$AppDatabase, $OutboxTab
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get jenis => $composableBuilder(column: $table.jenis, builder: (column) => column);
+  GeneratedColumn<String> get jenis =>
+      $composableBuilder(column: $table.jenis, builder: (column) => column);
 
-  GeneratedColumn<String> get entitasId => $composableBuilder(column: $table.entitasId, builder: (column) => column);
+  GeneratedColumn<String> get entitasId =>
+      $composableBuilder(column: $table.entitasId, builder: (column) => column);
 
-  GeneratedColumn<int> get versi => $composableBuilder(column: $table.versi, builder: (column) => column);
+  GeneratedColumn<int> get versi =>
+      $composableBuilder(column: $table.versi, builder: (column) => column);
 
-  GeneratedColumn<String> get tugasId => $composableBuilder(column: $table.tugasId, builder: (column) => column);
+  GeneratedColumn<String> get tugasId =>
+      $composableBuilder(column: $table.tugasId, builder: (column) => column);
 
-  GeneratedColumn<String> get jadwalId => $composableBuilder(column: $table.jadwalId, builder: (column) => column);
+  GeneratedColumn<String> get jadwalId =>
+      $composableBuilder(column: $table.jadwalId, builder: (column) => column);
 
-  GeneratedColumn<String> get payload => $composableBuilder(column: $table.payload, builder: (column) => column);
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
 
-  GeneratedColumn<int> get percobaan => $composableBuilder(column: $table.percobaan, builder: (column) => column);
+  GeneratedColumn<int> get percobaan =>
+      $composableBuilder(column: $table.percobaan, builder: (column) => column);
 
-  GeneratedColumn<String> get errorTerakhir =>
-      $composableBuilder(column: $table.errorTerakhir, builder: (column) => column);
+  GeneratedColumn<String> get errorTerakhir => $composableBuilder(
+    column: $table.errorTerakhir,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<DateTime> get cobaLagiSetelah =>
-      $composableBuilder(column: $table.cobaLagiSetelah, builder: (column) => column);
+  GeneratedColumn<DateTime> get cobaLagiSetelah => $composableBuilder(
+    column: $table.cobaLagiSetelah,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<DateTime> get dibuatAt => $composableBuilder(column: $table.dibuatAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get dibuatAt =>
+      $composableBuilder(column: $table.dibuatAt, builder: (column) => column);
 }
 
 class $$OutboxTableTableManager
@@ -6870,9 +9005,12 @@ class $$OutboxTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$OutboxTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$OutboxTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$OutboxTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$OutboxTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OutboxTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OutboxTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -6929,7 +9067,11 @@ class $$OutboxTableTableManager
               .map(
                 (e) => (
                   e.readTable<$OutboxTable, OutboxData>(table),
-                  BaseReferences<_$AppDatabase, $OutboxTable, OutboxData>(db, table, e),
+                  BaseReferences<_$AppDatabase, $OutboxTable, OutboxData>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
@@ -6952,19 +9094,199 @@ typedef $$OutboxTableProcessedTableManager =
       OutboxData,
       PrefetchHooks Function()
     >;
+typedef $$ReguCacheTableCreateCompanionBuilder = ReguCacheCompanion Function({
+  required String tugasId,
+  required String isi,
+  required DateTime diambilAt,
+  Value<int> rowid,
+});
+typedef $$ReguCacheTableUpdateCompanionBuilder = ReguCacheCompanion Function({
+  Value<String> tugasId,
+  Value<String> isi,
+  Value<DateTime> diambilAt,
+  Value<int> rowid,
+});
+
+class $$ReguCacheTableFilterComposer
+    extends Composer<_$AppDatabase, $ReguCacheTable> {
+  $$ReguCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get tugasId => $composableBuilder(
+    column: $table.tugasId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get isi => $composableBuilder(
+    column: $table.isi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get diambilAt => $composableBuilder(
+    column: $table.diambilAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReguCacheTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReguCacheTable> {
+  $$ReguCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tugasId => $composableBuilder(
+    column: $table.tugasId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get isi => $composableBuilder(
+    column: $table.isi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get diambilAt => $composableBuilder(
+    column: $table.diambilAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReguCacheTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReguCacheTable> {
+  $$ReguCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get tugasId =>
+      $composableBuilder(column: $table.tugasId, builder: (column) => column);
+
+  GeneratedColumn<String> get isi =>
+      $composableBuilder(column: $table.isi, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get diambilAt =>
+      $composableBuilder(column: $table.diambilAt, builder: (column) => column);
+}
+
+class $$ReguCacheTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReguCacheTable,
+          ReguCacheData,
+          $$ReguCacheTableFilterComposer,
+          $$ReguCacheTableOrderingComposer,
+          $$ReguCacheTableAnnotationComposer,
+          $$ReguCacheTableCreateCompanionBuilder,
+          $$ReguCacheTableUpdateCompanionBuilder,
+          (
+            ReguCacheData,
+            BaseReferences<_$AppDatabase, $ReguCacheTable, ReguCacheData>,
+          ),
+          ReguCacheData,
+          PrefetchHooks Function()
+        > {
+  $$ReguCacheTableTableManager(_$AppDatabase db, $ReguCacheTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReguCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReguCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReguCacheTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> tugasId = const Value.absent(),
+                Value<String> isi = const Value.absent(),
+                Value<DateTime> diambilAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReguCacheCompanion(
+                tugasId: tugasId,
+                isi: isi,
+                diambilAt: diambilAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String tugasId,
+                required String isi,
+                required DateTime diambilAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ReguCacheCompanion.insert(
+                tugasId: tugasId,
+                isi: isi,
+                diambilAt: diambilAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReguCacheTable, ReguCacheData>(table),
+                  BaseReferences<_$AppDatabase, $ReguCacheTable, ReguCacheData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReguCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReguCacheTable,
+      ReguCacheData,
+      $$ReguCacheTableFilterComposer,
+      $$ReguCacheTableOrderingComposer,
+      $$ReguCacheTableAnnotationComposer,
+      $$ReguCacheTableCreateCompanionBuilder,
+      $$ReguCacheTableUpdateCompanionBuilder,
+      (
+        ReguCacheData,
+        BaseReferences<_$AppDatabase, $ReguCacheTable, ReguCacheData>,
+      ),
+      ReguCacheData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$MetaSyncTableTableManager get metaSync => $$MetaSyncTableTableManager(_db, _db.metaSync);
-  $$ZonaLokalTableTableManager get zonaLokal => $$ZonaLokalTableTableManager(_db, _db.zonaLokal);
-  $$RumahLokalTableTableManager get rumahLokal => $$RumahLokalTableTableManager(_db, _db.rumahLokal);
-  $$QrLokalTableTableManager get qrLokal => $$QrLokalTableTableManager(_db, _db.qrLokal);
-  $$PeriodeLokalTableTableManager get periodeLokal => $$PeriodeLokalTableTableManager(_db, _db.periodeLokal);
-  $$JadwalLokalTableTableManager get jadwalLokal => $$JadwalLokalTableTableManager(_db, _db.jadwalLokal);
-  $$TugasLokalTableTableManager get tugasLokal => $$TugasLokalTableTableManager(_db, _db.tugasLokal);
-  $$AbsensiLokalTableTableManager get absensiLokal => $$AbsensiLokalTableTableManager(_db, _db.absensiLokal);
+  $$MetaSyncTableTableManager get metaSync =>
+      $$MetaSyncTableTableManager(_db, _db.metaSync);
+  $$ZonaLokalTableTableManager get zonaLokal =>
+      $$ZonaLokalTableTableManager(_db, _db.zonaLokal);
+  $$RumahLokalTableTableManager get rumahLokal =>
+      $$RumahLokalTableTableManager(_db, _db.rumahLokal);
+  $$QrLokalTableTableManager get qrLokal =>
+      $$QrLokalTableTableManager(_db, _db.qrLokal);
+  $$PeriodeLokalTableTableManager get periodeLokal =>
+      $$PeriodeLokalTableTableManager(_db, _db.periodeLokal);
+  $$JadwalLokalTableTableManager get jadwalLokal =>
+      $$JadwalLokalTableTableManager(_db, _db.jadwalLokal);
+  $$TugasLokalTableTableManager get tugasLokal =>
+      $$TugasLokalTableTableManager(_db, _db.tugasLokal);
+  $$AbsensiLokalTableTableManager get absensiLokal =>
+      $$AbsensiLokalTableTableManager(_db, _db.absensiLokal);
   $$PencatatanLokalTableTableManager get pencatatanLokal =>
       $$PencatatanLokalTableTableManager(_db, _db.pencatatanLokal);
-  $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
+  $$OutboxTableTableManager get outbox =>
+      $$OutboxTableTableManager(_db, _db.outbox);
+  $$ReguCacheTableTableManager get reguCache =>
+      $$ReguCacheTableTableManager(_db, _db.reguCache);
 }

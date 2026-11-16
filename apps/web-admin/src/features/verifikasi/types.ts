@@ -37,6 +37,8 @@ export interface Verifikasi {
   uang_diserahkan: number | null;
   uang_diterima_admin: number | null;
   selisih: number | null;
+  /** Terisi bila disetujui lewat setoran gabungan regu; selisih dicatat di setoran, bukan per tugas. */
+  setoran_id?: string | null;
   catatan: string | null;
   admin?: string | null;
   created_at: string;

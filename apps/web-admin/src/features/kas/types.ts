@@ -12,6 +12,8 @@ export interface Kas {
   keterangan: string;
   sumber: SumberKas;
   tugas_id: string | null;
+  /** Terisi bila kas masuk berasal dari setoran gabungan regu (K-35). */
+  setoran_id?: string | null;
   membalik_transaksi_id: string | null;
   transaksi_asal?: { id: string; nomor: string } | null;
   dibalik_oleh?: { id: string; nomor: string } | null;

@@ -3,6 +3,7 @@ import {
   awalBulanWib,
   formatAngka,
   formatJam,
+  formatJamDetik,
   formatRupiah,
   formatSelisih,
   formatTanggal,
@@ -69,5 +70,13 @@ describe('tanggal & waktu WIB', () => {
   });
   it('labelDariKode', () => {
     expect(labelDariKode('tidak_ada_penghuni')).toBe('Tidak ada penghuni');
+  });
+});
+
+describe('formatJamDetik', () => {
+  it('menampilkan jam WIB dengan detik untuk indikator pembaruan', () => {
+    expect(formatJamDetik('2026-11-21T12:30:05Z')).toBe('19:30:05');
+    expect(formatJamDetik(Date.parse('2026-11-21T00:00:09Z'))).toBe('07:00:09');
+    expect(formatJamDetik(0)).toBe('-');
   });
 });

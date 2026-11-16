@@ -140,8 +140,8 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
           catatan: _catatan.text,
         );
       }
-      // Kirim di latar; bila offline, data aman di outbox.
-      unawaited(ref.read(sinkronProvider.notifier).sinkronkan().catchError((_) => null));
+      // Push segera (debounce) agar regu & Admin cepat melihat; bila offline, data aman di outbox.
+      ref.read(pemicuPushSegeraProvider).picu();
       if (!mounted) return;
       tampilkanPesan(context, 'Pencatatan ${_rumah?.kodeRumah ?? ''} tersimpan. Dikirim otomatis saat online.');
       Navigator.of(context).pop();

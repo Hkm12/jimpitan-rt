@@ -1,0 +1,111 @@
+import type { StatusTugas } from '@/features/verifikasi/types';
+
+/** Status regu (A-109). */
+export type StatusRegu = 'berlangsung' | 'siap_disetor' | 'sudah_disetor' | 'tanpa_anggota';
+
+export interface InfoRegu {
+  nama: string;
+  tanggal_tugas: string;
+  zona: { id: string; nama: string; urutan: number } | null;
+  periode: { id: string; kode: string; status: 'dibuka' | 'ditutup' };
+  status: StatusRegu;
+}
+
+export interface RingkasanRegu {
+  jumlah_rumah: number;
+  sudah_ditarik: number;
+  belum_ditarik: number;
+  total_tagihan: number;
+  total_diterima: number;
+  per_status: Record<string, number>;
+  jumlah_konflik: number;
+  anggota_total: number;
+  anggota_sudah_absen: number;
+  anggota_sudah_serah: number;
+  anggota_diverifikasi: number;
+}
+
+export interface AnggotaRegu {
+  tugas_id: string;
+  petugas: { id: string; kode_petugas: string; nama: string | null };
+  status_tugas: StatusTugas;
+  absensi: { status: string; waktu_masuk: string | null; waktu_pulang: string | null } | null;
+  jumlah_rumah: number;
+  total_diterima: number;
+  jumlah_konflik: number;
+  uang_diserahkan: number | null;
+  diserahkan_at: string | null;
+}
+
+export interface RumahRegu {
+  rumah_id: string;
+  kode_rumah: string;
+  alamat: string;
+  nama_kepala_keluarga: string | null;
+  nominal_default: number;
+  status_hunian: string;
+  sudah_ditarik: boolean;
+  ada_konflik: boolean;
+  pencatatan: {
+    id: string;
+    status: string;
+    nominal_tagihan: number;
+    nominal_diterima: number;
+    metode_input: 'scan_qr' | 'manual';
+    dicatat_at: string | null;
+    petugas: { id: string; kode_petugas: string; nama: string | null };
+  } | null;
+}
+
+export interface SetoranRingkas {
+  id: string;
+  jumlah_tugas: number;
+  total_tercatat: number;
+  uang_diterima_admin: number;
+  selisih: number;
+  kas_nomor: string | null;
+  created_at: string;
+}
+
+/** Satu regu pada halaman pantau (keluaran `PenentuRegu::ringkasan`). */
+export interface Regu {
+  regu: InfoRegu;
+  ringkasan: RingkasanRegu;
+  anggota: AnggotaRegu[];
+  rumah: RumahRegu[];
+  setoran: SetoranRingkas[];
+  waktu_server: string;
+}
+
+export interface DataPantau {
+  periode: { id: string; kode: string; status: 'dibuka' | 'ditutup' } | null;
+  tanggal: string | null;
+  tanggal_tersedia: string[];
+  regu: Regu[];
+  waktu_server?: string;
+}
+
+/** Setoran gabungan regu (SetoranReguResource). */
+export interface SetoranRegu {
+  id: string;
+  periode?: { id: string; kode: string };
+  tanggal_tugas: string;
+  regu: string;
+  zona_id: string | null;
+  jumlah_tugas: number;
+  total_tercatat: number;
+  uang_diterima_admin: number;
+  selisih: number;
+  catatan: string | null;
+  admin?: string | null;
+  kas?: { id: string; nomor: string; nominal: number } | null;
+  tugas?: Array<{
+    tugas_id: string;
+    petugas: { kode_petugas: string; nama: string | null } | null;
+    total_tercatat: number;
+    uang_diserahkan: number | null;
+  }>;
+  created_at: string;
+}
+
+export type FilterRumah = 'semua' | 'belum' | 'sudah';

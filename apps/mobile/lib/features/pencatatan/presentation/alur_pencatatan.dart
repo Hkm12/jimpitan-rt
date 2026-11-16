@@ -67,18 +67,21 @@ Future<void> bukaPencatatanRumah(
     );
     if (!lanjut || !context.mounted) return;
     peringatan.add('Rumah ini sudah tercatat pada periode ini. Pencatatan baru akan ditandai konflik.');
-  } else if (await repo.adaMilikLain(periodeId, rumah.id)) {
+  } else if (await repo.milikLain(periodeId, rumah.id) case final lain?) {
     if (!context.mounted) return;
+    final siapa = lain.petugasNama == null
+        ? 'petugas lain'
+        : '${lain.petugasNama}${lain.petugasKode == null ? '' : ' (${lain.petugasKode})'}';
     final lanjut = await konfirmasi(
       context,
-      judul: 'Sudah dicatat petugas lain',
+      judul: lain.petugasNama == null ? 'Sudah dicatat petugas lain' : 'Sudah ditarik oleh ${lain.petugasNama}',
       isi:
-          'Rumah ${rumah.kodeRumah} sudah dicatat petugas lain pada periode ini. '
+          'Rumah ${rumah.kodeRumah} sudah ditarik oleh $siapa pada periode ini. '
           'Jika tetap dicatat, data akan ditandai KONFLIK dan Admin yang memutuskan. Lanjutkan?',
       ya: 'Tetap catat',
     );
     if (!lanjut || !context.mounted) return;
-    peringatan.add('Rumah ini sudah dicatat petugas lain. Pencatatan Anda akan ditandai konflik.');
+    peringatan.add('Rumah ini sudah ditarik oleh $siapa. Pencatatan Anda akan ditandai konflik.');
   }
 
   if (!context.mounted) return;

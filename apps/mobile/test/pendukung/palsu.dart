@@ -41,6 +41,7 @@ class ApiPalsu implements JimpitanApi {
   Future<Map<String, dynamic>> Function(String aksi, String id, String jadwalId, String? waktu)? saatAbsen;
   Future<Map<String, dynamic>> Function(Map<String, dynamic> body)? saatLogin;
   Future<Map<String, dynamic>> Function(String tugasId, int uang, int jumlah, String? catatan)? saatSerahkan;
+  Future<Map<String, dynamic>> Function(String tugasId)? saatRegu;
 
   @override
   Future<Map<String, dynamic>> push({
@@ -102,6 +103,12 @@ class ApiPalsu implements JimpitanApi {
 
   @override
   Future<Map<String, dynamic>> rekapTugas(String tugasId) async => {};
+
+  @override
+  Future<Map<String, dynamic>> regu(String tugasId) async {
+    panggilan.add('regu');
+    return saatRegu!(tugasId);
+  }
 
   @override
   Future<Map<String, dynamic>> serahkanTugas(

@@ -64,6 +64,13 @@ const fmtJam = new Intl.DateTimeFormat('id-ID', {
   minute: '2-digit',
   hour12: false,
 });
+const fmtJamDetik = new Intl.DateTimeFormat('id-ID', {
+  timeZone: ZONA_WAKTU,
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
 const fmtBagian = new Intl.DateTimeFormat('en-CA', {
   timeZone: ZONA_WAKTU,
   year: 'numeric',
@@ -105,6 +112,13 @@ export function formatJam(nilai: string | null | undefined): string {
   if (!nilai) return '-';
   const d = keDate(nilai);
   return d ? fmtJam.format(d).replace(':', '.') : '-';
+}
+
+/** ISO / Date / epoch ms → "19:30:05" (jam WIB dengan detik), untuk indikator pembaruan. */
+export function formatJamDetik(nilai: string | number | Date | null | undefined): string {
+  if (nilai === null || nilai === undefined || nilai === '' || nilai === 0) return '-';
+  const d = nilai instanceof Date ? nilai : new Date(nilai);
+  return Number.isNaN(d.getTime()) ? '-' : fmtJamDetik.format(d).replace(/\./g, ':');
 }
 
 /** ISO → "16 Nov 2026 19.30 WIB". */

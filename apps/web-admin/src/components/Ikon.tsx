@@ -16,6 +16,9 @@ const PATH: Record<string, string> = {
   menu: 'M4 6h16M4 12h16M4 18h16',
   keluar: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
   kunci: 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',
+  pantau: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  segarkan: 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4m-4 5a8 8 0 0 0 14.9 3M20 20v-4h-4',
+  cetak: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',
 };
 
 export function Ikon({ nama, className = 'h-5 w-5' }: { nama: keyof typeof PATH | string; className?: string }) {

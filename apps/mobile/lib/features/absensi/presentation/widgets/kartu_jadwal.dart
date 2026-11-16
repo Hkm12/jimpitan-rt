@@ -5,6 +5,7 @@ import '../../../../core/network/galat_api.dart';
 import '../../../../core/sync/status_sync.dart';
 import '../../../../core/ui/komponen.dart';
 import '../../../../core/utils/format.dart';
+import '../../../regu/presentation/screens/regu_screen.dart';
 import '../../data/absensi_repository.dart';
 import '../../domain/konteks_tugas.dart';
 import '../providers/absensi_provider.dart';
@@ -135,6 +136,19 @@ class _KartuJadwalState extends ConsumerState<KartuJadwal> {
                   label: const Text('Absen pulang'),
                 ),
               ),
+            if (k.tugas != null) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute<void>(builder: (_) => ReguScreen(tugasId: k.tugas!.id))),
+                  icon: const Icon(Icons.groups),
+                  label: const Text('Regu Saya'),
+                ),
+              ),
+            ],
           ],
         ),
       ),

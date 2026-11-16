@@ -51,6 +51,8 @@ export default function DetailTugasPage() {
   const { tugas, jadwal, rekap, pencatatan, verifikasi } = data;
   const absensi = jadwal.absensi;
   const selisihSerah = tugas.uang_diserahkan !== null ? tugas.uang_diserahkan - rekap.total_diterima : null;
+  const lewatSetoran = verifikasi.find((v) => v.keputusan === 'disetujui' && v.setoran_id);
+  const tautanPantau = `/pantau?periode_id=${tugas.periode_id}&tanggal=${jadwal.tanggal_tugas}`;
 
   return (
     <>
@@ -67,6 +69,15 @@ export default function DetailTugasPage() {
         <div className="mb-4">
           <HasilKeputusan hasil={hasil} />
         </div>
+      )}
+      {lewatSetoran && !hasil && (
+        <Alert nada="info" className="mb-4" judul="Disetor dalam setoran regu">
+          Tugas ini disetujui bersama anggota regu {jadwal.zona?.nama ?? 'tanpa zona'} dalam satu setoran gabungan; selisih uang dicatat pada setoran regu,
+          bukan per tugas.{' '}
+          <Link to={`/setoran-regu/${lewatSetoran.setoran_id}`} className="font-medium underline">
+            Lihat setoran regu
+          </Link>
+        </Alert>
       )}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
@@ -150,6 +161,13 @@ export default function DetailTugasPage() {
           {tugas.status === 'diserahkan' && !hasil && (
             <Card judul="Keputusan verifikasi">
               <div className="p-4">
+                <p className="mb-3 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                  Ingin menyetor bersama satu regu sekaligus?{' '}
+                  <Link to={tautanPantau} className="font-medium text-brand-700 hover:underline">
+                    Buka Pantau Penarikan
+                  </Link>{' '}
+                  lalu pilih <strong>Setor regu ini</strong>. Form di bawah untuk verifikasi per petugas (mis. menolak satu petugas).
+                </p>
                 <FormVerifikasi detail={data} onSelesai={setHasil} />
               </div>
             </Card>
@@ -189,8 +207,15 @@ export default function DetailTugasPage() {
                     <p className="text-slate-600">
                       Tercatat {formatRupiah(v.total_tercatat)} · diserahkan {formatRupiah(v.uang_diserahkan)}
                       {v.uang_diterima_admin !== null && ` · diterima ${formatRupiah(v.uang_diterima_admin)}`}
-                      {v.selisih ? ` (${formatSelisih(v.selisih)})` : ''}
+                      {!v.setoran_id && v.selisih ? ` (${formatSelisih(v.selisih)})` : ''}
                     </p>
+                    {v.setoran_id && (
+                      <p>
+                        <Link to={`/setoran-regu/${v.setoran_id}`} className="font-medium text-brand-700 hover:underline">
+                          Disetor dalam setoran regu {jadwal.zona?.nama ?? 'tanpa zona'} ›
+                        </Link>
+                      </p>
+                    )}
                     {v.catatan && <p className="text-slate-700">“{v.catatan}”</p>}
                     <p className="text-xs text-slate-500">oleh {v.admin ?? '-'}</p>
                   </li>

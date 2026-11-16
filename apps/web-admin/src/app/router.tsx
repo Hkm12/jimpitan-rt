@@ -21,6 +21,7 @@ export const rute: RouteObject[] = [
         children: [
           // Halaman cetak label tanpa sidebar (tetap butuh login).
           { path: '/qr/cetak', ...malas(() => import('@/features/qr/pages/CetakLabelPage')) },
+          { path: '/pantau/cetak', ...malas(() => import('@/features/regu/pages/CetakReguPage')) },
           {
             element: <AppLayout />,
             children: [
@@ -32,6 +33,8 @@ export const rute: RouteObject[] = [
               { path: 'admin', ...malas(() => import('@/features/admin/pages/SuperAdminPage')) },
               { path: 'jadwal', ...malas(() => import('@/features/jadwal/pages/JadwalPage')) },
               { path: 'absensi', ...malas(() => import('@/features/absensi/pages/AbsensiPage')) },
+              { path: 'pantau', ...malas(() => import('@/features/regu/pages/PantauPage')) },
+              { path: 'setoran-regu/:setoranId', ...malas(() => import('@/features/regu/pages/DetailSetoranPage')) },
               { path: 'jimpitan', ...malas(() => import('@/features/jimpitan/pages/PeriodePage')) },
               { path: 'jimpitan/:periodeId', ...malas(() => import('@/features/jimpitan/pages/DetailPeriodePage')) },
               { path: 'verifikasi', ...malas(() => import('@/features/verifikasi/pages/VerifikasiPage')) },
