@@ -458,9 +458,7 @@ INSERT INTO kategori_kas (nama, jenis, kode_sistem) VALUES
 INSERT INTO pengaturan (kunci, nilai, keterangan) VALUES
     ('rt.nama',                    '"RT 00 / RW 00"', 'Nama RT ditampilkan di aplikasi & laporan'),
     ('rt.alamat',                  '""',              'Alamat RT'),
-    ('waktu.zona',                 '"Asia/Jakarta"',  'A-01'),
     ('jimpitan.nominal_default',   '2000',            'Nominal default untuk rumah baru (rupiah)'),
-    ('periode.hari_mulai',         '1',               'A-10: 1 = Senin (ISO)'),
     ('mobile.versi_minimum',       '"1.0.0"',         'Versi aplikasi Android minimum');
 
 COMMIT;

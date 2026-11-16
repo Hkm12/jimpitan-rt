@@ -155,6 +155,18 @@ Jika ada perubahan, perbarui dokumen ini terlebih dahulu, lalu sesuaikan dokumen
 | A-73 | Backup harian `pg_dump` terenkripsi, disalin ke luar STB (cloud storage) dengan retensi 7 harian dan 4 mingguan. |
 | A-74 | Jam server disinkronkan dengan NTP (chrony). STB umumnya tidak punya baterai RTC, padahal K-30 bergantung pada jam server yang akurat. |
 
+### Teknis Tahap 1 (backend fondasi)
+
+| Kode | Asumsi |
+|------|--------|
+| A-80 | Kebijakan password: minimal **8 karakter, mengandung huruf dan angka**. Pengecekan "password umum/bocor" (layanan eksternal) tidak dipakai agar server tidak bergantung pada internet. |
+| A-81 | Ganti password oleh pemilik akun mencabut semua sesi/token **lain**; sesi yang sedang dipakai tetap berlaku. Reset password oleh Admin mencabut **semua** akses. |
+| A-82 | Kode petugas dibuat otomatis berurutan (`P001`, `P002`, …) jika tidak diisi Admin. |
+| A-83 | Zona tidak dapat dihapus selama masih dipakai rumah. Rumah yang dihapus atau dijadikan `tidak_aktif` otomatis dicabut QR aktifnya. |
+| A-84 | Kode rumah disimpan huruf besar (`a-01` → `A-01`); username dan email disimpan huruf kecil. Kode rumah bekas rumah yang dihapus boleh dipakai lagi. |
+| A-85 | Pengaturan yang dapat diubah Admin dibatasi daftar putih: `rt.nama`, `rt.alamat`, `jimpitan.nominal_default`, `mobile.versi_minimum`. Zona waktu dan hari mulai periode mengikuti A-01/A-10 (konfigurasi server, bukan pengaturan). |
+| A-86 | Impor rumah dari CSV (WA-03) dan cetak label QR PDF (WA-08) dipindahkan ke **Tahap 3** bersama Web Admin. |
+
 ---
 
 ## 3. Di luar cakupan tahap pertama

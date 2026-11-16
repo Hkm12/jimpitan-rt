@@ -4,9 +4,9 @@
 |---|---|
 | **Nama proyek** | Jimpitan RT |
 | **Jenis** | Sistem digital pengelolaan jimpitan mingguan dan kas RT |
-| **Versi dokumen** | 0.1 (tahap perencanaan) |
+| **Versi dokumen** | 0.2 |
 | **Tanggal** | 16 November 2026 |
-| **Status** | Menunggu tinjauan pemilik proyek |
+| **Status** | Tahap 1 selesai; menunggu persetujuan Tahap 2 |
 
 Dokumen ini adalah ringkasan spesifikasi utama. Rincian ada di folder [`docs/`](docs/):
 
@@ -119,7 +119,7 @@ Detail per fitur ada di [01-analisis-kebutuhan.md §4–5](docs/01-analisis-kebu
 
 | Lapisan | Teknologi | Catatan |
 |---------|-----------|---------|
-| Backend | Laravel (PHP ≥ 8.3), Sanctum | Modular per domain, Action class |
+| Backend | Laravel 13 (PHP ≥ 8.3), Sanctum 4 | Modular per domain, Action class |
 | Web Admin | React + TypeScript, Vite, React Router, TanStack Query, React Hook Form + Zod | Disajikan dari domain yang sama dengan API |
 | Android | Flutter, Riverpod, drift + SQLCipher, dio, mobile_scanner | Offline-first |
 | Database | PostgreSQL 16+ | Constraint & trigger untuk integritas |
@@ -131,10 +131,10 @@ Versi pasti setiap paket dikunci saat setup awal setiap aplikasi.
 
 | Tahap | Cakupan | Hasil |
 |-------|---------|-------|
-| **0. Perencanaan** *(saat ini)* | Analisis, arsitektur, database, keamanan, struktur repo | Dokumen ini |
-| **1. Fondasi backend** | Setup Laravel + PostgreSQL, struktur modul, auth (admin & mobile), pengguna, rumah, zona, QR, pengaturan, audit log, migration dari draf skema | API master data + tes |
+| **0. Perencanaan** ✅ | Analisis, arsitektur, database, keamanan, struktur repo | Dokumen ini |
+| **1. Fondasi backend** ✅ | Setup Laravel + PostgreSQL, struktur modul, auth (admin & mobile), pengguna, rumah, zona, QR, pengaturan, audit log, migration dari draf skema | API master data + tes |
 | **2. Operasional backend** | Periode, jadwal, tugas, absensi, pencatatan, endpoint sync push/pull | API operasional + tes idempotensi & konflik |
-| **3. Web Admin dasar** | Setup React, login, layout, master data, jadwal, cetak QR | Admin dapat menyiapkan data |
+| **3. Web Admin dasar** | Setup React, login, layout, master data, jadwal, cetak QR PDF, impor rumah CSV (A-86) | Admin dapat menyiapkan data |
 | **4. Android** | Setup Flutter, login, SQLite, sync engine, absensi, scan QR, pencatatan, riwayat, rekap | APK uji coba |
 | **5. Verifikasi, kas, laporan** | Verifikasi tugas → kas, buku kas & pembalikan, laporan, dashboard | Alur lengkap end-to-end |
 | **6. Deploy & uji coba** | Instalasi STB, Cloudflare Tunnel, backup & uji restore, uji coba dengan petugas | Rilis v1.0 |

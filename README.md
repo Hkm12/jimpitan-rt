@@ -5,8 +5,9 @@ Sistem digital untuk mengelola **jimpitan mingguan** dan **kas RT**.
 Petugas mencatat jimpitan dari rumah ke rumah menggunakan aplikasi Android yang memindai QR setiap rumah dan tetap bisa dipakai tanpa internet.
 Pengurus RT (Super Admin) memverifikasi hasilnya melalui Web Admin sebelum uang dicatat ke buku kas.
 
-> **Status proyek: Tahap 0 — Perencanaan.**
-> Repository ini baru berisi dokumen perencanaan dan kerangka folder. Belum ada kode aplikasi atau dependensi yang terpasang.
+> **Status proyek: Tahap 1 selesai — fondasi backend.**
+> Backend Laravel sudah berisi autentikasi, pengguna, rumah, zona, QR, pengaturan, dan audit log beserta tes otomatis.
+> Web Admin dan aplikasi Android belum dibuat.
 
 ---
 
@@ -14,7 +15,7 @@ Pengurus RT (Super Admin) memverifikasi hasilnya melalui Web Admin sebelum uang 
 
 | Komponen | Folder | Teknologi | Pengguna |
 |----------|--------|-----------|----------|
-| Backend REST API | [`apps/backend`](apps/backend) | Laravel + PostgreSQL | — |
+| Backend REST API | [`apps/backend`](apps/backend) | Laravel 13 + PostgreSQL | — (cara menjalankan ada di README-nya) |
 | Web Admin | [`apps/web-admin`](apps/web-admin) | React + TypeScript | Super Admin |
 | Aplikasi Petugas | [`apps/mobile`](apps/mobile) | Flutter (Android) + SQLite | Petugas |
 | Infrastruktur | [`infra`](infra) | Nginx, systemd, backup, Cloudflare Tunnel | Server STB |
@@ -41,7 +42,7 @@ jimpitan-rt/
 │   ├── 05-api-konvensi.md
 │   └── database/schema-draft.sql   # Draf skema PostgreSQL
 ├── apps/
-│   ├── backend/              # Laravel REST API (belum dibuat)
+│   ├── backend/              # Laravel REST API (Tahap 1 ✅)
 │   ├── web-admin/            # React + TypeScript (belum dibuat)
 │   └── mobile/               # Flutter Android (belum dibuat)
 └── infra/                    # Konfigurasi server STB (belum dibuat)
@@ -65,9 +66,7 @@ jimpitan-rt/
 5. Admin **memverifikasi**. Jika disetujui, sistem otomatis membuat **kas masuk**.
 6. Buku kas tidak bisa dihapus; koreksi dilakukan dengan **transaksi pembalik**.
 
-## Persyaratan pengembangan (rencana)
-
-Belum perlu dipasang. Daftar ini untuk tahap berikutnya:
+## Persyaratan pengembangan
 
 | Alat | Versi minimum |
 |------|---------------|
@@ -78,7 +77,7 @@ Belum perlu dipasang. Daftar ini untuk tahap berikutnya:
 | Flutter SDK | stable terbaru |
 | Android SDK | API 26+ (target API terbaru) |
 
-Petunjuk instalasi dan cara menjalankan setiap aplikasi akan ditambahkan ke README masing-masing folder `apps/*` pada tahap coding.
+Cara menjalankan backend ada di [`apps/backend/README.md`](apps/backend/README.md). Node.js dan Flutter baru diperlukan mulai Tahap 3 dan 4.
 
 ## Konvensi
 

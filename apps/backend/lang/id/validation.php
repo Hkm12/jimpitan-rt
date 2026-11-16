@@ -1,0 +1,71 @@
+<?php
+
+/*
+| Pesan validasi Bahasa Indonesia (A-05). Tambahkan aturan baru di sini bila dipakai.
+*/
+
+return [
+    'accepted' => ':attribute harus diterima.',
+    'after_or_equal' => ':attribute harus tanggal setelah atau sama dengan :date.',
+    'array' => ':attribute harus berupa daftar.',
+    'boolean' => ':attribute harus bernilai benar atau salah.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'date' => ':attribute bukan tanggal yang valid.',
+    'date_format' => ':attribute harus berformat :format.',
+    'different' => ':attribute harus berbeda dari :other.',
+    'distinct' => ':attribute memiliki nilai duplikat.',
+    'email' => ':attribute harus berupa alamat email yang valid.',
+    'enum' => ':attribute yang dipilih tidak valid.',
+    'exists' => ':attribute yang dipilih tidak ditemukan.',
+    'in' => ':attribute yang dipilih tidak valid.',
+    'integer' => ':attribute harus berupa bilangan bulat.',
+    'max' => [
+        'array' => ':attribute maksimal berisi :max item.',
+        'numeric' => ':attribute maksimal :max.',
+        'string' => ':attribute maksimal :max karakter.',
+    ],
+    'min' => [
+        'array' => ':attribute minimal berisi :min item.',
+        'numeric' => ':attribute minimal :min.',
+        'string' => ':attribute minimal :min karakter.',
+    ],
+    'numeric' => ':attribute harus berupa angka.',
+    'password' => [
+        'letters' => ':attribute harus mengandung minimal satu huruf.',
+        'mixed' => ':attribute harus mengandung huruf besar dan huruf kecil.',
+        'numbers' => ':attribute harus mengandung minimal satu angka.',
+        'symbols' => ':attribute harus mengandung minimal satu simbol.',
+        'uncompromised' => ':attribute ini pernah bocor di internet. Gunakan password lain.',
+    ],
+    'present' => ':attribute wajib ada.',
+    'prohibited' => ':attribute tidak boleh diisi.',
+    'regex' => 'Format :attribute tidak valid.',
+    'required' => ':attribute wajib diisi.',
+    'string' => ':attribute harus berupa teks.',
+    'unique' => ':attribute sudah dipakai.',
+    'uuid' => ':attribute harus berupa UUID yang valid.',
+
+    'attributes' => [
+        'nama' => 'nama',
+        'username' => 'username',
+        'email' => 'email',
+        'password' => 'password',
+        'password_lama' => 'password lama',
+        'password_baru' => 'password baru',
+        'device_id' => 'ID perangkat',
+        'kode_petugas' => 'kode petugas',
+        'no_hp' => 'nomor HP',
+        'rumah_id' => 'rumah',
+        'zona_id' => 'zona',
+        'kode_rumah' => 'kode rumah',
+        'alamat' => 'alamat',
+        'nomor_rumah' => 'nomor rumah',
+        'nama_kepala_keluarga' => 'nama kepala keluarga',
+        'nominal_default' => 'nominal default',
+        'status_hunian' => 'status hunian',
+        'alasan' => 'alasan',
+        'urutan' => 'urutan',
+        'nilai' => 'nilai',
+        'kunci' => 'kunci',
+    ],
+];

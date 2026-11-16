@@ -1,6 +1,7 @@
 # 05 — Konvensi API
 
 Dokumen ini menetapkan aturan bersama untuk backend, Web Admin, dan Android.
+Endpoint yang **sudah dibuat** (Tahap 1) ditandai di [`apps/backend/README.md`](../apps/backend/README.md#endpoint-tahap-1).
 Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per endpoint akan didokumentasikan (OpenAPI) saat tahap coding.
 
 ## 1. Dasar
@@ -55,10 +56,12 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | HTTP | `kode` contoh | Kapan |
 |------|---------------|-------|
 | 400 | `PERMINTAAN_TIDAK_VALID` | Format request salah |
-| 401 | `TIDAK_TERAUTENTIKASI`, `TOKEN_DICABUT` | Belum login, token habis atau dicabut |
+| 401 | `TIDAK_TERAUTENTIKASI`, `TOKEN_DICABUT`, `LOGIN_GAGAL` | Belum login, token habis/dicabut, username/password salah |
+| 403 | `WAJIB_GANTI_PASSWORD`, `AKUN_NONAKTIF` | Harus ganti password dulu (A-60); akun dinonaktifkan |
+| 419 | `CSRF_TIDAK_VALID` | Token CSRF Web Admin kedaluwarsa |
 | 403 | `AKSES_DITOLAK`, `PERAN_TIDAK_SESUAI` | Tidak berhak; petugas mencoba login web |
 | 404 | `TIDAK_DITEMUKAN` | Data tidak ada atau bukan milik pengguna |
-| 409 | `KONFLIK_STATUS`, `PERIODE_DITUTUP`, `TUGAS_TERKUNCI` | Aksi tidak sesuai status saat ini |
+| 409 | `KONFLIK_STATUS`, `PERIODE_DITUTUP`, `TUGAS_TERKUNCI`, `PERANGKAT_LAIN_AKTIF`, `ZONA_MASIH_DIPAKAI` | Aksi tidak sesuai status/aturan saat ini |
 | 422 | `VALIDASI_GAGAL` | Validasi field |
 | 426 | `VERSI_APLIKASI_USANG` | Versi Android di bawah minimum |
 | 429 | `TERLALU_BANYAK_PERMINTAAN` | Rate limit |
@@ -77,7 +80,7 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | Method | Path | Keterangan |
 |--------|------|------------|
 | GET | `/api/v1/waktu-server` | Waktu server + status NTP (untuk offset) |
-| GET | `/api/v1/health` | Health check (DB, disk, NTP), hanya ringkas |
+| GET | `/api/v1/health` | Health check (database, NTP), hanya ringkas; 503 bila ada gangguan |
 
 ### 5.2 Web Admin — prefix `/api/v1/admin` (peran `super_admin`)
 | Method | Path | Keterangan |
@@ -86,12 +89,13 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | GET | `/auth/saya` | Profil akun |
 | PUT | `/auth/password` | Ganti password |
 | GET | `/dashboard` | Ringkasan |
-| CRUD | `/admin-pengguna` | Akun Super Admin |
+| CRUD | `/admin-pengguna` | Akun Super Admin; `POST /admin-pengguna/{id}/reset-password` |
 | CRUD | `/petugas` | Akun petugas; `POST /petugas/{id}/reset-password` |
 | GET/DELETE | `/petugas/{id}/perangkat`, `/perangkat/{id}` | Lihat/cabut perangkat |
 | CRUD | `/zona` | Zona |
 | CRUD | `/rumah` | Rumah; `POST /rumah/impor` (CSV); `GET /rumah/{id}/riwayat-nominal` |
 | GET | `/rumah/{id}/qr` | Riwayat QR rumah |
+| POST | `/qr/buat-massal` | Buat QR untuk semua rumah (bukan tidak_aktif) yang belum punya QR aktif |
 | POST | `/rumah/{id}/qr` | Buat/ganti QR (mencabut QR lama) |
 | POST | `/qr/{id}/cabut` | Cabut QR |
 | POST | `/qr/cetak` | PDF label QR (banyak rumah) |
@@ -114,17 +118,17 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | POST | `/kas/{id}/balik` | Buat transaksi pembalik (alasan wajib) |
 | GET | `/kas/saldo` | Saldo saat ini |
 | GET | `/laporan/jimpitan`, `/laporan/tunggakan`, `/laporan/petugas`, `/laporan/kas` | Laporan; `?format=pdf\|xlsx` |
-| GET/PUT | `/pengaturan` | Pengaturan |
+| GET/PUT | `/pengaturan` | Pengaturan; PUT `{pengaturan: [{kunci, nilai}]}` |
 | GET | `/audit-log` | Audit log (read-only) |
 
 ### 5.3 Android — prefix `/api/v1/mobile` (peran `petugas`)
 | Method | Path | Keterangan |
 |--------|------|------------|
 | GET | `/versi` | Versi minimum aplikasi (tanpa login) |
-| POST | `/auth/login` | `{username, password, device_id, nama_perangkat, versi_aplikasi}` → token |
+| POST | `/auth/login` | `{username, password, device_id, nama_perangkat?, versi_aplikasi?, paksa?}` → token. `409 PERANGKAT_LAIN_AKTIF` jika akun aktif di HP lain; kirim ulang dengan `paksa: true` untuk mencabut HP lama |
 | POST | `/auth/logout` | Cabut token perangkat ini |
 | PUT | `/auth/password` | Ganti password |
-| GET | `/saya` | Profil + jadwal hari ini |
+| GET | `/auth/saya` | Profil petugas (jadwal hari ini ditambahkan di Tahap 2) |
 | GET | `/sync/pull?cursor=` | Perubahan data master & status sejak cursor |
 | POST | `/sync/push` | Batch pencatatan & absensi tertunda (lihat §6) |
 | POST | `/absensi/masuk`, `/absensi/pulang` | `{jadwal_id, waktu_perangkat}`, waktu dari server |
