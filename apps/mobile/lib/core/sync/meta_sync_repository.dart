@@ -12,6 +12,10 @@ abstract final class KunciMeta {
   static const pemilikUserId = 'pemilik_user_id';
   static const pemilikNama = 'pemilik_nama';
   static const pengaturan = 'pengaturan';
+
+  /// Respons terakhir `GET /mobile/rekap-saya` + waktu ambil (K-39), untuk tampilan offline
+  /// dan peringatan tunggakan denda di beranda.
+  static const rekapSaya = 'rekap_saya';
 }
 
 /// Akses `meta_sync`: cursor pull, offset waktu server, waktu sinkron terakhir, pemilik data.

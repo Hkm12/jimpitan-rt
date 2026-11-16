@@ -12,17 +12,25 @@ import { terapkanGalatApi } from '@/lib/form';
 import { formatRupiah, hariIniWib } from '@/lib/format';
 import { buatKas, kunciKas, ubahKas, useKategoriKas } from '../api';
 import { periksaLampiran, skemaKas, type NilaiKas } from '../schemas';
-import type { Kas } from '../types';
+import { BUKU_KAS, keBuku, LABEL_BUKU, type BukuKas, type Kas } from '../types';
 
-export function FormKasModal({ terbuka, kas, onTutup }: { terbuka: boolean; kas: Kas | null; onTutup: () => void }) {
+type Props = { terbuka: boolean; kas: Kas | null; onTutup: () => void; /** Buku bawaan untuk draft baru (sesuai tab aktif). */ bukuAwal?: BukuKas };
+
+export function FormKasModal({ terbuka, kas, onTutup, bukuAwal = 'kas_rt' }: Props) {
   return (
-    <Modal terbuka={terbuka} onTutup={onTutup} judul={kas ? `Ubah draft ${kas.nomor}` : 'Transaksi kas baru (draft)'} ukuran="lg">
-      {terbuka && <IsiForm kas={kas} onTutup={onTutup} />}
+    <Modal
+      terbuka={terbuka}
+      onTutup={onTutup}
+      judul={kas ? `Ubah draft ${kas.nomor} · ${LABEL_BUKU[keBuku(kas.buku)]}` : 'Transaksi kas baru (draft)'}
+      ukuran="lg"
+    >
+      {terbuka && <IsiForm kas={kas} onTutup={onTutup} bukuAwal={bukuAwal} />}
     </Modal>
   );
 }
 
-function IsiForm({ kas, onTutup }: { kas: Kas | null; onTutup: () => void }) {
+function IsiForm({ kas, onTutup, bukuAwal }: { kas: Kas | null; onTutup: () => void; bukuAwal: BukuKas }) {
+  const [buku, setBuku] = useState<BukuKas>(kas ? keBuku(kas.buku) : bukuAwal);
   const { data: kategori } = useKategoriKas();
   const qc = useQueryClient();
   const toast = useToast();
@@ -54,7 +62,7 @@ function IsiForm({ kas, onTutup }: { kas: Kas | null; onTutup: () => void }) {
       return;
     }
     try {
-      const hasil = kas ? await ubahKas(kas.id, n, lampiran) : await buatKas(n, lampiran);
+      const hasil = kas ? await ubahKas(kas.id, n, lampiran) : await buatKas(n, lampiran, buku);
       await qc.invalidateQueries({ queryKey: kunciKas.semua });
       await qc.invalidateQueries({ queryKey: ['dashboard'] });
       toast(kas ? `Draft ${hasil.nomor} diperbarui.` : `Draft ${hasil.nomor} dibuat. Verifikasi agar masuk saldo.`);
@@ -70,6 +78,27 @@ function IsiForm({ kas, onTutup }: { kas: Kas | null; onTutup: () => void }) {
   return (
     <form onSubmit={kirim} noValidate className="space-y-4">
       {galat && <Alert nada="galat">{galat}</Alert>}
+      <fieldset>
+        <legend className="mb-1 block text-sm font-medium text-slate-700">Buku kas</legend>
+        {kas ? (
+          <p className="text-sm text-slate-700">
+            {LABEL_BUKU[buku]} <span className="text-xs text-slate-500">(buku tidak dapat diganti setelah draft dibuat)</span>
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {BUKU_KAS.map((b) => (
+              <label
+                key={b}
+                className={`cursor-pointer rounded-lg border p-2.5 text-sm ${buku === b ? 'border-brand-600 bg-brand-50 ring-1 ring-brand-600' : 'border-slate-200 hover:bg-slate-50'}`}
+              >
+                <input type="radio" name="buku" value={b} checked={buku === b} onChange={() => setBuku(b)} className="sr-only" />
+                <span className="block font-semibold">{LABEL_BUKU[b]}</span>
+                <span className="text-xs text-slate-500">{b === 'denda' ? 'Uang denda petugas (DM/DK)' : 'Kas umum RT (KM/KK)'}</span>
+              </label>
+            ))}
+          </div>
+        )}
+      </fieldset>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Jenis" wajib galat={errors.jenis?.message}>
           <Select

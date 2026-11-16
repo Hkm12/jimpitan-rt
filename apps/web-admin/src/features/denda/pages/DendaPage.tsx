@@ -20,6 +20,7 @@ import { usePilihanPeriode } from '@/features/jimpitan/api';
 import { PilihPeriode } from '@/features/jimpitan/components/PilihPeriode';
 import { usePilihanPetugas } from '@/features/petugas/api';
 import { usePengaturanNilai } from '@/features/pengaturan/api';
+import { tautanNomorKas } from '@/features/kas/types';
 import { bebaskanDenda, daftarDenda, kunciDenda, prosesDenda } from '../api';
 import { DialogBayarDenda } from '../components/DialogBayarDenda';
 import { STATUS_DENDA } from '../lib';
@@ -75,7 +76,7 @@ export default function DendaPage() {
     <>
       <PageHeader
         judul="Denda Petugas"
-        deskripsi="Denda untuk petugas yang tidak hadir pada jadwalnya. Pembayaran denda otomatis menjadi kas masuk kategori “Denda petugas”."
+        deskripsi="Denda untuk petugas yang tidak hadir pada jadwalnya. Pembayaran denda otomatis menjadi kas masuk kategori “Denda petugas” di buku Kas Denda (terpisah dari kas RT)."
         aksi={
           <Button onClick={proses} memuat={memproses}>
             Proses denda sekarang
@@ -175,7 +176,7 @@ export default function DendaPage() {
                         {d.kas && (
                           <>
                             {' · '}
-                            <Link to={`/kas?cari=${encodeURIComponent(d.kas.nomor)}`} className="font-mono text-brand-700 hover:underline">
+                            <Link to={tautanNomorKas(d.kas.nomor)} className="font-mono text-brand-700 hover:underline">
                               {d.kas.nomor}
                             </Link>
                           </>
@@ -224,8 +225,8 @@ export default function DendaPage() {
             isi: h.kas ? (
               <>
                 Kas masuk <strong className="font-mono">{h.kas.nomor}</strong> sebesar {formatRupiah(h.nominal)} tercatat dan terverifikasi.{' '}
-                <Link to={`/kas?cari=${encodeURIComponent(h.kas.nomor)}`} className="font-medium underline">
-                  Lihat di buku kas
+                <Link to={tautanNomorKas(h.kas.nomor)} className="font-medium underline">
+                  Lihat di Kas Denda
                 </Link>
               </>
             ) : (

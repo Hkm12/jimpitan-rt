@@ -22,6 +22,9 @@ abstract final class Konfigurasi {
   /// Selang pembaruan otomatis layar regu selama terbuka di depan (A-108).
   static const Duration selangPollingRegu = Duration(seconds: 15);
 
+  /// Selang minimum pembaruan otomatis rekap absensi & denda setelah sinkron (K-39).
+  static const Duration selangRekapSaya = Duration(minutes: 10);
+
   /// Batas waktu request HTTP.
   static const Duration batasWaktuKoneksi = Duration(seconds: 15);
   static const Duration batasWaktuRespons = Duration(seconds: 45);

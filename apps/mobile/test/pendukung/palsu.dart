@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:jimpitan_petugas/core/database/app_database.dart';
+import 'package:jimpitan_petugas/core/network/galat_api.dart';
 import 'package:jimpitan_petugas/core/network/jimpitan_api.dart';
 import 'package:jimpitan_petugas/core/utils/id_unik.dart';
 import 'package:jimpitan_petugas/core/utils/waktu.dart';
@@ -42,6 +43,7 @@ class ApiPalsu implements JimpitanApi {
   Future<Map<String, dynamic>> Function(Map<String, dynamic> body)? saatLogin;
   Future<Map<String, dynamic>> Function(String tugasId, int uang, int jumlah, String? catatan)? saatSerahkan;
   Future<Map<String, dynamic>> Function(String tugasId)? saatRegu;
+  Future<Map<String, dynamic>> Function()? saatRekapSaya;
 
   @override
   Future<Map<String, dynamic>> push({
@@ -108,6 +110,13 @@ class ApiPalsu implements JimpitanApi {
   Future<Map<String, dynamic>> regu(String tugasId) async {
     panggilan.add('regu');
     return saatRegu!(tugasId);
+  }
+
+  @override
+  Future<Map<String, dynamic>> rekapSaya({String? dari, String? sampai}) async {
+    panggilan.add('rekap-saya');
+    if (saatRekapSaya == null) throw const GalatJaringan();
+    return saatRekapSaya!();
   }
 
   @override

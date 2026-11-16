@@ -56,4 +56,8 @@ abstract interface class JimpitanApi {
   /// `GET /tugas/{id}/regu` → ringkasan regu (K-36): `{regu, ringkasan, anggota, rumah, setoran,
   /// waktu_server, tugas_saya_id}`. Hanya tugas milik sendiri (selain itu 404).
   Future<Map<String, dynamic>> regu(String tugasId);
+
+  /// `GET /rekap-saya?dari=&sampai=` → rekap absensi & tunggakan denda milik sendiri (K-39):
+  /// `{dari, sampai, kehadiran, denda, riwayat[], waktu_server}`.
+  Future<Map<String, dynamic>> rekapSaya({String? dari, String? sampai});
 }

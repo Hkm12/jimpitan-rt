@@ -18,6 +18,7 @@ import 'package:jimpitan_petugas/features/auth/data/info_perangkat.dart';
 import 'package:jimpitan_petugas/features/pencatatan/data/pencatatan_repository.dart';
 import 'package:jimpitan_petugas/features/pencatatan/domain/aturan_pencatatan.dart';
 import 'package:jimpitan_petugas/features/regu/data/regu_repository.dart';
+import 'package:jimpitan_petugas/features/rekap_saya/domain/rekap_saya.dart';
 import 'package:jimpitan_petugas/features/rekap_tugas/data/rekap_repository.dart';
 import 'package:jimpitan_petugas/features/rumah/data/rumah_repository.dart';
 import 'package:jimpitan_petugas/features/rumah/domain/rumah_dengan_status.dart';
@@ -194,11 +195,19 @@ void main() {
       expect(cache.dariCache, isTrue);
       expect(cache.regu.ringkasan.totalDiterima, r.ringkasan.totalDiterima);
 
+      // Rekap Saya (K-39): jadwal hari ini yang sudah absen masuk tercatat "hadir".
+      final rekapSaya = RekapSaya.dariJson(await a.api.rekapSaya());
+      final hariIni = rekapSaya.riwayat.firstWhere((j) => j.jadwalId == tA.jadwal.id);
+      expect(hariIni.status, StatusKehadiran.hadir);
+      expect(hariIni.regu, r.nama);
+      expect(rekapSaya.kehadiran.hadir, greaterThanOrEqualTo(1));
+
       // ignore: avoid_print
       print(
         'Integrasi regu OK: ${r.nama} ${r.tanggalTugas} status=${r.status} '
         'total=${r.ringkasan.totalDiterima} ${r.ringkasan.sudahDitarik}/${r.ringkasan.jumlahRumah} rumah · '
-        '${anggotaA.petugas.nama}=${anggotaA.totalDiterima} ${anggotaB.petugas.nama}=${anggotaB.totalDiterima}',
+        '${anggotaA.petugas.nama}=${anggotaA.totalDiterima} ${anggotaB.petugas.nama}=${anggotaB.totalDiterima} · '
+        'rekap-saya hadir=${rekapSaya.kehadiran.hadir} denda=${rekapSaya.denda.totalBelumDibayar}',
       );
     },
     skip: baseUrl == null ? 'Set API_BASE_URL_INTEGRASI untuk menjalankan uji integrasi.' : false,

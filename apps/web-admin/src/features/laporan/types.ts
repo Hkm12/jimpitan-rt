@@ -67,6 +67,8 @@ export interface LaporanPetugas extends Dasar {
 }
 
 export interface LaporanKas extends Dasar {
+  /** Buku kas yang dilaporkan (K-38). */
+  buku?: 'kas_rt' | 'denda';
   dari: string;
   sampai: string;
   ringkasan: { saldo_awal: number; total_masuk: number; total_keluar: number; saldo_akhir: number };

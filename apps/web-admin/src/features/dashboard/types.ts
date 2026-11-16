@@ -7,6 +7,8 @@ export interface DataDashboard {
     masuk_bulan_ini: number;
     keluar_bulan_ini: number;
   };
+  /** Kas denda petugas, terpisah dari kas RT (K-38). */
+  kas_denda?: { total_masuk: number; total_keluar: number; saldo: number };
   periode_berjalan: null | {
     periode: { id: string; kode: string; status: string };
     rumah_aktif: number;

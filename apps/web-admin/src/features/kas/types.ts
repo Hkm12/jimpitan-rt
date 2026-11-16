@@ -1,10 +1,29 @@
 export type JenisKas = 'masuk' | 'keluar';
 export type StatusKas = 'draft' | 'diverifikasi' | 'dibatalkan';
+/** Buku kas (K-38): kas RT (nomor KM/KK) dan kas denda petugas (nomor DM/DK) dicatat terpisah. */
+export type BukuKas = 'kas_rt' | 'denda';
+export const LABEL_BUKU: Record<BukuKas, string> = { kas_rt: 'Kas RT', denda: 'Kas Denda' };
+export const BUKU_KAS: BukuKas[] = ['kas_rt', 'denda'];
+export const keBuku = (nilai: string | null | undefined): BukuKas => (nilai === 'denda' ? 'denda' : 'kas_rt');
+
+/** Membaca buku & jenis dari awalan nomor kas: KM/KK = Kas RT, DM/DK = Kas Denda. */
+export function infoNomorKas(nomor: string): { buku: BukuKas; jenis: 'masuk' | 'keluar' } | null {
+  const m = /^(K|D)(M|K)-/.exec(nomor);
+  if (!m) return null;
+  return { buku: m[1] === 'D' ? 'denda' : 'kas_rt', jenis: m[2] === 'M' ? 'masuk' : 'keluar' };
+}
+
+/** Tautan ke buku kas yang memuat transaksi bernomor tertentu. */
+export const tautanNomorKas = (nomor: string): string =>
+  `/kas?${new URLSearchParams({ ...(infoNomorKas(nomor)?.buku === 'denda' ? { buku: 'denda' } : {}), cari: nomor }).toString()}`;
+
 export type SumberKas = 'jimpitan' | 'manual' | 'pembalikan' | 'denda';
 
 export interface Kas {
   id: string;
   nomor: string;
+  /** Buku kas; data lama tanpa field ini dianggap Kas RT. */
+  buku?: BukuKas;
   tanggal: string;
   jenis: JenisKas;
   kategori?: { id: string; nama: string };
@@ -44,6 +63,7 @@ export interface Saldo {
 }
 
 export type FilterKas = {
+  buku?: string;
   dari?: string;
   sampai?: string;
   jenis?: string;

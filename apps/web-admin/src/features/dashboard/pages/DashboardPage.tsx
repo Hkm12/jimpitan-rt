@@ -103,10 +103,18 @@ export default function DashboardPage() {
     <>
       <PageHeader judul="Dashboard" deskripsi={`Diperbarui ${formatWaktu(data.waktu_server)}`} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <KartuStatistik label="Saldo kas" nilai={formatRupiah(data.kas.saldo)} keterangan="Dari transaksi terverifikasi" nada={data.kas.saldo < 0 ? 'negatif' : 'netral'} />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KartuStatistik label="Saldo kas RT" nilai={formatRupiah(data.kas.saldo)} keterangan="Dari transaksi terverifikasi" nada={data.kas.saldo < 0 ? 'negatif' : 'netral'} />
         <KartuStatistik label="Kas masuk bulan ini" nilai={formatRupiah(data.kas.masuk_bulan_ini)} nada="positif" />
         <KartuStatistik label="Kas keluar bulan ini" nilai={formatRupiah(data.kas.keluar_bulan_ini)} nada="negatif" />
+        <Link to="/kas?buku=denda" className="block rounded-lg transition-shadow hover:shadow-md" aria-label="Kas Denda">
+          <KartuStatistik
+            label="Saldo kas denda"
+            nilai={formatRupiah(data.kas_denda?.saldo ?? 0)}
+            keterangan={`Terpisah dari kas RT · masuk ${formatRupiah(data.kas_denda?.total_masuk ?? 0)}`}
+            nada={(data.kas_denda?.saldo ?? 0) < 0 ? 'negatif' : 'netral'}
+          />
+        </Link>
       </div>
 
       <div className="mt-6">

@@ -6,6 +6,7 @@ import '../../../../core/ui/komponen.dart';
 import '../../../auth/domain/sesi.dart';
 import '../../../auth/presentation/providers/sesi_provider.dart';
 import '../../../auth/presentation/screens/ganti_password_screen.dart';
+import '../../../rekap_saya/presentation/screens/rekap_saya_screen.dart';
 import '../../../rekap_tugas/presentation/screens/rekap_tugas_screen.dart';
 import '../../../riwayat/presentation/screens/riwayat_screen.dart';
 import '../../../rumah/presentation/screens/daftar_rumah_screen.dart';
@@ -28,6 +29,8 @@ class _HalamanUtamaState extends ConsumerState<HalamanUtama> {
 
   Future<void> _menu(String pilihan) async {
     switch (pilihan) {
+      case 'rekap_saya':
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RekapSayaScreen()));
       case 'sinkron':
         await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StatusSinkronScreen()));
       case 'password':
@@ -67,6 +70,7 @@ class _HalamanUtamaState extends ConsumerState<HalamanUtama> {
           PopupMenuButton<String>(
             onSelected: _menu,
             itemBuilder: (_) => const [
+              PopupMenuItem(value: 'rekap_saya', child: Text('Rekap Saya (absensi & denda)')),
               PopupMenuItem(value: 'sinkron', child: Text('Status sinkronisasi')),
               PopupMenuItem(value: 'password', child: Text('Ganti password')),
               PopupMenuItem(value: 'keluar', child: Text('Keluar')),

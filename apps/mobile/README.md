@@ -15,6 +15,7 @@ terenkripsi, jaringan hanya dipakai untuk sinkronisasi. **Tanpa GPS/lokasi sama 
 | AP-07 Riwayat pencatatan + status sinkron | `lib/features/riwayat` |
 | AP-08 Rekap & serahkan tugas | `lib/features/rekap_tugas` |
 | AP-09 Sinkronisasi (outbox, push, pull, push segera) | `lib/core/sync`, `lib/features/sinkronisasi` |
+| Rekap Saya: kehadiran & tunggakan denda (K-37, K-39) | `lib/features/rekap_saya` |
 | Regu Saya: total regu, anggota, rumah sudah/belum ditarik & pencatatnya (K-34–K-36) | `lib/features/regu` |
 
 ## Struktur
@@ -129,6 +130,21 @@ akunnya sendiri.
   lain (tanpa nominal) → daftar rumah menampilkan "Ditarik oleh <nama>", dan konfirmasi sebelum
   mencatat rumah tersebut menyebut nama pencatatnya.
 
+## Rekap Saya — absensi & denda (K-37–K-39, A-111–A-113)
+
+- Layar **Rekap Saya** (menu ⋮ di halaman utama dan tombol di beranda) dari
+  `GET /mobile/rekap-saya` (rentang default server: 3 bulan lalu s.d. 2 minggu ke depan): kartu
+  **tunggakan denda** (merah bila > 0; total lunas & jumlah dibebaskan), kartu **kehadiran**
+  (hadir / tidak hadir / % hadir, akan datang, dibatalkan), dan riwayat per jadwal (status, regu,
+  jam masuk/pulang, absen offline, denda + status lunas/dibebaskan beserta alasan).
+- **Cache offline**: respons terakhir + waktu ambil disimpan di `meta_sync` (kunci `rekap_saya`,
+  database terenkripsi, ikut dibersihkan saat ganti akun). Offline → "Offline — data terakhir …".
+- **Beranda**: peringatan merah "Tunggakan denda Rp X" (dari cache terakhir) yang menaut ke Rekap
+  Saya. Cache diperbarui saat layar dibuka dan otomatis setelah sinkron berhasil (paling sering tiap
+  10 menit, `Konfigurasi.selangRekapSaya`; sinkron manual selalu memperbarui).
+- Denda Rp10.000 (diatur Admin) bila tidak absen masuk sama sekali; terbit H+2; dapat dibebaskan
+  Admin. Aplikasi hanya menampilkan — perhitungan & status sepenuhnya dari server.
+
 ## Skema database lokal
 
 `AppDatabase.schemaVersion = 3`. Migrasi **hanya menambah** kolom/tabel (outbox tidak pernah dihapus):
@@ -200,6 +216,8 @@ API_BASE_URL_INTEGRASI=http://127.0.0.1:8100/api/v1 flutter test -j 1 test/integ
   lain 404, cache dipakai saat server tak terjangkau. Prasyarat: jadwal hari ini kedua petugas diberi
   `zona_id` yang sama (`PUT /admin/jadwal/{id}`). Jalankan serial (`-j 1`): login dibatasi
   rate limit server.
+- `test/rekap_saya_test.dart`: parsing respons rekap-saya, label status, cache offline, tampilan
+  kosong/offline/online, peringatan denda beranda. Uji integrasi regu juga memeriksa `/rekap-saya`.
 - `test/regu_test.dart` & `test/regu_screen_test.dart`: parsing respons regu, penggabungan total
   lokal+server, cache offline, migrasi v2→v3, debounce push segera, polling (berhenti di latar &
   saat layar ditutup), filter rumah.

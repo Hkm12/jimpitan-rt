@@ -84,9 +84,9 @@ Cara menjalankan setiap aplikasi ada di README masing-masing:
 
 | Bagian | Pemeriksaan otomatis |
 |--------|----------------------|
-| Backend | 118 tes fitur (PHPUnit + PostgreSQL), Pint |
-| Web Admin | ESLint, `tsc`, 39 tes Vitest, build; smoke test E2E Playwright terhadap backend asli |
-| Android | `flutter analyze` 0 issue, 72 tes (termasuk paritas aturan dengan PHP & DB terenkripsi); uji integrasi terhadap backend asli |
+| Backend | 135 tes fitur (PHPUnit + PostgreSQL), Pint |
+| Web Admin | ESLint, `tsc`, 63 tes Vitest, build; smoke test E2E Playwright terhadap backend asli |
+| Android | `flutter analyze` 0 issue, 95 tes (termasuk paritas aturan dengan PHP, DB terenkripsi, migrasi skema); uji integrasi terhadap backend asli |
 | Infra | Siklus backup → restore → verifikasi diuji; `nginx -t`; `systemd-analyze verify` |
 
 CI GitHub Actions (`.github/workflows/ci.yml`) menjalankan semuanya dan **membuat APK** setiap push ke `main` (unduh dari tab *Actions* → artefak `apk-petugas`).

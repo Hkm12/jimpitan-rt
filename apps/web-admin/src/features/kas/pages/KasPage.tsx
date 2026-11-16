@@ -15,17 +15,18 @@ import { JenisKasBadge, StatusBadge } from '@/components/ui/StatusBadge';
 import { Tabs } from '@/components/ui/Tabs';
 import { useToast } from '@/components/ui/toast-context';
 import { useFilterUrl } from '@/hooks/useFilterUrl';
+import { cn } from '@/lib/cn';
 import { keApiError } from '@/lib/http';
 import { formatRupiah, formatTanggal, formatWaktu } from '@/lib/format';
 import { ambilSaldo, balikKas, batalkanKas, daftarKas, hapusKas, kunciKas, unduhLampiran, useKategoriKas, verifikasiKas } from '../api';
 import { FormKasModal } from '../components/FormKasModal';
 import { TabKategori } from '../components/TabKategori';
-import { labelSumber, type Kas } from '../types';
+import { BUKU_KAS, keBuku, LABEL_BUKU, labelSumber, type Kas } from '../types';
 
 type Aksi = { jenis: 'verifikasi' | 'batalkan' | 'hapus' | 'balik'; kas: Kas };
 
 export default function KasPage() {
-  const { filter, halaman, atur } = useFilterUrl({ tab: 'buku', dari: '', sampai: '', jenis: '', status: '', sumber: '', kategori_id: '', cari: '' });
+  const { filter, halaman, atur } = useFilterUrl({ tab: 'buku', buku: 'kas_rt', dari: '', sampai: '', jenis: '', status: '', sumber: '', kategori_id: '', cari: '' });
   const { data: kategori } = useKategoriKas();
   const qc = useQueryClient();
   const toast = useToast();
@@ -33,8 +34,9 @@ export default function KasPage() {
   const [aksi, setAksi] = useState<Aksi | null>(null);
 
   const { tab, ...f } = filter;
-  const param = { ...f, halaman, per_halaman: 25 };
-  const saldo = useQuery({ queryKey: kunciKas.saldo, queryFn: ambilSaldo });
+  const buku = keBuku(filter.buku);
+  const param = { ...f, buku, halaman, per_halaman: 25 };
+  const saldo = useQuery({ queryKey: kunciKas.saldo(buku), queryFn: () => ambilSaldo(buku) });
   const { data, isPending, error, refetch } = useQuery({
     queryKey: kunciKas.daftar(param),
     queryFn: () => daftarKas(param),
@@ -88,7 +90,7 @@ export default function KasPage() {
       judul: `Balik transaksi ${k?.nomor}`,
       label: 'Buat transaksi pembalik',
       varian: 'danger' as const,
-      pesan: `Sistem membuat transaksi ${k?.jenis === 'masuk' ? 'keluar' : 'masuk'} ${formatRupiah(k?.nominal)} yang merujuk ${k?.nomor}. Transaksi asal tetap tersimpan. Satu transaksi hanya dapat dibalik sekali.`,
+      pesan: `Sistem membuat transaksi ${k?.jenis === 'masuk' ? 'keluar' : 'masuk'} ${formatRupiah(k?.nominal)} yang merujuk ${k?.nomor} di buku yang sama (${LABEL_BUKU[keBuku(k?.buku)]}). Transaksi asal tetap tersimpan. Satu transaksi hanya dapat dibalik sekali.`,
       alasan: 'Alasan koreksi',
       jalankan: (a: string) => balikKas(k!.id, a),
       sukses: 'Transaksi pembalik dibuat.',
@@ -98,12 +100,36 @@ export default function KasPage() {
   return (
     <>
       <PageHeader
-        judul="Kas RT"
+        judul="Buku Kas"
         deskripsi="Saldo dihitung dari transaksi terverifikasi. Transaksi terverifikasi tidak dapat dihapus; koreksi memakai transaksi pembalik."
         aksi={tab === 'buku' && <Button onClick={() => setForm({ kas: null })}>+ Transaksi manual</Button>}
       />
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="inline-flex rounded-lg bg-slate-200/70 p-1" role="radiogroup" aria-label="Buku kas">
+          {BUKU_KAS.map((b) => (
+            <button
+              key={b}
+              type="button"
+              role="radio"
+              aria-checked={buku === b}
+              onClick={() => atur({ buku: b === 'kas_rt' ? '' : b })}
+              className={cn(
+                'rounded-md px-4 py-1.5 text-sm font-medium',
+                buku === b ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900',
+              )}
+            >
+              {LABEL_BUKU[b]}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-slate-500">
+          {buku === 'denda'
+            ? 'Uang denda petugas dicatat terpisah dari kas RT (nomor DM/DK).'
+            : 'Kas umum RT: jimpitan & transaksi manual (nomor KM/KK). Uang denda ada di Kas Denda.'}
+        </p>
+      </div>
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <KartuStatistik label="Saldo kas" nilai={formatRupiah(saldo.data?.saldo)} />
+        <KartuStatistik label={`Saldo ${LABEL_BUKU[buku]}`} nilai={formatRupiah(saldo.data?.saldo)} />
         <KartuStatistik label="Total masuk" nilai={formatRupiah(saldo.data?.total_masuk)} nada="positif" />
         <KartuStatistik label="Total keluar" nilai={formatRupiah(saldo.data?.total_keluar)} nada="negatif" />
       </div>
@@ -193,6 +219,7 @@ export default function KasPage() {
                     <div className="max-w-72 min-w-44">
                       <p>{x.keterangan}</p>
                       <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-slate-500">
+                        <Badge nada={keBuku(x.buku) === 'denda' ? 'oranye' : 'teal'}>{LABEL_BUKU[keBuku(x.buku)]}</Badge>
                         {x.kategori?.nama} · {labelSumber(x.sumber)}
                         {x.setoran_id && (
                           <Link to={`/setoran-regu/${x.setoran_id}`} className="font-medium text-brand-700 hover:underline">
@@ -279,7 +306,7 @@ export default function KasPage() {
         </Card>
       )}
 
-      <FormKasModal terbuka={form !== null} kas={form?.kas ?? null} onTutup={() => setForm(null)} />
+      <FormKasModal terbuka={form !== null} kas={form?.kas ?? null} onTutup={() => setForm(null)} bukuAwal={buku} />
       <DialogAksi
         terbuka={aksi !== null}
         onTutup={() => setAksi(null)}

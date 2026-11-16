@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/ui/komponen.dart';
 import '../../../../core/utils/format.dart';
 import '../../../absensi/presentation/widgets/kartu_jadwal.dart';
+import '../../../rekap_saya/presentation/screens/rekap_saya_screen.dart';
+import '../../../rekap_saya/presentation/widgets/peringatan_denda.dart';
 import '../../../scan_qr/presentation/screens/scan_qr_screen.dart';
 import '../../../sinkronisasi/presentation/widgets/indikator_sinkron.dart';
 import '../../domain/ringkasan_beranda.dart';
@@ -45,6 +47,7 @@ class _Isi extends StatelessWidget {
           style: teks.bodyLarge,
         ),
         const SizedBox(height: 16),
+        const PeringatanDenda(),
         FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(72)),
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanQrScreen())),
@@ -64,6 +67,12 @@ class _Isi extends StatelessWidget {
           for (final k in r.jadwal) ...[KartuJadwal(k, hariIni: r.hariIni), const SizedBox(height: 12)],
         const SizedBox(height: 4),
         _KartuProgres(r),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RekapSayaScreen())),
+          icon: const Icon(Icons.fact_check_outlined),
+          label: const Text('Rekap Saya (absensi & denda)'),
+        ),
         const SizedBox(height: 16),
         const KartuSinkron(),
       ],

@@ -1,15 +1,15 @@
 import { ambil, unduhBerkas } from '@/lib/http';
 import type { JenisLaporan, LaporanJimpitan, LaporanKas, LaporanPetugas, LaporanTunggakan } from './types';
 
-export type ParamLaporan = { periode_id?: string; dari?: string; sampai?: string };
+export type ParamLaporan = { periode_id?: string; dari?: string; sampai?: string; buku?: string };
 
 export const kunciLaporan = (jenis: JenisLaporan, p: ParamLaporan) => ['laporan', jenis, p] as const;
 
 export const laporanJimpitan = (periode_id: string) => ambil<LaporanJimpitan>('/laporan/jimpitan', { periode_id });
 export const laporanTunggakan = (dari: string, sampai: string) => ambil<LaporanTunggakan>('/laporan/tunggakan', { dari, sampai });
 export const laporanPetugas = (dari: string, sampai: string) => ambil<LaporanPetugas>('/laporan/petugas', { dari, sampai });
-export const laporanKas = (dari: string, sampai: string) => ambil<LaporanKas>('/laporan/kas', { dari, sampai });
+export const laporanKas = (dari: string, sampai: string, buku = 'kas_rt') => ambil<LaporanKas>('/laporan/kas', { dari, sampai, buku });
 
 /** Ekspor CSV (A-99): pemisah titik koma + BOM, siap dibuka di Excel. */
 export const unduhCsvLaporan = (jenis: JenisLaporan, p: ParamLaporan) =>
-  unduhBerkas(`/laporan/${jenis}`, { ...p, format: 'csv' }, `laporan-${jenis}.csv`);
+  unduhBerkas(`/laporan/${jenis}`, { ...p, format: 'csv' }, `laporan-${jenis}${p.buku === 'denda' ? '-denda' : ''}.csv`);

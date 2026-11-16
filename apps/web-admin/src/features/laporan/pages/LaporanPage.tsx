@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Input } from '@/components/ui/Input';
+import { Input, Select } from '@/components/ui/Input';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Memuat } from '@/components/ui/Spinner';
 import { BarFilter, ItemFilter, KeadaanGalat, KeadaanKosong } from '@/components/ui/States';
@@ -13,6 +13,7 @@ import { keApiError } from '@/lib/http';
 import { awalBulanWib, hariIniWib } from '@/lib/format';
 import { pilihPeriodeBerjalan, usePilihanPeriode } from '@/features/jimpitan/api';
 import { PilihPeriode } from '@/features/jimpitan/components/PilihPeriode';
+import { BUKU_KAS, keBuku, LABEL_BUKU } from '@/features/kas/types';
 import { kunciLaporan, laporanJimpitan, laporanKas, laporanPetugas, laporanTunggakan, unduhCsvLaporan, type ParamLaporan } from '../api';
 import { TampilanJimpitan, TampilanKas, TampilanPetugas, TampilanTunggakan } from '../components/TampilanLaporan';
 import type { JenisLaporan } from '../types';
@@ -25,14 +26,16 @@ const TAB: Array<{ kunci: JenisLaporan; label: string }> = [
 ];
 
 export default function LaporanPage() {
-  const { filter, atur } = useFilterUrl({ tab: 'jimpitan', periode_id: '', dari: awalBulanWib(), sampai: hariIniWib() });
+  const { filter, atur } = useFilterUrl({ tab: 'jimpitan', periode_id: '', buku: 'kas_rt', dari: awalBulanWib(), sampai: hariIniWib() });
   const jenis = (TAB.some((t) => t.kunci === filter.tab) ? filter.tab : 'jimpitan') as JenisLaporan;
   const periode = usePilihanPeriode();
   const periodeId = filter.periode_id || pilihPeriodeBerjalan(periode.data)?.id || '';
   const [mengunduh, setMengunduh] = useState(false);
   const [galatUnduh, setGalatUnduh] = useState<string | null>(null);
 
-  const param: ParamLaporan = jenis === 'jimpitan' ? { periode_id: periodeId } : { dari: filter.dari, sampai: filter.sampai };
+  const buku = keBuku(filter.buku);
+  const param: ParamLaporan =
+    jenis === 'jimpitan' ? { periode_id: periodeId } : jenis === 'kas' ? { dari: filter.dari, sampai: filter.sampai, buku } : { dari: filter.dari, sampai: filter.sampai };
   const rentangValid = jenis === 'jimpitan' ? Boolean(periodeId) : Boolean(filter.dari && filter.sampai && filter.dari <= filter.sampai);
 
   const q = useQuery({
@@ -46,7 +49,7 @@ export default function LaporanPage() {
         case 'petugas':
           return { jenis, data: await laporanPetugas(filter.dari, filter.sampai) } as const;
         case 'kas':
-          return { jenis, data: await laporanKas(filter.dari, filter.sampai) } as const;
+          return { jenis, data: await laporanKas(filter.dari, filter.sampai, buku) } as const;
       }
     },
     enabled: rentangValid,
@@ -95,6 +98,17 @@ export default function LaporanPage() {
               <ItemFilter label="Sampai tanggal" lebar="w-[calc(50%-6px)] sm:w-44">
                 <Input type="date" value={filter.sampai} onChange={(e) => atur({ sampai: e.target.value })} />
               </ItemFilter>
+              {jenis === 'kas' && (
+                <ItemFilter label="Buku kas" lebar="w-full sm:w-44">
+                  <Select value={buku} onChange={(e) => atur({ buku: e.target.value === 'kas_rt' ? '' : e.target.value })}>
+                    {BUKU_KAS.map((b) => (
+                      <option key={b} value={b}>
+                        {LABEL_BUKU[b]}
+                      </option>
+                    ))}
+                  </Select>
+                </ItemFilter>
+              )}
             </>
           )}
         </BarFilter>

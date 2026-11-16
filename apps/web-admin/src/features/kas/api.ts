@@ -1,21 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
 import { ambil, ambilPaginasi, http, kirim, unduhBerkas } from '@/lib/http';
-import type { FilterKas, JenisKas, Kas, KategoriKas, Saldo } from './types';
+import type { BukuKas, FilterKas, JenisKas, Kas, KategoriKas, Saldo } from './types';
 
 export const kunciKas = {
   semua: ['kas'] as const,
   daftar: (f: FilterKas) => ['kas', 'daftar', f] as const,
-  saldo: ['kas', 'saldo'] as const,
+  saldo: (buku: BukuKas) => ['kas', 'saldo', buku] as const,
   kategori: ['kas', 'kategori'] as const,
 };
 
 export const daftarKas = (f: FilterKas) => ambilPaginasi<Kas>('/kas', { ...f });
-export const ambilSaldo = () => ambil<Saldo>('/kas/saldo');
+export const ambilSaldo = (buku: BukuKas = 'kas_rt') => ambil<Saldo>('/kas/saldo', { buku });
 
 export type DataKas = { tanggal: string; jenis: JenisKas; kategori_id: string; nominal: number; keterangan: string };
 
-function keFormData(data: DataKas, lampiran: File | null): FormData {
+function keFormData(data: DataKas, lampiran: File | null, buku?: BukuKas): FormData {
   const fd = new FormData();
+  if (buku) fd.append('buku', buku);
   fd.append('tanggal', data.tanggal);
   fd.append('jenis', data.jenis);
   fd.append('kategori_id', data.kategori_id);
@@ -25,14 +26,14 @@ function keFormData(data: DataKas, lampiran: File | null): FormData {
   return fd;
 }
 
-/** Buat draft kas (multipart karena bisa membawa lampiran). */
-export async function buatKas(data: DataKas, lampiran: File | null): Promise<Kas> {
-  const res = await http.post<{ data: Kas }>('/kas', keFormData(data, lampiran));
+/** Buat draft kas (multipart karena bisa membawa lampiran). Buku hanya dapat dipilih saat membuat (K-38). */
+export async function buatKas(data: DataKas, lampiran: File | null, buku: BukuKas = 'kas_rt'): Promise<Kas> {
+  const res = await http.post<{ data: Kas }>('/kas', keFormData(data, lampiran, buku));
   return res.data.data;
 }
 
 /**
- * Ubah draft. PHP tidak mem-parsing multipart pada PUT, sehingga bila ada lampiran baru
+ * Ubah draft (buku tidak dapat diganti; server menolak field `buku` pada PUT). PHP tidak mem-parsing multipart pada PUT, sehingga bila ada lampiran baru
  * dikirim sebagai POST dengan `_method=PUT` (method spoofing Laravel).
  */
 export async function ubahKas(id: string, data: DataKas, lampiran: File | null): Promise<Kas> {
