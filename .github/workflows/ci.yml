@@ -1,0 +1,99 @@
+# CI Jimpitan RT: tes backend (PostgreSQL), build & tes Web Admin, analisis & tes aplikasi Android.
+name: CI
+
+# SEMENTARA hanya manual (workflow_dispatch) sampai Web Admin & Android selesai;
+# pemicu push/pull_request diaktifkan kembali setelah keduanya lulus build & tes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Laravel)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: jimpitan
+          POSTGRES_PASSWORD: jimpitan_dev
+          POSTGRES_DB: jimpitan_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U jimpitan" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, mbstring, intl
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: ./vendor/bin/pint --test
+      - run: php artisan test
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PASSWORD: jimpitan_dev
+
+  web-admin:
+    name: Web Admin (React)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web-admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web-admin/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit -p tsconfig.app.json
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-admin-dist
+          path: apps/web-admin/dist
+          retention-days: 14
+
+  mobile:
+    name: Android (Flutter)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
+        if: hashFiles('apps/mobile/build.yaml', 'apps/mobile/lib/**/*.g.dart') != ''
+      - run: flutter analyze
+      - run: flutter test
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: flutter build apk --release --dart-define=API_BASE_URL=${{ vars.API_BASE_URL || 'https://jimpitan.contoh-domain.id/api/v1' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-petugas
+          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14

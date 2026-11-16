@@ -1,0 +1,41 @@
+import 'package:drift/drift.dart';
+
+import 'tabel.dart';
+
+part 'app_database.g.dart';
+
+/// Database lokal aplikasi petugas (K-44, K-45). Dibuka terenkripsi lewat
+/// [bukaDatabaseTerenkripsi]; pengujian memakai `NativeDatabase.memory()`.
+@DriftDatabase(
+  tables: [
+    MetaSync,
+    ZonaLokal,
+    RumahLokal,
+    QrLokal,
+    PeriodeLokal,
+    JadwalLokal,
+    TugasLokal,
+    AbsensiLokal,
+    PencatatanLokal,
+    Outbox,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.executor);
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    // Migrasi skema berikutnya ditambahkan di sini (onUpgrade) — jangan hapus data outbox.
+  );
+
+  /// Mengosongkan seluruh data lokal (dipakai saat pengguna lain login dan outbox kosong).
+  Future<void> kosongkanSemua() => transaction(() async {
+    for (final tabel in allTables) {
+      await delete(tabel).go();
+    }
+  });
+}

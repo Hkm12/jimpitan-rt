@@ -1,0 +1,58 @@
+/// Kontrak API mobile `/api/v1/mobile/*` (routes/api/v1/mobile.php).
+///
+/// Setiap metode mengembalikan isi `data` dari respons dan melempar [GalatApi] bila gagal.
+/// Implementasi nyata: `DioJimpitanApi`; pengujian memakai implementasi palsu.
+library;
+
+abstract interface class JimpitanApi {
+  /// `POST /auth/login` → `{token, kedaluwarsa_at, perangkat_id, pengguna}`.
+  Future<Map<String, dynamic>> login({
+    required String username,
+    required String password,
+    required String deviceId,
+    String? namaPerangkat,
+    String? versiAplikasi,
+    bool paksa = false,
+  });
+
+  /// `POST /auth/logout`.
+  Future<void> logout();
+
+  /// `GET /auth/saya` → profil.
+  Future<Map<String, dynamic>> saya();
+
+  /// `PUT /auth/password` → profil terbaru.
+  Future<Map<String, dynamic>> gantiPassword({
+    required String passwordLama,
+    required String passwordBaru,
+  });
+
+  /// `GET /sync/pull?cursor=` (docs/05 §6.2).
+  Future<Map<String, dynamic>> pull(String? cursor);
+
+  /// `POST /sync/push` (docs/05 §6.1).
+  Future<Map<String, dynamic>> push({
+    required String batchId,
+    required List<Map<String, dynamic>> items,
+    String? dikirimAtPerangkat,
+  });
+
+  /// `POST /absensi/{aksi}` (aksi = masuk | pulang) → AbsensiResource.
+  Future<Map<String, dynamic>> absen({
+    required String aksi,
+    required String id,
+    required String jadwalId,
+    String? waktuPerangkat,
+  });
+
+  /// `GET /tugas/{id}/rekap` → `{tugas, rekap}`.
+  Future<Map<String, dynamic>> rekapTugas(String tugasId);
+
+  /// `POST /tugas/{id}/serahkan` → `{tugas, rekap}`.
+  Future<Map<String, dynamic>> serahkanTugas(
+    String tugasId, {
+    required int uangDiserahkan,
+    required int jumlahPencatatan,
+    String? catatan,
+  });
+}

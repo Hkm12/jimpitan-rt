@@ -1,0 +1,47 @@
+name: jimpitan_petugas
+description: "Aplikasi Android Petugas Jimpitan RT (offline-first)."
+publish_to: 'none'
+
+# versi_aplikasi dikirim saat login dan dibandingkan dengan pengaturan mobile.versi_minimum di server.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  connectivity_plus: ^7.3.2
+  device_info_plus: ^13.3.0
+  dio: ^5.11.1
+  drift: ^2.35.3
+  flutter_riverpod: ^3.4.3
+  flutter_secure_storage: ^11.2.0
+  intl: ^0.20.3
+  mobile_scanner: ^7.4.2
+  package_info_plus: ^10.2.2
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  sqlite3: ^3.8.0
+  uuid: ^4.6.0
+  workmanager: ^0.10.10
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  build_runner: ^2.17.1
+  drift_dev: ^2.35.2
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+# A-64: SQLite lokal dienkripsi dengan SQLCipher. package:sqlite3 (dipakai drift) memakai
+# build hooks untuk membundel library native; "source: sqlcipher" memilih build SQLCipher
+# untuk semua platform (Android maupun host saat `flutter test`).
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlcipher

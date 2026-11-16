@@ -1,0 +1,52 @@
+import 'package:intl/intl.dart';
+
+import 'waktu.dart';
+
+/// Format tampilan Bahasa Indonesia (locale id_ID). Panggil
+/// `initializeDateFormatting('id_ID')` sekali saat aplikasi dimulai.
+abstract final class Format {
+  static final NumberFormat _rupiah = NumberFormat.currency(
+    locale: 'id_ID',
+    symbol: 'Rp ',
+    decimalDigits: 0,
+  );
+  static final NumberFormat _angka = NumberFormat.decimalPattern('id_ID');
+
+  /// `2000` → `Rp 2.000`. Uang selalu bilangan bulat rupiah (A-02).
+  static String rupiah(int nilai) => _rupiah.format(nilai);
+
+  /// `12500` → `12.500`.
+  static String angka(int nilai) => _angka.format(nilai);
+
+  /// Mengurai input rupiah bebas format (`Rp 2.000`, `2000`, `2.000`) menjadi int.
+  /// Mengembalikan null bila tidak berisi angka.
+  static int? uraiRupiah(String teks) {
+    final digit = teks.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digit.isEmpty) return null;
+    return int.tryParse(digit);
+  }
+
+  /// `Senin, 16 Nov 2026 20.41 WIB`
+  static String tanggalJamWib(DateTime waktu) =>
+      '${DateFormat('EEEE, d MMM y HH.mm', 'id_ID').format(keWib(waktu))} WIB';
+
+  /// `20.41 WIB`
+  static String jamWib(DateTime waktu) => '${DateFormat('HH.mm', 'id_ID').format(keWib(waktu))} WIB';
+
+  /// `Senin, 16 November 2026` dari tanggal `YYYY-MM-DD`.
+  static String tanggal(String tanggal) =>
+      DateFormat('EEEE, d MMMM y', 'id_ID').format(DateTime.parse(tanggal));
+
+  /// `16 Nov` dari tanggal `YYYY-MM-DD`.
+  static String tanggalPendek(String tanggal) =>
+      DateFormat('d MMM', 'id_ID').format(DateTime.parse(tanggal));
+
+  /// Waktu relatif singkat untuk indikator sinkron.
+  static String relatif(DateTime waktu, DateTime sekarang) {
+    final selisih = sekarang.difference(waktu);
+    if (selisih.inSeconds < 60) return 'baru saja';
+    if (selisih.inMinutes < 60) return '${selisih.inMinutes} menit lalu';
+    if (selisih.inHours < 24) return '${selisih.inHours} jam lalu';
+    return tanggalJamWib(waktu);
+  }
+}
