@@ -40,6 +40,7 @@ jimpitan-rt/
 │   ├── 03-database.md
 │   ├── 04-keamanan-risiko.md
 │   ├── 05-api-konvensi.md
+│   ├── PANDUAN-PENGGUNAAN.md       # Panduan praktis pengurus & petugas
 │   └── database/schema-draft.sql   # Draf skema PostgreSQL
 ├── apps/
 │   ├── backend/              # Laravel REST API
@@ -52,6 +53,8 @@ jimpitan-rt/
 ```
 
 ## Mulai membaca
+
+> **Pengurus RT & petugas:** baca [`docs/PANDUAN-PENGGUNAAN.md`](docs/PANDUAN-PENGGUNAAN.md) — cara menjalankan, update, akun, penarikan, setoran, kas, denda, uji coba APK, dan mengatasi kendala.
 
 1. [`PROJECT_SPEC.md`](PROJECT_SPEC.md) berisi gambaran lengkap, ruang lingkup, aturan bisnis, dan tahapan.
 2. [`docs/00-keputusan-dan-asumsi.md`](docs/00-keputusan-dan-asumsi.md) berisi semua keputusan yang menjadi acuan coding.
