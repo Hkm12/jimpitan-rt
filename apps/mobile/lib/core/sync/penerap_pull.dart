@@ -46,8 +46,9 @@ class PenerapPull {
     });
   }
 
-  static List<Map<String, dynamic>> _daftar(Object? nilai) =>
-      nilai is List ? nilai.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList() : const [];
+  static List<Map<String, dynamic>> _daftar(Object? nilai) => nilai is List
+      ? nilai.whereType<Map<dynamic, dynamic>>().map((m) => Map<String, dynamic>.from(m)).toList()
+      : const [];
 
   static bool _dihapus(Map<String, dynamic> m) => m['dihapus'] == true;
 
@@ -61,9 +62,15 @@ class PenerapPull {
         await (_db.delete(t)..where((x) => x.id.equals(m['id'] as String))).go();
         continue;
       }
-      await _db.into(t).insertOnConflictUpdate(
-        ZonaLokalCompanion.insert(id: m['id'] as String, nama: m['nama'] as String, urutan: Value(m['urutan'] as int?)),
-      );
+      await _db
+          .into(t)
+          .insertOnConflictUpdate(
+            ZonaLokalCompanion.insert(
+              id: m['id'] as String,
+              nama: m['nama'] as String,
+              urutan: Value(m['urutan'] as int?),
+            ),
+          );
     }
     if (snapshot) await (_db.delete(t)..where((x) => x.id.isNotIn(_idAktif(baris)))).go();
   }
@@ -75,18 +82,20 @@ class PenerapPull {
         await (_db.delete(t)..where((x) => x.id.equals(m['id'] as String))).go();
         continue;
       }
-      await _db.into(t).insertOnConflictUpdate(
-        RumahLokalCompanion.insert(
-          id: m['id'] as String,
-          kodeRumah: m['kode_rumah'] as String,
-          zonaId: Value(m['zona_id'] as String?),
-          alamat: Value(m['alamat'] as String?),
-          nomorRumah: Value(m['nomor_rumah']?.toString()),
-          namaKepalaKeluarga: Value(m['nama_kepala_keluarga'] as String?),
-          nominalDefault: (m['nominal_default'] as num).toInt(),
-          statusHunian: m['status_hunian'] as String,
-        ),
-      );
+      await _db
+          .into(t)
+          .insertOnConflictUpdate(
+            RumahLokalCompanion.insert(
+              id: m['id'] as String,
+              kodeRumah: m['kode_rumah'] as String,
+              zonaId: Value(m['zona_id'] as String?),
+              alamat: Value(m['alamat'] as String?),
+              nomorRumah: Value(m['nomor_rumah']?.toString()),
+              namaKepalaKeluarga: Value(m['nama_kepala_keluarga'] as String?),
+              nominalDefault: (m['nominal_default'] as num).toInt(),
+              statusHunian: m['status_hunian'] as String,
+            ),
+          );
     }
     if (snapshot) await (_db.delete(t)..where((x) => x.id.isNotIn(_idAktif(baris)))).go();
   }
@@ -101,32 +110,38 @@ class PenerapPull {
         await (_db.update(t)..where((x) => x.id.equals(id))).write(const QrLokalCompanion(aktif: Value(false)));
         continue;
       }
-      await _db.into(t).insertOnConflictUpdate(
-        QrLokalCompanion.insert(
-          id: id,
-          rumahId: m['rumah_id'] as String,
-          isiQr: Value(m['isi_qr'] as String?),
-          aktif: const Value(true),
-        ),
-      );
+      await _db
+          .into(t)
+          .insertOnConflictUpdate(
+            QrLokalCompanion.insert(
+              id: id,
+              rumahId: m['rumah_id'] as String,
+              isiQr: Value(m['isi_qr'] as String?),
+              aktif: const Value(true),
+            ),
+          );
     }
     if (snapshot) {
-      await (_db.update(t)..where((x) => x.id.isNotIn(_idAktif(baris)))).write(const QrLokalCompanion(aktif: Value(false)));
+      await (_db.update(
+        t,
+      )..where((x) => x.id.isNotIn(_idAktif(baris)))).write(const QrLokalCompanion(aktif: Value(false)));
     }
   }
 
   Future<void> _periode(List<Map<String, dynamic>> baris, bool snapshot) async {
     final t = _db.periodeLokal;
     for (final m in baris) {
-      await _db.into(t).insertOnConflictUpdate(
-        PeriodeLokalCompanion.insert(
-          id: m['id'] as String,
-          kode: m['kode'] as String,
-          tanggalMulai: m['tanggal_mulai'] as String,
-          tanggalSelesai: m['tanggal_selesai'] as String,
-          status: m['status'] as String,
-        ),
-      );
+      await _db
+          .into(t)
+          .insertOnConflictUpdate(
+            PeriodeLokalCompanion.insert(
+              id: m['id'] as String,
+              kode: m['kode'] as String,
+              tanggalMulai: m['tanggal_mulai'] as String,
+              tanggalSelesai: m['tanggal_selesai'] as String,
+              status: m['status'] as String,
+            ),
+          );
     }
     if (snapshot) await (_db.delete(t)..where((x) => x.id.isNotIn(_idAktif(baris)))).go();
   }
@@ -135,19 +150,21 @@ class PenerapPull {
     final t = _db.jadwalLokal;
     for (final m in baris) {
       final zona = m['zona'];
-      await _db.into(t).insertOnConflictUpdate(
-        JadwalLokalCompanion.insert(
-          id: m['id'] as String,
-          periodeId: m['periode_id'] as String,
-          tanggalTugas: m['tanggal_tugas'] as String,
-          jamMulai: Value(m['jam_mulai'] as String?),
-          jamSelesai: Value(m['jam_selesai'] as String?),
-          status: m['status'] as String,
-          catatan: Value(m['catatan'] as String?),
-          zonaId: Value(zona is Map ? zona['id'] as String? : null),
-          zonaNama: Value(zona is Map ? zona['nama'] as String? : null),
-        ),
-      );
+      await _db
+          .into(t)
+          .insertOnConflictUpdate(
+            JadwalLokalCompanion.insert(
+              id: m['id'] as String,
+              periodeId: m['periode_id'] as String,
+              tanggalTugas: m['tanggal_tugas'] as String,
+              jamMulai: Value(m['jam_mulai'] as String?),
+              jamSelesai: Value(m['jam_selesai'] as String?),
+              status: m['status'] as String,
+              catatan: Value(m['catatan'] as String?),
+              zonaId: Value(zona is Map ? zona['id'] as String? : null),
+              zonaNama: Value(zona is Map ? zona['nama'] as String? : null),
+            ),
+          );
     }
     if (snapshot) await (_db.delete(t)..where((x) => x.id.isNotIn(_idAktif(baris)))).go();
   }
@@ -155,21 +172,25 @@ class PenerapPull {
   Future<void> _tugas(List<Map<String, dynamic>> baris, bool snapshot) async {
     final t = _db.tugasLokal;
     for (final m in baris) {
-      await _db.into(t).insertOnConflictUpdate(
-        TugasLokalCompanion.insert(
-          id: m['id'] as String,
-          jadwalId: m['jadwal_id'] as String,
-          periodeId: m['periode_id'] as String,
-          status: m['status'] as String,
-          tanggalTugas: Value(m['tanggal_tugas'] as String?),
-          jumlahRumah: Value((m['jumlah_rumah'] as num?)?.toInt()),
-          totalTercatat: Value((m['total_tercatat'] as num?)?.toInt()),
-          uangDiserahkan: Value((m['uang_diserahkan'] as num?)?.toInt()),
-          diserahkanAt: Value(parseWaktu(m['diserahkan_at'])),
-          catatanPetugas: Value(m['catatan_petugas'] as String?),
-          updatedAt: Value(parseWaktu(m['updated_at'])),
-        ),
-      );
+      await _db
+          .into(t)
+          .insertOnConflictUpdate(
+            TugasLokalCompanion.insert(
+              id: m['id'] as String,
+              jadwalId: m['jadwal_id'] as String,
+              periodeId: m['periode_id'] as String,
+              status: m['status'] as String,
+              tanggalTugas: Value(m['tanggal_tugas'] as String?),
+              jumlahRumah: Value((m['jumlah_rumah'] as num?)?.toInt()),
+              totalTercatat: Value((m['total_tercatat'] as num?)?.toInt()),
+              uangDiserahkan: Value((m['uang_diserahkan'] as num?)?.toInt()),
+              diserahkanAt: Value(parseWaktu(m['diserahkan_at'])),
+              catatanPetugas: Value(m['catatan_petugas'] as String?),
+              keputusanVerifikasi: Value(m['keputusan_verifikasi'] as String?),
+              catatanVerifikasi: Value(m['catatan_verifikasi'] as String?),
+              updatedAt: Value(parseWaktu(m['updated_at'])),
+            ),
+          );
     }
     if (snapshot) await (_db.delete(t)..where((x) => x.id.isNotIn(_idAktif(baris)))).go();
   }
@@ -191,24 +212,25 @@ class PenerapPull {
       if (m['milik_saya'] == true) {
         await terapkanPencatatanServer(_db, m);
       } else {
-        await _db.into(t).insertOnConflictUpdate(
-          PencatatanLokalCompanion.insert(
-            id: m['id'] as String,
-            periodeId: m['periode_id'] as String,
-            rumahId: m['rumah_id'] as String,
-            milikSaya: false,
-            statusData: Value(m['status_data'] as String? ?? StatusData.aktif),
-            statusSync: const Value(StatusSync.terkirim),
-            pernahTerkirim: const Value(true),
-          ),
-        );
+        await _db
+            .into(t)
+            .insertOnConflictUpdate(
+              PencatatanLokalCompanion.insert(
+                id: m['id'] as String,
+                periodeId: m['periode_id'] as String,
+                rumahId: m['rumah_id'] as String,
+                milikSaya: false,
+                statusData: Value(m['status_data'] as String? ?? StatusData.aktif),
+                statusSync: const Value(StatusSync.terkirim),
+                pernahTerkirim: const Value(true),
+              ),
+            );
       }
     }
     if (snapshot) {
-      await (_db.delete(t)
-            ..where(
-              (x) => x.id.isNotIn(_idAktif(baris)) & x.statusSync.isNotIn([StatusSync.tertunda, StatusSync.ditolak]),
-            ))
+      await (_db.delete(t)..where(
+            (x) => x.id.isNotIn(_idAktif(baris)) & x.statusSync.isNotIn([StatusSync.tertunda, StatusSync.ditolak]),
+          ))
           .go();
     }
   }
@@ -228,26 +250,28 @@ Future<void> terapkanAbsensiServer(AppDatabase db, Map<String, dynamic> m) async
   final pulangServer = parseWaktu(m['waktu_pulang']);
   final pertahankanPulang = lokal != null && lokal.id == id && lokal.pulangTertunda && pulangServer == null;
 
-  await db.into(t).insertOnConflictUpdate(
-    AbsensiLokalCompanion.insert(
-      id: id,
-      jadwalId: jadwalId,
-      waktuMasuk: Value(parseWaktu(m['waktu_masuk'])),
-      waktuMasukPerangkat: Value(parseWaktu(m['waktu_masuk_perangkat'])),
-      sumberMasuk: Value(m['sumber_masuk'] as String?),
-      waktuPulang: Value(pertahankanPulang ? lokal.waktuPulang : pulangServer),
-      waktuPulangPerangkat: Value(
-        pertahankanPulang ? lokal.waktuPulangPerangkat : parseWaktu(m['waktu_pulang_perangkat']),
-      ),
-      sumberPulang: Value(pertahankanPulang ? lokal.sumberPulang : m['sumber_pulang'] as String?),
-      status: Value(m['status'] as String?),
-      catatan: Value(m['catatan'] as String?),
-      masukTertunda: const Value(false),
-      pulangTertunda: Value(pertahankanPulang),
-      kodeSync: Value(pertahankanPulang ? lokal.kodeSync : null),
-      pesanSync: Value(pertahankanPulang ? lokal.pesanSync : null),
-    ),
-  );
+  await db
+      .into(t)
+      .insertOnConflictUpdate(
+        AbsensiLokalCompanion.insert(
+          id: id,
+          jadwalId: jadwalId,
+          waktuMasuk: Value(parseWaktu(m['waktu_masuk'])),
+          waktuMasukPerangkat: Value(parseWaktu(m['waktu_masuk_perangkat'])),
+          sumberMasuk: Value(m['sumber_masuk'] as String?),
+          waktuPulang: Value(pertahankanPulang ? lokal.waktuPulang : pulangServer),
+          waktuPulangPerangkat: Value(
+            pertahankanPulang ? lokal.waktuPulangPerangkat : parseWaktu(m['waktu_pulang_perangkat']),
+          ),
+          sumberPulang: Value(pertahankanPulang ? lokal.sumberPulang : m['sumber_pulang'] as String?),
+          status: Value(m['status'] as String?),
+          catatan: Value(m['catatan'] as String?),
+          masukTertunda: const Value(false),
+          pulangTertunda: Value(pertahankanPulang),
+          kodeSync: Value(pertahankanPulang ? lokal.kodeSync : null),
+          pesanSync: Value(pertahankanPulang ? lokal.pesanSync : null),
+        ),
+      );
 }
 
 /// Upsert pencatatan milik sendiri dari server (pull atau `data` hasil push).
@@ -282,31 +306,37 @@ Future<void> terapkanPencatatanServer(
   final editDitolak = lokal != null && lokal.statusSync == StatusSync.ditolak && lokal.versi > versiServer;
   final statusSync =
       statusSyncPaksa ??
-      (editDitolak ? StatusSync.ditolak : (statusData == StatusData.konflik ? StatusSync.konflik : StatusSync.terkirim));
+      (editDitolak
+          ? StatusSync.ditolak
+          : (statusData == StatusData.konflik ? StatusSync.konflik : StatusSync.terkirim));
 
-  await db.into(t).insertOnConflictUpdate(
-    PencatatanLokalCompanion.insert(
-      id: id,
-      periodeId: m['periode_id'] as String,
-      rumahId: m['rumah_id'] as String,
-      tugasId: Value(m['tugas_id'] as String?),
-      milikSaya: true,
-      nominalTagihan: Value((m['nominal_tagihan'] as num?)?.toInt()),
-      nominalDiterima: Value((m['nominal_diterima'] as num?)?.toInt()),
-      status: Value(m['status'] as String?),
-      metodeInput: Value(m['metode_input'] as String?),
-      // Token QR tidak dikirim balik server; pertahankan yang tersimpan di HP.
-      qrToken: Value(lokal?.qrToken),
-      catatan: Value(m['catatan'] as String?),
-      dicatatAtPerangkat: Value(parseWaktu(m['dicatat_at_perangkat'])),
-      versi: Value(editDitolak ? lokal.versi : versiServer),
-      statusData: Value(statusData),
-      alasanBatal: Value(m['alasan_batal'] as String?),
-      statusSync: Value(statusSync),
-      kodeSync: Value(kodeSync ?? (editDitolak ? lokal.kodeSync : null)),
-      pesanSync: Value(pesanSync ?? (editDitolak ? lokal.pesanSync : (statusData == StatusData.konflik ? lokal?.pesanSync : null))),
-      pernahTerkirim: const Value(true),
-      diubahLokalAt: Value(lokal?.diubahLokalAt),
-    ),
-  );
+  await db
+      .into(t)
+      .insertOnConflictUpdate(
+        PencatatanLokalCompanion.insert(
+          id: id,
+          periodeId: m['periode_id'] as String,
+          rumahId: m['rumah_id'] as String,
+          tugasId: Value(m['tugas_id'] as String?),
+          milikSaya: true,
+          nominalTagihan: Value((m['nominal_tagihan'] as num?)?.toInt()),
+          nominalDiterima: Value((m['nominal_diterima'] as num?)?.toInt()),
+          status: Value(m['status'] as String?),
+          metodeInput: Value(m['metode_input'] as String?),
+          // Token QR tidak dikirim balik server; pertahankan yang tersimpan di HP.
+          qrToken: Value(lokal?.qrToken),
+          catatan: Value(m['catatan'] as String?),
+          dicatatAtPerangkat: Value(parseWaktu(m['dicatat_at_perangkat'])),
+          versi: Value(editDitolak ? lokal.versi : versiServer),
+          statusData: Value(statusData),
+          alasanBatal: Value(m['alasan_batal'] as String?),
+          statusSync: Value(statusSync),
+          kodeSync: Value(kodeSync ?? (editDitolak ? lokal.kodeSync : null)),
+          pesanSync: Value(
+            pesanSync ?? (editDitolak ? lokal.pesanSync : (statusData == StatusData.konflik ? lokal?.pesanSync : null)),
+          ),
+          pernahTerkirim: const Value(true),
+          diubahLokalAt: Value(lokal?.diubahLokalAt),
+        ),
+      );
 }

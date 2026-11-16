@@ -46,3 +46,14 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Jimpitan RT — rahasia & artefak build
+*.jks
+*.keystore
+*.p12
+key.properties
+android/key.properties
+*.apk
+*.aab
+.env
+.env.*

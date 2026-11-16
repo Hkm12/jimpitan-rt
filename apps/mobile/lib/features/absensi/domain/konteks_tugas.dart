@@ -26,7 +26,9 @@ class KonteksTugas {
     if (!jadwalAktif) return 'Jadwal ini sudah dibatalkan Admin.';
     if (tugas == null) return 'Data tugas belum tersedia. Lakukan sinkronisasi.';
     if (!periodeDibuka) return 'Periode ${periode?.kode ?? ''} sudah ditutup.';
-    if (!tugasTerbuka) return 'Tugas berstatus ${StatusTugas.label(tugas!.status).toLowerCase()} sehingga pencatatan terkunci.';
+    if (!tugasTerbuka) {
+      return 'Tugas berstatus ${StatusTugas.label(tugas!.status).toLowerCase()} sehingga pencatatan terkunci.';
+    }
     if (!sudahMasuk) return 'Lakukan absen masuk terlebih dahulu sebelum mencatat.';
     return null;
   }

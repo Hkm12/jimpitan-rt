@@ -24,12 +24,19 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
-    // Migrasi skema berikutnya ditambahkan di sini (onUpgrade) — jangan hapus data outbox.
+    // Migrasi hanya MENAMBAH kolom/tabel — jangan pernah menghapus data outbox.
+    onUpgrade: (m, dari, ke) async {
+      if (dari < 2) {
+        // v2: alasan verifikasi/penolakan Admin pada tugas.
+        await m.addColumn(tugasLokal, tugasLokal.keputusanVerifikasi);
+        await m.addColumn(tugasLokal, tugasLokal.catatanVerifikasi);
+      }
+    },
   );
 
   /// Mengosongkan seluruh data lokal (dipakai saat pengguna lain login dan outbox kosong).

@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/ui/komponen.dart';
+import '../../../../core/utils/format.dart';
+import '../../../absensi/presentation/widgets/kartu_jadwal.dart';
+import '../../../scan_qr/presentation/screens/scan_qr_screen.dart';
+import '../../../sinkronisasi/presentation/widgets/indikator_sinkron.dart';
+import '../../domain/ringkasan_beranda.dart';
+import '../providers/beranda_provider.dart';
+
+/// AP-02: beranda petugas — data dari SQLite lokal.
+class BerandaScreen extends ConsumerWidget {
+  const BerandaScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final beranda = ref.watch(berandaProvider);
+    return switch (beranda) {
+      AsyncData(:final value) => _Isi(value),
+      AsyncError(:final error) => GalatMuat(error),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
+  }
+}
+
+class _Isi extends StatelessWidget {
+  const _Isi(this.r);
+  final RingkasanBeranda r;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    final adaMasuk = r.jadwal.any((k) => k.bisaMencatat);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(Format.tanggal(r.hariIni), style: teks.titleLarge),
+        Text(
+          r.periode == null
+              ? 'Belum ada periode berjalan di HP. Lakukan sinkronisasi.'
+              : 'Periode ${r.periode!.kode} (${Format.tanggalPendek(r.periode!.tanggalMulai)} – '
+                    '${Format.tanggalPendek(r.periode!.tanggalSelesai)})'
+                    '${r.periode!.status == 'dibuka' ? '' : ' · DITUTUP'}',
+          style: teks.bodyLarge,
+        ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(72)),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanQrScreen())),
+          icon: const Icon(Icons.qr_code_scanner, size: 32),
+          label: const Text('Scan QR Rumah', style: TextStyle(fontSize: 22)),
+        ),
+        if (!adaMasuk && r.jadwal.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          const Spanduk('Lakukan absen masuk terlebih dahulu agar dapat mencatat jimpitan.'),
+        ],
+        const SizedBox(height: 16),
+        Text('Jadwal tugas', style: teks.titleMedium),
+        const SizedBox(height: 8),
+        if (r.jadwal.isEmpty)
+          const Spanduk('Tidak ada jadwal tugas hari ini.')
+        else
+          for (final k in r.jadwal) ...[KartuJadwal(k, hariIni: r.hariIni), const SizedBox(height: 12)],
+        const SizedBox(height: 4),
+        _KartuProgres(r),
+        const SizedBox(height: 16),
+        const KartuSinkron(),
+      ],
+    );
+  }
+}
+
+class _KartuProgres extends StatelessWidget {
+  const _KartuProgres(this.r);
+  final RingkasanBeranda r;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    final rasio = r.totalRumah == 0 ? 0.0 : r.rumahTercatat / r.totalRumah;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Progres periode ini', style: teks.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Text('${r.rumahTercatat} dari ${r.totalRumah} rumah tercatat', style: teks.headlineSmall),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(value: rasio, minHeight: 10, borderRadius: BorderRadius.circular(6)),
+            const SizedBox(height: 12),
+            Text('Pencatatan saya: ${r.jumlahCatatanSaya} rumah', style: teks.bodyLarge),
+            Text('Uang diterima saya: ${Format.rupiah(r.totalUangSaya)}', style: teks.titleLarge),
+          ],
+        ),
+      ),
+    );
+  }
+}

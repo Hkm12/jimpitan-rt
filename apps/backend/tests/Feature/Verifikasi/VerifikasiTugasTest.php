@@ -81,6 +81,12 @@ class VerifikasiTugasTest extends TestCase
         $this->withHeaders($header)->getJson("/api/v1/mobile/tugas/{$tugas->id}/rekap")->assertOk()
             ->assertJsonPath('data.verifikasi_terakhir.keputusan', 'ditolak')
             ->assertJsonPath('data.verifikasi_terakhir.catatan', 'Rumah A-01 belum dicatat');
+        $this->lupakanAutentikasi();
+        $pull = collect($this->withHeaders($header)->getJson('/api/v1/mobile/sync/pull')->assertOk()->json('data.tugas'))->firstWhere('id', $tugas->id);
+        $this->assertSame('ditolak', $pull['keputusan_verifikasi']);
+        $this->assertSame('Rumah A-01 belum dicatat', $pull['catatan_verifikasi']);
+
+        $this->lupakanAutentikasi();
         $this->withHeaders($header)->postJson("/api/v1/mobile/tugas/{$tugas->id}/serahkan", ['uang_diserahkan' => 3000, 'jumlah_pencatatan' => 2])->assertOk();
 
         $this->lupakanAutentikasi();

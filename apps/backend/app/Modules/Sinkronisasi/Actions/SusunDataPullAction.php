@@ -21,9 +21,11 @@ use App\Modules\QrRumah\Models\QrRumah;
 use App\Modules\Rumah\Enums\StatusHunian;
 use App\Modules\Rumah\Models\Rumah;
 use App\Modules\Rumah\Models\Zona;
+use App\Modules\Verifikasi\Models\VerifikasiTugas;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 /**
  * Menyusun data pull inkremental untuk Android (AP-09, docs/02-arsitektur.md §3).
@@ -39,6 +41,27 @@ final class SusunDataPullAction
 
     /** Jadwal/tugas/pencatatan yang dikirim hanya untuk periode yang berakhir dalam N hari terakhir. */
     public const JENDELA_HARI = 35;
+
+    /**
+     * Tugas + catatan verifikasi terakhir (mis. alasan penolakan) agar petugas tahu yang harus diperbaiki.
+     *
+     * @param  Collection<int, TugasPetugas>  $tugas
+     * @return array<int, array<string, mixed>>
+     */
+    private function tugasDenganVerifikasi($tugas, Request $request): array
+    {
+        $terakhir = VerifikasiTugas::query()
+            ->whereIn('tugas_id', $tugas->pluck('id'))
+            ->orderByDesc('created_at')
+            ->get(['tugas_id', 'keputusan', 'catatan'])
+            ->unique('tugas_id')
+            ->keyBy('tugas_id');
+
+        return $tugas->map(fn (TugasPetugas $t) => (new TugasResource($t))->resolve($request) + [
+            'keputusan_verifikasi' => $terakhir->get($t->id)?->keputusan?->value,
+            'catatan_verifikasi' => $terakhir->get($t->id)?->catatan,
+        ])->values()->all();
+    }
 
     /** @return array<string, mixed> */
     public function __invoke(Petugas $petugas, ?CarbonImmutable $cursor, Request $request): array
@@ -113,7 +136,7 @@ final class SusunDataPullAction
             'qr' => $qr->values()->all(),
             'periode' => PeriodeResource::collection($periode)->resolve($request),
             'jadwal' => JadwalResource::collection($jadwal)->resolve($request),
-            'tugas' => TugasResource::collection($tugas)->resolve($request),
+            'tugas' => $this->tugasDenganVerifikasi($tugas, $request),
             'absensi' => AbsensiResource::collection($absensi)->resolve($request),
             'pencatatan' => array_merge(
                 PencatatanMobileResource::collection($pencatatanSaya)->resolve($request),

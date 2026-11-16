@@ -19,12 +19,7 @@ class GalatJaringan extends GalatApi {
 
 /// Server menjawab dengan status galat beserta `error.kode`/`error.pesan`.
 class GalatServer extends GalatApi {
-  const GalatServer({
-    required this.status,
-    required this.kode,
-    required this.pesan,
-    this.detail,
-  });
+  const GalatServer({required this.status, required this.kode, required this.pesan, this.detail});
 
   final int status;
   final String kode;

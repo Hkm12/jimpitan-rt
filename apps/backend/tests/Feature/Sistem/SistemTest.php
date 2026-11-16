@@ -43,6 +43,12 @@ class SistemTest extends TestCase
         ]]), 422, 'VALIDASI_GAGAL');
 
         $this->assertDatabaseHas('audit_log', ['aksi' => 'pengaturan.ubah', 'entitas_id' => 'rt.nama']);
+
+        // Alamat RT boleh dikosongkan (null/"" dari form) tanpa galat server.
+        $this->putJson('/api/v1/admin/pengaturan', ['pengaturan' => [['kunci' => 'rt.alamat', 'nilai' => 'Jl. Mawar']]])->assertOk();
+        $this->putJson('/api/v1/admin/pengaturan', ['pengaturan' => [['kunci' => 'rt.alamat', 'nilai' => null]]])
+            ->assertOk()->assertJsonFragment(['kunci' => 'rt.alamat', 'nilai' => '']);
+        $this->putJson('/api/v1/admin/pengaturan', ['pengaturan' => [['kunci' => 'rt.alamat', 'nilai' => '']]])->assertOk();
     }
 
     public function test_audit_log_append_only_di_level_database(): void

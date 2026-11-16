@@ -22,27 +22,29 @@ class OutboxRepository {
     String? tugasId,
     String? jadwalId,
   }) async {
-    await _db.into(_db.outbox).insert(
-      OutboxCompanion.insert(
-        jenis: jenis,
-        entitasId: entitasId,
-        versi: Value(versi),
-        tugasId: Value(tugasId),
-        jadwalId: Value(jadwalId),
-        payload: jsonEncode(payload),
-        dibuatAt: sekarang,
-      ),
-      onConflict: DoUpdate(
-        (_) => OutboxCompanion(
-          versi: Value(versi),
-          payload: Value(jsonEncode(payload)),
-          percobaan: const Value(0),
-          errorTerakhir: const Value(null),
-          cobaLagiSetelah: const Value(null),
-        ),
-        target: [_db.outbox.entitasId],
-      ),
-    );
+    await _db
+        .into(_db.outbox)
+        .insert(
+          OutboxCompanion.insert(
+            jenis: jenis,
+            entitasId: entitasId,
+            versi: Value(versi),
+            tugasId: Value(tugasId),
+            jadwalId: Value(jadwalId),
+            payload: jsonEncode(payload),
+            dibuatAt: sekarang,
+          ),
+          onConflict: DoUpdate(
+            (_) => OutboxCompanion(
+              versi: Value(versi),
+              payload: Value(jsonEncode(payload)),
+              percobaan: const Value(0),
+              errorTerakhir: const Value(null),
+              cobaLagiSetelah: const Value(null),
+            ),
+            target: [_db.outbox.entitasId],
+          ),
+        );
   }
 
   /// Item yang siap dikirim, urut dari yang paling lama. Bila [abaikanBackoff] false,
@@ -63,11 +65,9 @@ class OutboxRepository {
     return q.get();
   }
 
-  Future<List<OutboxData>> semua() =>
-      (_db.select(_db.outbox)..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
+  Future<List<OutboxData>> semua() => (_db.select(_db.outbox)..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
 
-  Stream<List<OutboxData>> pantauSemua() =>
-      (_db.select(_db.outbox)..orderBy([(t) => OrderingTerm.asc(t.id)])).watch();
+  Stream<List<OutboxData>> pantauSemua() => (_db.select(_db.outbox)..orderBy([(t) => OrderingTerm.asc(t.id)])).watch();
 
   Future<int> jumlah() async {
     final c = _db.outbox.id.count();
@@ -82,10 +82,11 @@ class OutboxRepository {
 
   /// Masih ada item untuk tugas/jadwal ini (syarat serahkan tugas, docs/02 §3.2 butir 6).
   Future<bool> adaUntukTugas({required String tugasId, required String jadwalId}) async {
-    final r = await (_db.select(_db.outbox)
-          ..where((t) => t.tugasId.equals(tugasId) | t.jadwalId.equals(jadwalId))
-          ..limit(1))
-        .get();
+    final r =
+        await (_db.select(_db.outbox)
+              ..where((t) => t.tugasId.equals(tugasId) | t.jadwalId.equals(jadwalId))
+              ..limit(1))
+            .get();
     return r.isNotEmpty;
   }
 
@@ -95,9 +96,7 @@ class OutboxRepository {
   /// Menghapus item hanya bila versinya sama dengan yang dikirim — jika petugas mengedit
   /// selama push berlangsung, versi baru tetap tersimpan untuk dikirim berikutnya.
   Future<bool> hapusBilaVersi(String entitasId, int versi) async {
-    final n = await (_db.delete(_db.outbox)
-          ..where((t) => t.entitasId.equals(entitasId) & t.versi.equals(versi)))
-        .go();
+    final n = await (_db.delete(_db.outbox)..where((t) => t.entitasId.equals(entitasId) & t.versi.equals(versi))).go();
     return n > 0;
   }
 

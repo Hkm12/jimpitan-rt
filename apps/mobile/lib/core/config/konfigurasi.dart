@@ -5,10 +5,7 @@ import 'package:flutter/foundation.dart';
 /// Base URL API diatur lewat `--dart-define=API_BASE_URL=https://domain/api/v1`.
 /// Default menunjuk ke backend lokal dari emulator Android (10.0.2.2 = localhost komputer).
 abstract final class Konfigurasi {
-  static const String apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000/api/v1',
-  );
+  static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8000/api/v1');
 
   /// Prefix isi QR rumah (A-50). Nilai dari server (`pengaturan.prefix_qr`) diutamakan bila ada.
   static const String prefixQrBawaan = 'JRT1:';

@@ -17,12 +17,7 @@ const String namaFileDatabase = 'jimpitan_petugas.db';
 /// (`hooks.user_defines.sqlite3.source: sqlcipher` di pubspec.yaml).
 Future<AppDatabase> bukaDatabaseTerenkripsi(String kunci, {File? file}) async {
   final berkas = file ?? File(p.join((await getApplicationSupportDirectory()).path, namaFileDatabase));
-  return AppDatabase(
-    NativeDatabase.createInBackground(
-      berkas,
-      setup: (db) => siapkanKoneksiTerenkripsi(db, kunci),
-    ),
-  );
+  return AppDatabase(NativeDatabase.createInBackground(berkas, setup: (db) => siapkanKoneksiTerenkripsi(db, kunci)));
 }
 
 /// Dipanggil pada setiap koneksi baru sebelum query lain. Melempar [StateError]

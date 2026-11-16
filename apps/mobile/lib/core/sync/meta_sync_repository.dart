@@ -25,13 +25,11 @@ class MetaSyncRepository {
     return baris?.nilai;
   }
 
-  Stream<String?> pantau(String kunci) => (_db.select(_db.metaSync)..where((t) => t.kunci.equals(kunci)))
-      .watchSingleOrNull()
-      .map((b) => b?.nilai);
+  Stream<String?> pantau(String kunci) =>
+      (_db.select(_db.metaSync)..where((t) => t.kunci.equals(kunci))).watchSingleOrNull().map((b) => b?.nilai);
 
-  Future<void> tulis(String kunci, String? nilai) => _db
-      .into(_db.metaSync)
-      .insertOnConflictUpdate(MetaSyncCompanion.insert(kunci: kunci, nilai: Value(nilai)));
+  Future<void> tulis(String kunci, String? nilai) =>
+      _db.into(_db.metaSync).insertOnConflictUpdate(MetaSyncCompanion.insert(kunci: kunci, nilai: Value(nilai)));
 
   Future<String?> cursor() => baca(KunciMeta.cursorPull);
 

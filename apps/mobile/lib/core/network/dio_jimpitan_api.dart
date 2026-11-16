@@ -17,14 +17,8 @@ abstract interface class PenyediaKredensial {
 ///   [saatGalatSesi] — aplikasi kembali ke layar login/ganti password TANPA menghapus outbox
 ///   (docs/04 §3.7).
 class DioJimpitanApi implements JimpitanApi {
-  DioJimpitanApi({
-    required PenyediaKredensial kredensial,
-    String baseUrl = Konfigurasi.apiBaseUrl,
-    void Function(GalatServer galat)? saatGalatSesi,
-    Dio? dio,
-  }) : _kredensial = kredensial,
-       _saatGalatSesi = saatGalatSesi,
-       _dio = dio ?? Dio() {
+  DioJimpitanApi({required this._kredensial, String baseUrl = Konfigurasi.apiBaseUrl, this._saatGalatSesi, Dio? dio})
+    : _dio = dio ?? Dio() {
     _dio.options
       ..baseUrl = baseUrl.endsWith('/') ? baseUrl : '$baseUrl/'
       ..connectTimeout = Konfigurasi.batasWaktuKoneksi
@@ -85,9 +79,7 @@ class DioJimpitanApi implements JimpitanApi {
       pesan: error is Map
           ? (error['pesan']?.toString() ?? 'Terjadi kesalahan.')
           : 'Server mengembalikan status $status.',
-      detail: error is Map && error['detail'] is Map
-          ? Map<String, dynamic>.from(error['detail'] as Map)
-          : null,
+      detail: error is Map && error['detail'] is Map ? Map<String, dynamic>.from(error['detail'] as Map) : null,
     );
     if ((galat.sesiBerakhir || galat.perluTindakanAkun) && e.requestOptions.extra['tanpaToken'] != true) {
       _saatGalatSesi?.call(galat);
@@ -125,27 +117,16 @@ class DioJimpitanApi implements JimpitanApi {
   Future<Map<String, dynamic>> saya() => _kirim(() => _dio.get<dynamic>('${_awalan}auth/saya'));
 
   @override
-  Future<Map<String, dynamic>> gantiPassword({
-    required String passwordLama,
-    required String passwordBaru,
-  }) => _kirim(
+  Future<Map<String, dynamic>> gantiPassword({required String passwordLama, required String passwordBaru}) => _kirim(
     () => _dio.put<dynamic>(
       '${_awalan}auth/password',
-      data: {
-        'password_lama': passwordLama,
-        'password_baru': passwordBaru,
-        'password_baru_confirmation': passwordBaru,
-      },
+      data: {'password_lama': passwordLama, 'password_baru': passwordBaru, 'password_baru_confirmation': passwordBaru},
     ),
   );
 
   @override
-  Future<Map<String, dynamic>> pull(String? cursor) => _kirim(
-    () => _dio.get<dynamic>(
-      '${_awalan}sync/pull',
-      queryParameters: {'cursor': ?cursor},
-    ),
-  );
+  Future<Map<String, dynamic>> pull(String? cursor) =>
+      _kirim(() => _dio.get<dynamic>('${_awalan}sync/pull', queryParameters: {'cursor': ?cursor}));
 
   @override
   Future<Map<String, dynamic>> push({
@@ -155,11 +136,7 @@ class DioJimpitanApi implements JimpitanApi {
   }) => _kirim(
     () => _dio.post<dynamic>(
       '${_awalan}sync/push',
-      data: {
-        'batch_id': batchId,
-        'dikirim_at_perangkat': ?dikirimAtPerangkat,
-        'items': items,
-      },
+      data: {'batch_id': batchId, 'dikirim_at_perangkat': ?dikirimAtPerangkat, 'items': items},
     ),
   );
 
@@ -189,11 +166,7 @@ class DioJimpitanApi implements JimpitanApi {
   }) => _kirim(
     () => _dio.post<dynamic>(
       '${_awalan}tugas/$tugasId/serahkan',
-      data: {
-        'uang_diserahkan': uangDiserahkan,
-        'jumlah_pencatatan': jumlahPencatatan,
-        'catatan': ?catatan,
-      },
+      data: {'uang_diserahkan': uangDiserahkan, 'jumlah_pencatatan': jumlahPencatatan, 'catatan': ?catatan},
     ),
   );
 }

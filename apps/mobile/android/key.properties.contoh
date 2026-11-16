@@ -1,0 +1,5 @@
+# Salin menjadi android/key.properties (JANGAN di-commit) lalu isi sesuai keystore Anda.
+storePassword=ganti-password-keystore
+keyPassword=ganti-password-key
+keyAlias=jimpitan
+storeFile=/path/aman/di/luar/repo/jimpitan-petugas.jks

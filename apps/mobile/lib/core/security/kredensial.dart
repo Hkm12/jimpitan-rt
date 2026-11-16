@@ -54,7 +54,7 @@ class ProfilPengguna {
 
 /// Menyimpan token, device_id, dan profil di secure storage.
 class PenyimpanKredensial implements PenyediaKredensial {
-  PenyimpanKredensial(this._aman, {PembuatId pembuatId = const PembuatIdUuid()}) : _pembuatId = pembuatId;
+  PenyimpanKredensial(this._aman, {this._pembuatId = const PembuatIdUuid()});
 
   final PenyimpananAman _aman;
   final PembuatId _pembuatId;
@@ -81,8 +81,7 @@ class PenyimpanKredensial implements PenyediaKredensial {
     await simpanProfil(profil);
   }
 
-  Future<void> simpanProfil(ProfilPengguna profil) =>
-      _aman.tulis(KunciAman.profil, jsonEncode(profil.keJson()));
+  Future<void> simpanProfil(ProfilPengguna profil) => _aman.tulis(KunciAman.profil, jsonEncode(profil.keJson()));
 
   /// Profil pengguna terakhir. Tetap disimpan setelah sesi berakhir agar outbox
   /// dapat dikaitkan ke pemiliknya.

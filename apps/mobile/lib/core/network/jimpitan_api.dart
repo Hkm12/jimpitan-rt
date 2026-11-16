@@ -22,10 +22,7 @@ abstract interface class JimpitanApi {
   Future<Map<String, dynamic>> saya();
 
   /// `PUT /auth/password` → profil terbaru.
-  Future<Map<String, dynamic>> gantiPassword({
-    required String passwordLama,
-    required String passwordBaru,
-  });
+  Future<Map<String, dynamic>> gantiPassword({required String passwordLama, required String passwordBaru});
 
   /// `GET /sync/pull?cursor=` (docs/05 §6.2).
   Future<Map<String, dynamic>> pull(String? cursor);

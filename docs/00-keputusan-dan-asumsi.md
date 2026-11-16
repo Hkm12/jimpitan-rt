@@ -193,6 +193,16 @@ Jika ada perubahan, perbarui dokumen ini terlebih dahulu, lalu sesuaikan dokumen
 | A-101 | Nomor kas berurutan per jenis per tahun (`KM-2026-000001`, `KK-2026-000001`). Draft boleh diubah, dibatalkan, atau dihapus. Transaksi pembalik tidak dapat dibalik lagi, dan satu transaksi hanya bisa dibalik sekali. Lampiran (JPG/PNG/PDF ≤ 5 MB) disimpan privat dan hanya bisa diunduh lewat API. |
 | A-102 | Impor rumah CSV bersifat **semua-atau-tidak**: bila ada baris galat, tidak ada yang disimpan. Kode rumah yang sudah ada dilewati, zona dibuat otomatis berdasarkan nama, nominal kosong memakai nominal default pengaturan, maksimal 2.000 baris. |
 
+### Teknis Tahap 3–4 (Web Admin & Android)
+
+| Kode | Asumsi / keterbatasan yang diketahui |
+|------|--------------------------------------|
+| A-103 | QR yang dicabut dikirim ke HP **tanpa token** (keamanan). HP mengenali "QR sudah dicabut" hanya untuk token yang pernah tersimpan; token lain tampil sebagai "QR tidak dikenal". |
+| A-104 | Selisih jam HP terhadap server dibatasi ±24 jam untuk absensi offline; di luar itu absensi offline ditolak dan petugas diminta memperbaiki jam HP. |
+| A-105 | Bila edit pencatatan yang sudah ada di server ditolak, aplikasi melakukan pull snapshot penuh untuk memulihkan data server (tidak ada endpoint ambil-satu). |
+| A-106 | APK dibuat oleh CI GitHub Actions (container pengembangan tidak punya Android SDK). Kamera, WorkManager, secure storage, dan SQLCipher di APK **belum diuji di HP sungguhan**. Belum ada PIN/biometrik aplikasi dan ikon khusus. |
+| A-107 | Web Admin mencetak label QR & laporan lewat dialog cetak browser (A-98); dialog cetak/PDF sungguhan belum diuji otomatis, hanya emulasi media print. |
+
 ---
 
 ## 3. Di luar cakupan tahap pertama

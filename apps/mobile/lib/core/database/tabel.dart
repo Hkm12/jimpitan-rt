@@ -85,6 +85,10 @@ class TugasLokal extends Table {
   IntColumn get uangDiserahkan => integer().nullable()();
   DateTimeColumn get diserahkanAt => dateTime().nullable()();
   TextColumn get catatanPetugas => text().nullable()();
+
+  /// Keputusan & catatan verifikasi Admin terakhir (mis. alasan penolakan). Skema v2.
+  TextColumn get keputusanVerifikasi => text().nullable()();
+  TextColumn get catatanVerifikasi => text().nullable()();
   DateTimeColumn get updatedAt => dateTime().nullable()();
 
   @override

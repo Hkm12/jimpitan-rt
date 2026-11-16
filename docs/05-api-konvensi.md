@@ -91,10 +91,11 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | GET | `/dashboard` | Saldo & kas bulan ini, progres periode berjalan, hal yang perlu tindakan, tren 8 periode |
 | CRUD | `/admin-pengguna` | Akun Super Admin; `POST /admin-pengguna/{id}/reset-password` |
 | CRUD | `/petugas` | Akun petugas; `POST /petugas/{id}/reset-password` |
-| GET/DELETE | `/petugas/{id}/perangkat`, `/perangkat/{id}` | Lihat/cabut perangkat |
+| GET | `/petugas/{id}/perangkat` | Lihat perangkat petugas |
+| POST | `/perangkat/{id}/cabut` | Cabut perangkat (token langsung tidak berlaku) |
 | CRUD | `/zona` | Zona |
 | CRUD | `/rumah` | Rumah; `GET /rumah/{id}/riwayat-nominal` |
-| POST | `/rumah/impor` | Multipart `berkas` (CSV) + `pratinjau?` → `{dibuat, dilewati, galat, zona_baru}` (A-102) |
+| POST | `/rumah/impor` | Multipart `berkas` (CSV) + `pratinjau?` → `{dibuat, dilewati, galat, zona_baru}` (A-102). **Pengecualian format:** bila ada baris galat, status 422 dengan body `{data: {...}}` (bukan `{error}`) agar daftar galat per baris tetap terbaca |
 | GET | `/rumah/{id}/qr` | Riwayat QR rumah |
 | POST | `/qr/buat-massal` | Buat QR untuk semua rumah (bukan tidak_aktif) yang belum punya QR aktif |
 | POST | `/rumah/{id}/qr` | Buat/ganti QR (mencabut QR lama) |

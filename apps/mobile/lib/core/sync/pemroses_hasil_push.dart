@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
 import '../utils/waktu.dart';
+import 'meta_sync_repository.dart';
 import 'outbox_repository.dart';
 import 'penerap_pull.dart';
 import 'status_sync.dart';
@@ -40,6 +41,7 @@ class PemrosesHasilPush {
 
   final AppDatabase _db;
   final OutboxRepository _outbox;
+  bool _perluSnapshot = false;
 
   Future<RingkasanPush> proses({
     required List<OutboxData> terkirim,
@@ -78,6 +80,11 @@ class PemrosesHasilPush {
     for (final e in gagal.entries) {
       await _outbox.tandaiGagal([e.key], e.value, sekarang);
     }
+    if (_perluSnapshot) {
+      // Edit atas pencatatan yang sudah ada di server ditolak: data lokal berbeda dengan server.
+      // Kosongkan cursor agar pull berikutnya berupa snapshot penuh yang memulihkan versi server.
+      await MetaSyncRepository(_db).tulis(KunciMeta.cursorPull, null);
+    }
     return ringkasan;
   }
 
@@ -109,24 +116,26 @@ class PemrosesHasilPush {
     if (lokal != null && lokal.id != absensiId) {
       await (_db.delete(t)..where((x) => x.id.equals(lokal.id))).go();
     }
-    await _db.into(t).insertOnConflictUpdate(
-      AbsensiLokalCompanion.insert(
-        id: absensiId,
-        jadwalId: jadwalId,
-        waktuMasuk: Value(parseWaktu(data['waktu_masuk']) ?? lokal?.waktuMasuk),
-        waktuPulang: Value(parseWaktu(data['waktu_pulang']) ?? lokal?.waktuPulang),
-        waktuMasukPerangkat: Value(lokal?.waktuMasukPerangkat),
-        waktuPulangPerangkat: Value(lokal?.waktuPulangPerangkat),
-        sumberMasuk: Value(lokal?.sumberMasuk),
-        sumberPulang: Value(lokal?.sumberPulang),
-        status: Value(data['status'] as String? ?? lokal?.status),
-        catatan: Value(lokal?.catatan),
-        masukTertunda: Value(aksi == 'masuk' ? false : (lokal?.masukTertunda ?? false)),
-        pulangTertunda: Value(aksi == 'pulang' ? false : (lokal?.pulangTertunda ?? false)),
-        kodeSync: const Value(null),
-        pesanSync: const Value(null),
-      ),
-    );
+    await _db
+        .into(t)
+        .insertOnConflictUpdate(
+          AbsensiLokalCompanion.insert(
+            id: absensiId,
+            jadwalId: jadwalId,
+            waktuMasuk: Value(parseWaktu(data['waktu_masuk']) ?? lokal?.waktuMasuk),
+            waktuPulang: Value(parseWaktu(data['waktu_pulang']) ?? lokal?.waktuPulang),
+            waktuMasukPerangkat: Value(lokal?.waktuMasukPerangkat),
+            waktuPulangPerangkat: Value(lokal?.waktuPulangPerangkat),
+            sumberMasuk: Value(lokal?.sumberMasuk),
+            sumberPulang: Value(lokal?.sumberPulang),
+            status: Value(data['status'] as String? ?? lokal?.status),
+            catatan: Value(lokal?.catatan),
+            masukTertunda: Value(aksi == 'masuk' ? false : (lokal?.masukTertunda ?? false)),
+            pulangTertunda: Value(aksi == 'pulang' ? false : (lokal?.pulangTertunda ?? false)),
+            kodeSync: const Value(null),
+            pesanSync: const Value(null),
+          ),
+        );
   }
 
   Future<void> _ditolak(OutboxData item, Map<String, dynamic> payload, Map<String, dynamic> h) async {
@@ -135,6 +144,10 @@ class PemrosesHasilPush {
     if (item.jenis == JenisOutbox.pencatatan) {
       // Bila petugas sudah mengedit lagi (versi baru di outbox), biarkan tetap tertunda.
       if (await _masihAdaEditBaru(item)) return;
+      final lokal = await (_db.select(
+        _db.pencatatanLokal,
+      )..where((x) => x.id.equals(item.entitasId))).getSingleOrNull();
+      if (lokal?.pernahTerkirim ?? false) _perluSnapshot = true;
       await _tandaiPencatatan(item.entitasId, item.versi, StatusSync.ditolak, kode, pesan);
       return;
     }

@@ -5,10 +5,9 @@ Sistem digital untuk mengelola **jimpitan mingguan** dan **kas RT**.
 Petugas mencatat jimpitan dari rumah ke rumah menggunakan aplikasi Android yang memindai QR setiap rumah dan tetap bisa dipakai tanpa internet.
 Pengurus RT (Super Admin) memverifikasi hasilnya melalui Web Admin sebelum uang dicatat ke buku kas.
 
-> **Status proyek: Tahap 2 selesai — backend fondasi & operasional.**
-> Backend Laravel sudah berisi autentikasi, pengguna, rumah, zona, QR, periode, jadwal, absensi, pencatatan jimpitan,
-> dan sinkronisasi offline untuk Android, beserta tes otomatis. Verifikasi, kas, dan laporan dikerjakan di Tahap 5.
-> Web Admin dan aplikasi Android belum dibuat.
+> **Status proyek: semua tahap pengembangan selesai (v1.0-rc).**
+> Backend, Web Admin, aplikasi Android, dan skrip deploy STB sudah dibuat dan lulus tes otomatis.
+> Tersisa: build APK & uji di HP petugas, lalu pemasangan dan uji coba di STB (lihat "Langkah berikutnya").
 
 ---
 
@@ -43,10 +42,10 @@ jimpitan-rt/
 │   ├── 05-api-konvensi.md
 │   └── database/schema-draft.sql   # Draf skema PostgreSQL
 ├── apps/
-│   ├── backend/              # Laravel REST API (Tahap 1–2 ✅)
-│   ├── web-admin/            # React + TypeScript (belum dibuat)
-│   └── mobile/               # Flutter Android (belum dibuat)
-└── infra/                    # Konfigurasi server STB (belum dibuat)
+│   ├── backend/              # Laravel REST API
+│   ├── web-admin/            # React + TypeScript (Super Admin)
+│   └── mobile/               # Flutter Android (Petugas)
+└── infra/                    # Deploy STB: Nginx, systemd, backup, skrip
     ├── nginx/
     ├── backup/
     └── scripts/
@@ -78,7 +77,26 @@ jimpitan-rt/
 | Flutter SDK | stable terbaru |
 | Android SDK | API 26+ (target API terbaru) |
 
-Cara menjalankan backend ada di [`apps/backend/README.md`](apps/backend/README.md). Node.js dan Flutter baru diperlukan mulai Tahap 3 dan 4.
+Cara menjalankan setiap aplikasi ada di README masing-masing:
+[`apps/backend`](apps/backend/README.md) · [`apps/web-admin`](apps/web-admin/README.md) · [`apps/mobile`](apps/mobile/README.md) · [`infra`](infra/README.md).
+
+## Status pengujian
+
+| Bagian | Pemeriksaan otomatis |
+|--------|----------------------|
+| Backend | 118 tes fitur (PHPUnit + PostgreSQL), Pint |
+| Web Admin | ESLint, `tsc`, 39 tes Vitest, build; smoke test E2E Playwright terhadap backend asli |
+| Android | `flutter analyze` 0 issue, 72 tes (termasuk paritas aturan dengan PHP & DB terenkripsi); uji integrasi terhadap backend asli |
+| Infra | Siklus backup → restore → verifikasi diuji; `nginx -t`; `systemd-analyze verify` |
+
+CI GitHub Actions (`.github/workflows/ci.yml`) menjalankan semuanya dan **membuat APK** setiap push ke `main` (unduh dari tab *Actions* → artefak `apk-petugas`).
+
+## Langkah berikutnya (perlu tindakan pengurus)
+
+1. **APK:** unduh artefak `apk-petugas` dari GitHub Actions, uji di 1–2 HP petugas. Untuk rilis resmi, siapkan keystore (lihat `apps/mobile/README.md`).
+2. **STB:** ikuti `infra/README.md` (provisioning, SSD, Cloudflare Tunnel, backup).
+3. **Uji coba lapangan** satu minggu dengan 1–2 petugas sebelum dipakai penuh.
+4. Jawab pertanyaan terbuka yang tersisa di `docs/00-keputusan-dan-asumsi.md` §4 (T-03..T-07).
 
 ## Konvensi
 

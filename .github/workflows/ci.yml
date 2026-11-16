@@ -1,9 +1,10 @@
 # CI Jimpitan RT: tes backend (PostgreSQL), build & tes Web Admin, analisis & tes aplikasi Android.
 name: CI
 
-# SEMENTARA hanya manual (workflow_dispatch) sampai Web Admin & Android selesai;
-# pemicu push/pull_request diaktifkan kembali setelah keduanya lulus build & tes.
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -83,8 +84,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: dart run build_runner build --delete-conflicting-outputs
-        if: hashFiles('apps/mobile/build.yaml', 'apps/mobile/lib/**/*.g.dart') != ''
+      - name: Pastikan kode drift (*.g.dart) tidak usang
+        run: dart run build_runner build --delete-conflicting-outputs && git diff --exit-code -- lib
       - run: flutter analyze
       - run: flutter test
       - uses: actions/setup-java@v4

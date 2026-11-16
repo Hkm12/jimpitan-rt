@@ -1,0 +1,6567 @@
+[
+    {
+        "jenis": "saran",
+        "tagihan": 0,
+        "diterima": 0,
+        "hasil": "terkumpul"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 0,
+        "diterima": 500,
+        "hasil": "terkumpul"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 0,
+        "diterima": 1500,
+        "hasil": "terkumpul"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 0,
+        "diterima": 2000,
+        "hasil": "terkumpul"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 0,
+        "diterima": 3000,
+        "hasil": "terkumpul"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 0,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 1500,
+        "diterima": 0,
+        "hasil": "belum_bayar"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 1500,
+        "diterima": 500,
+        "hasil": "sebagian"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "hasil": "terkumpul"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "hasil": "terkumpul"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "hasil": "terkumpul"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 1500,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 2000,
+        "diterima": 0,
+        "hasil": "belum_bayar"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 0,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 2000,
+        "diterima": 500,
+        "hasil": "sebagian"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "hasil": "sebagian"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status terkumpul hanya jika nominal diterima minimal sebesar tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 1500,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "hasil": "terkumpul"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 2000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "saran",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "hasil": "terkumpul"
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "terkumpul",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {}
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi karena nominal diterima berbeda dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "sebagian",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status sebagian hanya jika nominal diterima lebih dari 0 dan kurang dari tagihan."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "belum_bayar",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "scan_qr",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": null,
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "  ",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ],
+            "catatan": [
+                "Catatan wajib diisi untuk pencatatan tanpa scan QR."
+            ]
+        }
+    },
+    {
+        "jenis": "periksa",
+        "status": "tidak_ada_penghuni",
+        "tagihan": 2000,
+        "diterima": 3000,
+        "metode": "manual",
+        "catatan": "Ada alasan",
+        "galat": {
+            "status": [
+                "Status belum bayar \/ tidak ada penghuni harus bernominal 0."
+            ]
+        }
+    }
+]

@@ -43,15 +43,12 @@ class HasilSinkron {
 /// Hanya satu putaran berjalan pada satu waktu; panggilan bersamaan menunggu putaran yang sama.
 class MesinSinkron {
   MesinSinkron({
-    required JimpitanApi api,
+    required this._api,
     required AppDatabase db,
-    Jam jam = const JamSistem(),
-    PembuatId pembuatId = const PembuatIdUuid(),
+    this._jam = const JamSistem(),
+    this._pembuatId = const PembuatIdUuid(),
     int maksItemPush = Konfigurasi.maksItemPush,
-  }) : _api = api,
-       _jam = jam,
-       _pembuatId = pembuatId,
-       _maksItem = maksItemPush,
+  }) : _maksItem = maksItemPush,
        outbox = OutboxRepository(db),
        meta = MetaSyncRepository(db),
        _db = db;
@@ -112,7 +109,7 @@ class MesinSinkron {
         rethrow;
       }
       final hasil = (respons['hasil'] as List? ?? const [])
-          .whereType<Map>()
+          .whereType<Map<dynamic, dynamic>>()
           .map((m) => Map<String, dynamic>.from(m))
           .toList();
       ringkasan.tambah(

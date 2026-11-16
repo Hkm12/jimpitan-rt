@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+}
+
+/* Angka tabel rata kanan dengan lebar digit seragam. */
+.angka {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ===== Mode cetak (label QR & laporan) ===== */
+.hanya-cetak {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .tanpa-cetak {
+    display: none !important;
+  }
+  .hanya-cetak {
+    display: block !important;
+  }
+  .area-cetak {
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+  .area-cetak table {
+    font-size: 10pt;
+  }
+  .area-cetak th,
+  .area-cetak td {
+    padding: 3px 6px !important;
+    border-color: #999 !important;
+  }
+  .area-cetak thead {
+    display: table-header-group;
+  }
+  .area-cetak tr {
+    break-inside: avoid;
+  }
+  .pisah-halaman {
+    break-before: page;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* Lembar label QR A4: 3 kolom, kartu tidak terpotong antarhalaman. */
+.lembar-label {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60mm, 1fr));
+  gap: 4mm;
+}
+.kartu-label {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+@media print {
+  .lembar-label {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm;
+  }
+  .kartu-label {
+    border: 1px dashed #666 !important;
+  }
+}

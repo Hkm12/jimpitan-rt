@@ -49,7 +49,8 @@ class PengaturanController extends Controller
         DB::transaction(function () use ($request) {
             foreach ($request->input('pengaturan') as $item) {
                 $lama = DaftarPengaturan::ambil($item['kunci']);
-                $nilai = $item['nilai'] ?? null;
+                // Kolom nilai NOT NULL: teks opsional yang dikosongkan disimpan sebagai string kosong.
+                $nilai = $item['nilai'] ?? (is_string(DaftarPengaturan::definisi()[$item['kunci']]['bawaan']) ? '' : null);
                 if ($lama === $nilai) {
                     continue;
                 }
