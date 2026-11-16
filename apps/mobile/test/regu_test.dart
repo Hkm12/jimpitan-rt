@@ -18,118 +18,8 @@ import 'package:jimpitan_petugas/features/regu/presentation/pengendali_polling.d
 import 'package:jimpitan_petugas/features/rumah/data/rumah_repository.dart';
 import 'package:jimpitan_petugas/features/rumah/domain/rumah_dengan_status.dart';
 
+import 'pendukung/data_regu.dart';
 import 'pendukung/palsu.dart';
-
-const _budi = {'id': 'pt-budi', 'kode_petugas': 'P001', 'nama': 'Budi'};
-const _siti = {'id': 'pt-siti', 'kode_petugas': 'P002', 'nama': 'Siti'};
-const _tugasSiti = '30000000-0000-4000-8000-000000000002';
-
-/// Bentuk respons `GET /mobile/tugas/{id}/regu` (PenentuRegu::ringkasan + tugas_saya_id),
-/// skenario ReguTest: Budi mencatat A-01 (2000), Siti A-02 (1000, sebagian), A-03 belum.
-Map<String, dynamic> responsRegu() => {
-  'regu': {
-    'nama': 'Blok A',
-    'periode': {'id': Uji.periode, 'kode': '2026-W47', 'status': 'dibuka'},
-    'tanggal_tugas': '2026-11-16',
-    'zona': {'id': Uji.zona, 'nama': 'Blok A', 'urutan': 1},
-    'status': 'berlangsung',
-  },
-  'ringkasan': {
-    'jumlah_rumah': 3,
-    'sudah_ditarik': 2,
-    'belum_ditarik': 1,
-    'total_tagihan': 4000,
-    'total_diterima': 3000,
-    'per_status': {'terkumpul': 1, 'sebagian': 1, 'belum_bayar': 0, 'tidak_ada_penghuni': 0},
-    'jumlah_konflik': 0,
-    'anggota_total': 2,
-    'anggota_sudah_absen': 2,
-    'anggota_sudah_serah': 0,
-    'anggota_diverifikasi': 0,
-  },
-  'anggota': [
-    {
-      'tugas_id': Uji.tugas,
-      'petugas': _budi,
-      'status_tugas': 'berlangsung',
-      'absensi': {'status': 'masuk', 'waktu_masuk': '2026-11-16T19:00:00+07:00', 'waktu_pulang': null},
-      'jumlah_rumah': 1,
-      'total_diterima': 2000,
-      'jumlah_konflik': 0,
-      'uang_diserahkan': null,
-      'diserahkan_at': null,
-    },
-    {
-      'tugas_id': _tugasSiti,
-      'petugas': _siti,
-      'status_tugas': 'diserahkan',
-      'absensi': {
-        'status': 'selesai',
-        'waktu_masuk': '2026-11-16T19:00:00+07:00',
-        'waktu_pulang': '2026-11-16T21:00:00+07:00',
-      },
-      'jumlah_rumah': 1,
-      'total_diterima': 1000,
-      'jumlah_konflik': 0,
-      'uang_diserahkan': 1000,
-      'diserahkan_at': '2026-11-16T21:05:00+07:00',
-    },
-  ],
-  'rumah': [
-    {
-      'rumah_id': Uji.rumahA,
-      'kode_rumah': 'A-01',
-      'alamat': 'Jl. Mawar 1',
-      'nama_kepala_keluarga': 'Pak Ahmad',
-      'nominal_default': 2000,
-      'status_hunian': 'dihuni',
-      'sudah_ditarik': true,
-      'ada_konflik': false,
-      'pencatatan': {
-        'id': 'p-budi-1',
-        'status': 'terkumpul',
-        'nominal_tagihan': 2000,
-        'nominal_diterima': 2000,
-        'metode_input': 'scan_qr',
-        'dicatat_at': '2026-11-16T19:30:00+07:00',
-        'petugas': _budi,
-      },
-    },
-    {
-      'rumah_id': Uji.rumahB,
-      'kode_rumah': 'A-02',
-      'alamat': null,
-      'nama_kepala_keluarga': 'Bu Sri',
-      'nominal_default': 2000,
-      'status_hunian': 'dihuni',
-      'sudah_ditarik': true,
-      'ada_konflik': false,
-      'pencatatan': {
-        'id': 'p-siti-1',
-        'status': 'sebagian',
-        'nominal_tagihan': 2000,
-        'nominal_diterima': 1000,
-        'metode_input': 'manual',
-        'dicatat_at': '2026-11-16T19:40:00+07:00',
-        'petugas': _siti,
-      },
-    },
-    {
-      'rumah_id': 'r-a03',
-      'kode_rumah': 'A-03',
-      'alamat': null,
-      'nama_kepala_keluarga': null,
-      'nominal_default': 2000,
-      'status_hunian': 'kosong',
-      'sudah_ditarik': false,
-      'ada_konflik': false,
-      'pencatatan': null,
-    },
-  ],
-  'setoran': <Object>[],
-  'waktu_server': '2026-11-16T20:00:00+07:00',
-  'tugas_saya_id': Uji.tugas,
-};
 
 PencatatanLokalData lokal(
   String id,
@@ -214,12 +104,7 @@ void main() {
           lokal('p-budi-3', 'r-luar', diterima: 3000),
         ],
         rumahLokal: {
-          'r-luar': const RumahLokalData(
-            id: 'r-luar',
-            kodeRumah: 'B-09',
-            nominalDefault: 3000,
-            statusHunian: 'dihuni',
-          ),
+          'r-luar': const RumahLokalData(id: 'r-luar', kodeRumah: 'B-09', nominalDefault: 3000, statusHunian: 'dihuni'),
         },
       );
       expect(g.anggotaSaya!.totalDiterima, 3000);
@@ -230,9 +115,8 @@ void main() {
     });
 
     test('rumah yang sudah ditarik anggota lain tetapi juga dicatat sendiri ditandai konflik', () {
-      final g = RingkasanRegu.dariJson(
-        responsRegu(),
-      ).gabungLokal([lokal('p-budi-1', Uji.rumahA), lokal('p-budi-x', Uji.rumahB, statusSync: StatusSync.tertunda)]);
+      final g = RingkasanRegu.dariJson(responsRegu())
+          .gabungLokal([lokal('p-budi-1', Uji.rumahA), lokal('p-budi-x', Uji.rumahB, statusSync: StatusSync.tertunda)]);
       final a02 = g.rumah.firstWhere((r) => r.kodeRumah == 'A-02');
       expect(a02.adaKonflik, isTrue);
       expect(a02.pencatatan!.petugas.nama, 'Siti', reason: 'pencatat yang diakui server tetap ditampilkan');
@@ -303,7 +187,7 @@ void main() {
     test('cache per tugas & ikut dibersihkan saat ganti akun', () async {
       api.saatRegu = (_) async => responsRegu();
       await repo.muat(Uji.tugas);
-      expect(await repo.bacaCache(_tugasSiti), isNull);
+      expect(await repo.bacaCache(tugasSitiUji), isNull);
       await db.kosongkanSemua();
       expect(await repo.bacaCache(Uji.tugas), isNull);
     });
@@ -327,8 +211,10 @@ void main() {
       expect(lok.pencatatanSaya, hasLength(1));
       expect(lok.rumah.keys, [Uji.rumahB]);
       final g = cache.gabungLokal(lok.pencatatanSaya, rumahLokal: lok.rumah);
-      // A-02 milik Siti di server + catatan lokal sendiri → konflik; total sendiri = 2000 (lokal).
-      expect(g.anggotaSaya!.totalDiterima, 2000);
+      // A-02 milik Siti di server + catatan lokal sendiri (tertunda) → konflik. Total sendiri =
+      // 2000 lokal + 2000 A-01 yang hanya dikenal server.
+      expect(g.anggotaSaya!.totalDiterima, 4000);
+      expect(g.anggotaSaya!.adaTertunda, isTrue);
       expect(g.rumah.firstWhere((r) => r.kodeRumah == 'A-02').adaKonflik, isTrue);
     });
   });

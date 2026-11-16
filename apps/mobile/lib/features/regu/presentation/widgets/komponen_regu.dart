@@ -174,7 +174,10 @@ class _BarisAnggota extends StatelessWidget {
         ? ('Belum absen', skema.outline)
         : a.sudahPulang
         ? ('Pulang ${Format.jamWib(a.absensi!.waktuPulang!)}', skema.primary)
-        : ('Masuk ${a.absensi!.waktuMasuk == null ? '' : Format.jamWib(a.absensi!.waktuMasuk!)}'.trim(), skema.secondary);
+        : (
+            'Masuk ${a.absensi!.waktuMasuk == null ? '' : Format.jamWib(a.absensi!.waktuMasuk!)}'.trim(),
+            skema.secondary,
+          );
     final serah = switch (a.statusTugas) {
       StatusTugas.diserahkan => ('Sudah serah', skema.tertiary),
       StatusTugas.diverifikasi => ('Diverifikasi', skema.primary),
@@ -233,7 +236,9 @@ class BarisRumahRegu extends StatelessWidget {
     final skema = Theme.of(context).colorScheme;
     final p = r.pencatatan;
     final saya = p != null && p.petugas.id == tugasSayaPetugasId;
-    final warna = r.adaKonflik ? skema.error : (r.sudahDitarik ? (saya ? skema.primary : skema.secondary) : skema.outline);
+    final warna = r.adaKonflik
+        ? skema.error
+        : (r.sudahDitarik ? (saya ? skema.primary : skema.secondary) : skema.outline);
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

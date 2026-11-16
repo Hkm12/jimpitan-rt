@@ -141,9 +141,9 @@ class _KartuJadwalState extends ConsumerState<KartuJadwal> {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute<void>(builder: (_) => ReguScreen(tugasId: k.tugas!.id))),
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .push(MaterialPageRoute<void>(builder: (_) => ReguScreen(tugasId: k.tugas!.id))),
                   icon: const Icon(Icons.groups),
                   label: const Text('Regu Saya'),
                 ),

@@ -10,7 +10,7 @@ import 'package:jimpitan_petugas/core/providers.dart';
 import 'package:jimpitan_petugas/features/regu/presentation/screens/regu_screen.dart';
 
 import 'pendukung/palsu.dart';
-import 'regu_test.dart' show responsRegu;
+import 'pendukung/data_regu.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('id_ID'));
@@ -55,16 +55,20 @@ void main() {
     expect(find.text('Budi (Anda)'), findsOneWidget);
     expect(find.text('2 dari 3 rumah sudah ditarik'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.textContaining('Belum ditarik ('), 300);
+    await tester.scrollUntilVisible(
+      find.textContaining('Belum ditarik ('),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.textContaining('Belum ditarik ('));
     await tester.pump();
-    await tester.scrollUntilVisible(find.textContaining('A-03'), 300);
+    await tester.scrollUntilVisible(find.textContaining('A-03'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('A-03'), findsOneWidget);
     expect(find.textContaining('A-02'), findsNothing);
 
     await tester.tap(find.textContaining('Sudah ditarik ('));
     await tester.pump();
-    await tester.scrollUntilVisible(find.text('Ditarik oleh Siti'), 300);
+    await tester.scrollUntilVisible(find.text('Ditarik oleh Siti'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Ditarik oleh Siti'), findsOneWidget);
     expect(find.text('Ditarik oleh Anda'), findsOneWidget);
 
@@ -89,7 +93,11 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tunggu(tester);
     expect(jumlahRegu(api), saatLatar + 1);
-    await tester.scrollUntilVisible(find.textContaining('Offline — data regu terakhir pukul'), -300);
+    await tester.scrollUntilVisible(
+      find.textContaining('Offline — data regu terakhir pukul'),
+      -300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('Offline — data regu terakhir pukul'), findsOneWidget);
 
     // Layar ditutup → timer berhenti (test gagal bila ada timer tertinggal).

@@ -92,9 +92,8 @@ class _BagianTotalReguState extends ConsumerState<BagianTotalRegu> {
         ],
         const SizedBox(height: 8),
         OutlinedButton.icon(
-          onPressed: () => Navigator.of(
-            context,
-          ).push(MaterialPageRoute<void>(builder: (_) => ReguScreen(tugasId: widget.tugasId))),
+          onPressed: () =>
+              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReguScreen(tugasId: widget.tugasId))),
           icon: const Icon(Icons.groups),
           label: const Text('Buka Regu Saya (rumah & pencatat)'),
         ),

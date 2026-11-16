@@ -12,11 +12,7 @@ import '../config/konfigurasi.dart';
 /// - Offline tidak perlu dicek di sini: galat jaringan ditangani mesin sinkron (data tetap di
 ///   outbox dan dikirim oleh pemicu lain saat jaringan kembali).
 class PemicuPushSegera {
-  PemicuPushSegera({
-    required this._jalankan,
-    required this._putaranBerjalan,
-    this.jeda = Konfigurasi.jedaPushSegera,
-  });
+  PemicuPushSegera({required this._jalankan, required this._putaranBerjalan, this.jeda = Konfigurasi.jedaPushSegera});
 
   final Future<void> Function() _jalankan;
   final Future<Object?>? Function() _putaranBerjalan;

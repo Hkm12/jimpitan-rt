@@ -14,7 +14,8 @@ terenkripsi, jaringan hanya dipakai untuk sinkronisasi. **Tanpa GPS/lokasi sama 
 | AP-06 Daftar rumah (cari, filter zona, penanda) | `lib/features/rumah` |
 | AP-07 Riwayat pencatatan + status sinkron | `lib/features/riwayat` |
 | AP-08 Rekap & serahkan tugas | `lib/features/rekap_tugas` |
-| AP-09 Sinkronisasi (outbox, push, pull) | `lib/core/sync`, `lib/features/sinkronisasi` |
+| AP-09 Sinkronisasi (outbox, push, pull, push segera) | `lib/core/sync`, `lib/features/sinkronisasi` |
+| Regu Saya: total regu, anggota, rumah sudah/belum ditarik & pencatatnya (K-34–K-36) | `lib/features/regu` |
 
 ## Struktur
 
@@ -95,6 +96,51 @@ eksplisit (`tools:node="remove"`). Plugin tetap menggabungkan izin teknis non-se
 (`ACCESS_NETWORK_STATE` dari connectivity_plus; `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`,
 `FOREGROUND_SERVICE` dari WorkManager) — periksa `aapt dump permissions` setelah build.
 
+## Fitur regu (K-34, K-35, K-36, A-108–A-110)
+
+Regu = semua petugas pada **periode + tanggal + zona** yang sama; tiap petugas tetap login dengan
+akunnya sendiri.
+
+- **Layar "Regu Saya"** (`features/regu/presentation/screens/regu_screen.dart`) — dibuka dari tombol
+  "Regu Saya" di kartu jadwal beranda dan dari layar rekap tugas. Isi: nama regu, tanggal, status
+  (`berlangsung` / `siap_disetor` / `sudah_disetor` / `tanpa_anggota`), kartu besar **total uang
+  regu** + uang saya, progres rumah sudah/belum ditarik, daftar anggota (jumlah rumah, total, absen,
+  serah), daftar rumah dengan filter **Semua / Belum ditarik / Sudah ditarik** (+ cari, termasuk
+  nama pencatat), tiap baris menampilkan "Ditarik oleh …" & nominal, konflik ditandai merah.
+- **"Realtime" = polling** (A-108): `GET /mobile/tugas/{id}/regu` tiap 15 detik
+  (`Konfigurasi.selangPollingRegu`) **hanya selama layar terbuka dan aplikasi di depan**
+  (`PengendaliPolling` + `AppLifecycleListener`; berhenti saat latar/ditutup, tidak bertumpuk).
+  Tombol segarkan / tarik-untuk-segarkan, label "Diperbarui HH:mm:ss".
+- **Offline**: respons terakhir per tugas disimpan di tabel `regu_cache` (database SQLCipher). Bila
+  galat jaringan/5xx, layar memakai cache dengan penanda "Offline — data regu terakhir pukul …".
+  404 (tugas bukan milik sendiri) tidak memakai cache.
+- **Total sendiri selalu akurat**: data server/cache digabung dengan pencatatan lokal milik sendiri
+  (`RingkasanRegu.gabungLokal`): pencatatan lokal (termasuk yang belum terkirim/hasil edit)
+  menggantikan versi server; total regu = total server − total saya di server + total saya di HP.
+  Rumah yang ditarik anggota lain tetapi juga dicatat sendiri ditandai konflik.
+- **Rekap & serahkan** (`DetailRekapScreen`): kartu **Uang saya** angka besar (dari HP, bisa offline),
+  jumlah rumah & per status, lalu bagian **Total Regu** (online/cache) dengan rincian per anggota
+  — layar ini yang ditunjukkan ke bendahara. Isian "Uang diserahkan" otomatis = total sendiri
+  (mengikuti total terbaru sampai petugas mengubahnya; catatan wajib bila berbeda).
+- **Push segera** (`core/sync/pemicu_push_segera.dart`): setelah pencatatan disimpan/diubah, sinkron
+  dipicu dengan debounce 1,5 detik; bila sinkron lain sedang berjalan, ditunggu lalu dijalankan satu
+  putaran baru (tidak dobel). Offline → data tetap di outbox.
+- **Daftar rumah & form**: pull kini membawa `petugas_kode`/`petugas_nama` untuk pencatatan petugas
+  lain (tanpa nominal) → daftar rumah menampilkan "Ditarik oleh <nama>", dan konfirmasi sebelum
+  mencatat rumah tersebut menyebut nama pencatatnya.
+
+## Skema database lokal
+
+`AppDatabase.schemaVersion = 3`. Migrasi **hanya menambah** kolom/tabel (outbox tidak pernah dihapus):
+
+| Versi | Perubahan |
+|-------|-----------|
+| 1 | Tabel awal: `meta_sync`, `zona_lokal`, `rumah_lokal`, `qr_lokal`, `periode_lokal`, `jadwal_lokal`, `tugas_lokal`, `absensi_lokal`, `pencatatan_lokal`, `outbox` |
+| 2 | `tugas_lokal.keputusan_verifikasi`, `tugas_lokal.catatan_verifikasi` |
+| 3 | `pencatatan_lokal.petugas_kode`, `pencatatan_lokal.petugas_nama` (pencatat milik petugas lain); tabel `regu_cache(tugas_id PK, isi JSON, diambil_at)` |
+
+Diuji di `test/regu_test.dart` (DB v2 dengan outbox → dibuka v3: kolom/tabel baru ada, outbox utuh).
+
 ## Arsitektur sinkronisasi (docs/05 §6)
 
 ```
@@ -128,7 +174,7 @@ UI ──baca/tulis──▶ SQLite (SQLCipher) ──▶ outbox ──push─�
 - **Absensi**: online lebih dulu (`POST /absensi/masuk|pulang` dengan `id` lokal); bila galat
   jaringan atau 5xx (termasuk 503 `JAM_SERVER_BELUM_SINKRON`) → outbox "tertunda". Absen masuk
   wajib sebelum mencatat (A-43).
-- **Pemicu**: saat halaman utama dibuka, aplikasi kembali ke depan, jaringan tersedia lagi
+- **Pemicu**: push segera (debounce 1,5 dtk) setelah pencatatan disimpan/diubah, saat halaman utama dibuka, aplikasi kembali ke depan, jaringan tersedia lagi
   (connectivity_plus), tiap 5 menit selama terbuka, tombol "Sinkron sekarang" (mengabaikan
   backoff), dan WorkManager periodik 15 menit di latar belakang (`core/sync/sinkron_latar.dart`).
 - **Sesi**: 401 di tengah jalan → token dihapus, kembali ke login, **outbox tetap**. Login akun
@@ -139,7 +185,7 @@ UI ──baca/tulis──▶ SQLite (SQLCipher) ──▶ outbox ──push─�
 
 ```bash
 flutter test                        # unit + widget (DB in-memory, API palsu)
-API_BASE_URL_INTEGRASI=http://127.0.0.1:8100/api/v1 flutter test test/integrasi
+API_BASE_URL_INTEGRASI=http://127.0.0.1:8100/api/v1 flutter test -j 1 test/integrasi
 ```
 
 - `test/aturan_pencatatan_test.dart` membandingkan aturan status/catatan dengan **output kode PHP
@@ -149,6 +195,14 @@ API_BASE_URL_INTEGRASI=http://127.0.0.1:8100/api/v1 flutter test test/integrasi
 - Uji integrasi (opsional, dilewati bila env tidak di-set) menjalankan login → pull → absen masuk →
   pencatatan + push (+ edit & kirim ulang = duplikat) → rekap server = rekap lokal. Uji ini
   **mengubah data** server (pakai database dev dengan `DataContohSeeder`; default akun `petugas2`).
+- `test/integrasi/regu_backend_test.dart`: dua HP (petugas1 & petugas2) dalam satu regu mencatat →
+  `/tugas/{id}/regu` menunjukkan total & pencatat yang benar, pull membawa nama pencatat, tugas orang
+  lain 404, cache dipakai saat server tak terjangkau. Prasyarat: jadwal hari ini kedua petugas diberi
+  `zona_id` yang sama (`PUT /admin/jadwal/{id}`). Jalankan serial (`-j 1`): login dibatasi
+  rate limit server.
+- `test/regu_test.dart` & `test/regu_screen_test.dart`: parsing respons regu, penggabungan total
+  lokal+server, cache offline, migrasi v2→v3, debounce push segera, polling (berhenti di latar &
+  saat layar ditutup), filter rumah.
 
 ## Sisa pekerjaan & keterbatasan (jujur)
 
@@ -164,12 +218,14 @@ API_BASE_URL_INTEGRASI=http://127.0.0.1:8100/api/v1 flutter test test/integrasi
 3. **WorkManager** (sinkron latar belakang) belum diuji di perangkat; isolate latar membuka DB
    sendiri (WAL + busy_timeout). Bila bermasalah, cukup hapus pemanggilan
    `PenjadwalSinkronWorkmanager().mulai()` di `main.dart` — sinkron latar depan tetap jalan.
-4. **Alasan penolakan tugas** dari Admin tidak tersedia di data pull (`TugasResource` tidak memuat
-   catatan verifikasi), sehingga layar rekap hanya menampilkan status "ditolak". Perlu tambahan
-   field di backend.
+4. Layar regu belum diuji di perangkat nyata dengan banyak rumah (daftar memakai `ListView.builder`;
+   respons regu dikirim utuh tiap 15 detik — untuk ±100 rumah ukurannya puluhan KB).
 5. Bila jam HP meleset > 24 jam dari server, `offset_server_ms` melebihi batas validasi server
    (`between:-86400000,86400000`) dan absensi offline akan `ditolak`.
 6. Belum ada kunci aplikasi PIN/biometrik (opsional di AP-01), ikon/nama aplikasi masih bawaan
    Flutter, dan belum ada pemeriksaan `/mobile/versi` sebelum login (versi dicek saat login).
-7. Penolakan batch-level (mis. 422 karena format item rusak) membuat seluruh batch diulang dengan
+7. Layar regu memakai polling (bukan WebSocket, A-108): perubahan anggota lain terlihat paling lambat
+   ±15 detik + jeda push HP mereka. Data anggota lain hanya sebaru sinkron terakhir mereka; bila HP
+   anggota offline, pencatatannya baru tampil setelah HP itu online.
+8. Penolakan batch-level (mis. 422 karena format item rusak) membuat seluruh batch diulang dengan
    backoff; payload dibuat aplikasi sendiri sehingga kasus ini seharusnya tidak terjadi.

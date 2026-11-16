@@ -39,7 +39,8 @@ class RumahRepository {
               : saya != null
               ? StatusCatatRumah.sudahSaya
               : StatusCatatRumah.sudahLain;
-          final lain = daftar.where((p) => !p.milikSaya && p.statusData == StatusData.aktif).firstOrNull ??
+          final lain =
+              daftar.where((p) => !p.milikSaya && p.statusData == StatusData.aktif).firstOrNull ??
               daftar.where((p) => !p.milikSaya).firstOrNull;
           return RumahDenganStatus(
             rumah: r,

@@ -374,10 +374,7 @@ class RingkasanRegu {
   ///
   /// [rumahLokal] dipakai untuk rumah yang dicatat sendiri tetapi belum ada di daftar regu
   /// (mis. rumah di luar zona, A-110).
-  RingkasanRegu gabungLokal(
-    List<PencatatanLokalData> milikSaya, {
-    Map<String, RumahLokalData> rumahLokal = const {},
-  }) {
+  RingkasanRegu gabungLokal(List<PencatatanLokalData> milikSaya, {Map<String, RumahLokalData> rumahLokal = const {}}) {
     final saya = anggotaSaya;
     if (saya == null) return this;
 
@@ -393,7 +390,8 @@ class RingkasanRegu {
       sudahAda.add(r.rumahId);
       final lokal = aktifPerRumah[r.rumahId];
       final pServer = r.pencatatan;
-      final milikSayaDiServer = pServer != null && (idSaya.contains(pServer.id) || pServer.petugas.id == saya.petugas.id);
+      final milikSayaDiServer =
+          pServer != null && (idSaya.contains(pServer.id) || pServer.petugas.id == saya.petugas.id);
       if (lokal == null) {
         if (pServer != null && milikSayaDiServer && idLokal.contains(pServer.id)) {
           // Di HP pencatatan ini sudah tidak aktif (mis. dibatalkan/konflik) — server menyusul.
@@ -454,12 +452,14 @@ class RingkasanRegu {
         .map((r) => r.pencatatan)
         .whereType<PencatatanRegu>()
         .where((p) => p.petugas.id == saya.petugas.id)
-        .fold(0, (a, p) => a + p.nominalTagihan);
+        .fold<int>(0, (a, p) => a + p.nominalTagihan);
 
     final totalSaya =
-        aktif.fold(0, (a, p) => a + (p.nominalDiterima ?? 0)) + serverSaja.fold(0, (a, p) => a + p.nominalDiterima);
+        aktif.fold<int>(0, (a, p) => a + (p.nominalDiterima ?? 0)) +
+        serverSaja.fold<int>(0, (a, p) => a + p.nominalDiterima);
     final tagihanSaya =
-        aktif.fold(0, (a, p) => a + (p.nominalTagihan ?? 0)) + serverSaja.fold(0, (a, p) => a + p.nominalTagihan);
+        aktif.fold<int>(0, (a, p) => a + (p.nominalTagihan ?? 0)) +
+        serverSaja.fold<int>(0, (a, p) => a + p.nominalTagihan);
     final jumlahSaya = aktif.length + serverSaja.length;
     final konflikSaya = idLokal.isEmpty
         ? saya.jumlahKonflik
@@ -471,7 +471,12 @@ class RingkasanRegu {
       anggota: [
         for (final a in anggota)
           a.tugasId == tugasSayaId
-              ? a.salin(jumlahRumah: jumlahSaya, totalDiterima: totalSaya, jumlahKonflik: konflikSaya, adaTertunda: tertunda)
+              ? a.salin(
+                  jumlahRumah: jumlahSaya,
+                  totalDiterima: totalSaya,
+                  jumlahKonflik: konflikSaya,
+                  adaTertunda: tertunda,
+                )
               : a,
       ],
       rumah: baris,
