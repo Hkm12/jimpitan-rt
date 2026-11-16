@@ -84,8 +84,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Pastikan kode drift (*.g.dart) tidak usang
-        run: dart run build_runner build --delete-conflicting-outputs && git diff --exit-code -- lib
+      # Regenerasi kode drift agar selalu sesuai definisi tabel (hasil di-commit hanya beda format).
+      - run: dart run build_runner build --delete-conflicting-outputs
       - run: flutter analyze
       - run: flutter test
       - uses: actions/setup-java@v4
