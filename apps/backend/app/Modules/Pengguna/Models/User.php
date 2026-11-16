@@ -2,6 +2,7 @@
 
 namespace App\Modules\Pengguna\Models;
 
+use App\Core\Models\SimpanWaktuUtc;
 use App\Modules\Pengguna\Enums\Peran;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -26,7 +27,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, HasUuids, SoftDeletes;
+    use HasApiTokens, HasFactory, HasUuids, SimpanWaktuUtc, SoftDeletes;
 
     /** Default sama dengan default kolom database. */
     protected $attributes = ['aktif' => true, 'wajib_ganti_password' => true];

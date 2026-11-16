@@ -1,0 +1,228 @@
+<?php
+
+namespace App\Modules\Jimpitan\Actions;
+
+use App\Core\Exceptions\AturanBisnisException;
+use App\Core\Support\WaktuServer;
+use App\Modules\Absensi\Models\AbsensiPetugas;
+use App\Modules\Jadwal\Enums\StatusTugas;
+use App\Modules\Jadwal\Models\TugasPetugas;
+use App\Modules\Jimpitan\Enums\MetodeInput;
+use App\Modules\Jimpitan\Enums\StatusData;
+use App\Modules\Jimpitan\Enums\StatusPencatatan;
+use App\Modules\Jimpitan\Models\PencatatanJimpitan;
+use App\Modules\Jimpitan\Support\AturanPencatatan;
+use App\Modules\Pengguna\Models\Perangkat;
+use App\Modules\Pengguna\Models\Petugas;
+use App\Modules\QrRumah\Enums\StatusQr;
+use App\Modules\QrRumah\Models\QrRumah;
+use App\Modules\Rumah\Enums\StatusHunian;
+use App\Modules\Rumah\Models\RiwayatNominalRumah;
+use App\Modules\Rumah\Models\Rumah;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Menerima satu pencatatan dari perangkat (push sinkronisasi) secara idempoten.
+ *
+ * Hasil:
+ *  - diterima : baru disimpan / versi lebih baru diperbarui
+ *  - duplikat : sudah pernah diterima dengan versi yang sama atau lebih baru (aman dikirim ulang)
+ *  - konflik  : rumah sudah punya pencatatan aktif lain pada periode ini → disimpan sebagai konflik (A-24)
+ * Pelanggaran aturan dilempar sebagai AturanBisnisException (→ hasil "ditolak").
+ * Harus dipanggil di dalam transaksi database.
+ */
+final class TerimaPencatatanAction
+{
+    public const DITERIMA = 'diterima';
+
+    public const DUPLIKAT = 'duplikat';
+
+    public const KONFLIK = 'konflik';
+
+    /**
+     * @param  array<string, mixed>  $data  sudah lolos validasi format
+     * @return array{hasil: string, pencatatan: PencatatanJimpitan, info?: array<string, mixed>}
+     */
+    public function __invoke(string $id, int $versi, array $data, Petugas $petugas, ?Perangkat $perangkat, ?string $batchId): array
+    {
+        $tugas = TugasPetugas::query()->with(['periode', 'jadwal'])->lockForUpdate()->find($data['tugas_id']);
+        if ($tugas === null || $tugas->petugas_id !== $petugas->id) {
+            throw new AturanBisnisException('TUGAS_TIDAK_VALID', 'Tugas tidak ditemukan untuk petugas ini.');
+        }
+
+        $ada = PencatatanJimpitan::query()->lockForUpdate()->find($id);
+        if ($ada !== null) {
+            if ($ada->petugas_id !== $petugas->id) {
+                throw new AturanBisnisException('ID_SUDAH_DIPAKAI', 'ID pencatatan sudah dipakai data lain.');
+            }
+            if ($versi <= $ada->versi) {
+                return ['hasil' => self::DUPLIKAT, 'pencatatan' => $ada];
+            }
+            if ($ada->status_data === StatusData::Dibatalkan) {
+                throw new AturanBisnisException('PENCATATAN_DIBATALKAN', 'Pencatatan ini sudah dibatalkan Admin dan tidak dapat diubah.');
+            }
+            if ($ada->rumah_id !== $data['rumah_id'] || $ada->tugas_id !== $data['tugas_id']) {
+                throw new AturanBisnisException('PERUBAHAN_TIDAK_DIIZINKAN', 'Rumah atau tugas pada pencatatan tidak boleh diubah. Batalkan dan buat pencatatan baru.');
+            }
+        }
+
+        $this->pastikanTugasTerbuka($tugas);
+
+        $rumah = Rumah::withTrashed()->find($data['rumah_id']);
+        if ($rumah === null || $rumah->trashed()) {
+            throw new AturanBisnisException('RUMAH_TIDAK_DITEMUKAN', 'Rumah tidak ditemukan atau sudah dihapus.');
+        }
+        if ($rumah->status_hunian === StatusHunian::TidakAktif) {
+            throw new AturanBisnisException('RUMAH_TIDAK_AKTIF', "Rumah {$rumah->kode_rumah} berstatus tidak aktif.");
+        }
+
+        $status = StatusPencatatan::from($data['status']);
+        $metode = MetodeInput::from($data['metode_input']);
+        $dicatatAt = CarbonImmutable::parse($data['dicatat_at_perangkat'])->utc();
+        $qr = $metode === MetodeInput::ScanQr ? $this->qrValid($data['qr_token'] ?? null, $rumah, $dicatatAt) : null;
+
+        $tagihan = (int) $data['nominal_tagihan'];
+        $this->pastikanTagihanSah($tagihan, $rumah, $tugas);
+
+        $galat = AturanPencatatan::periksa($status, $tagihan, (int) $data['nominal_diterima'], $metode, $data['catatan'] ?? null);
+        if ($galat !== []) {
+            throw new AturanBisnisException('VALIDASI_GAGAL', collect($galat)->flatten()->first(), 422, $galat);
+        }
+
+        $nilai = [
+            'nominal_tagihan' => $tagihan,
+            'nominal_diterima' => (int) $data['nominal_diterima'],
+            'status' => $status,
+            'metode_input' => $metode,
+            'qr_rumah_id' => $qr?->id,
+            'catatan' => blank($data['catatan'] ?? null) ? null : trim($data['catatan']),
+            'dicatat_at_perangkat' => $dicatatAt,
+            'versi' => $versi,
+            'perangkat_id' => $perangkat?->id,
+            'sync_batch_id' => $batchId,
+        ];
+
+        if ($ada !== null) {
+            $ada->fill($nilai)->save();
+
+            return ['hasil' => self::DITERIMA, 'pencatatan' => $ada];
+        }
+
+        return $this->simpanBaru($id, $nilai, $tugas, $rumah, $petugas);
+    }
+
+    /**
+     * @param  array<string, mixed>  $nilai
+     * @return array{hasil: string, pencatatan: PencatatanJimpitan, info?: array<string, mixed>}
+     */
+    private function simpanBaru(string $id, array $nilai, TugasPetugas $tugas, Rumah $rumah, Petugas $petugas): array
+    {
+        $atribut = $nilai + [
+            'id' => $id,
+            'periode_id' => $tugas->periode_id,
+            'rumah_id' => $rumah->id,
+            'tugas_id' => $tugas->id,
+            'petugas_id' => $petugas->id,
+            'diterima_server_at' => now(),
+        ];
+
+        $aktifLain = $this->pencatatanAktifLain($tugas->periode_id, $rumah->id);
+        if ($aktifLain === null) {
+            try {
+                // Savepoint: jika bentrok dengan transaksi lain, simpan sebagai konflik.
+                $baru = DB::transaction(fn () => PencatatanJimpitan::create($atribut + ['status_data' => StatusData::Aktif]));
+
+                return ['hasil' => self::DITERIMA, 'pencatatan' => $baru];
+            } catch (UniqueConstraintViolationException) {
+                $aktifLain = $this->pencatatanAktifLain($tugas->periode_id, $rumah->id);
+            }
+        }
+
+        $baru = PencatatanJimpitan::create($atribut + ['status_data' => StatusData::Konflik]);
+
+        return [
+            'hasil' => self::KONFLIK,
+            'pencatatan' => $baru,
+            'info' => [
+                'kode_rumah' => $rumah->kode_rumah,
+                'sudah_dicatat_oleh' => $aktifLain?->petugas?->kode_petugas,
+                'pencatatan_aktif_id' => $aktifLain?->id,
+            ],
+        ];
+    }
+
+    private function pencatatanAktifLain(string $periodeId, string $rumahId): ?PencatatanJimpitan
+    {
+        return PencatatanJimpitan::query()->with('petugas')
+            ->where('periode_id', $periodeId)
+            ->where('rumah_id', $rumahId)
+            ->where('status_data', StatusData::Aktif->value)
+            ->first();
+    }
+
+    private function pastikanTugasTerbuka(TugasPetugas $tugas): void
+    {
+        if ($tugas->status === StatusTugas::Dibatalkan) {
+            throw new AturanBisnisException('TUGAS_DIBATALKAN', 'Jadwal/tugas ini sudah dibatalkan Admin.');
+        }
+        if (! $tugas->status->bisaDiubahPetugas()) {
+            throw new AturanBisnisException('TUGAS_TERKUNCI', 'Tugas sudah diserahkan sehingga pencatatan terkunci.');
+        }
+        if (! $tugas->periode->dibuka()) {
+            throw new AturanBisnisException('PERIODE_DITUTUP', "Periode {$tugas->periode->kode} sudah ditutup.");
+        }
+        // A-43: wajib absen masuk sebelum mencatat.
+        if (! AbsensiPetugas::query()->where('jadwal_id', $tugas->jadwal_id)->exists()) {
+            throw new AturanBisnisException('ABSEN_MASUK_DIPERLUKAN', 'Lakukan absen masuk sebelum mencatat jimpitan.');
+        }
+    }
+
+    /**
+     * QR harus milik rumah ini dan masih aktif — atau baru dicabut SETELAH dipindai (petugas offline).
+     */
+    private function qrValid(?string $isiQr, Rumah $rumah, CarbonImmutable $dicatatAt): QrRumah
+    {
+        $prefix = (string) config('jimpitan.qr.prefix');
+        if ($isiQr === null || ! str_starts_with($isiQr, $prefix)) {
+            throw new AturanBisnisException('QR_TIDAK_VALID', 'Format QR tidak dikenal.');
+        }
+
+        $qr = QrRumah::query()->where('token', substr($isiQr, strlen($prefix)))->first();
+        if ($qr === null || $qr->rumah_id !== $rumah->id) {
+            throw new AturanBisnisException('QR_TIDAK_VALID', "QR tidak cocok dengan rumah {$rumah->kode_rumah}.");
+        }
+        if ($qr->status === StatusQr::Dicabut && $qr->dicabut_at->lte($dicatatAt)) {
+            throw new AturanBisnisException('QR_DICABUT', "QR rumah {$rumah->kode_rumah} sudah dicabut. Gunakan QR terbaru atau input manual.");
+        }
+
+        return $qr;
+    }
+
+    /**
+     * A-87: tagihan dari perangkat harus sama dengan nominal default rumah yang berlaku,
+     * atau nominal yang berlaku sebelum/selama periode (bila Admin mengubahnya saat petugas offline).
+     */
+    private function pastikanTagihanSah(int $tagihan, Rumah $rumah, TugasPetugas $tugas): void
+    {
+        if ($tagihan === $rumah->nominal_default) {
+            return;
+        }
+
+        $mulaiPeriode = CarbonImmutable::parse($tugas->periode->tanggal_mulai->toDateString(), WaktuServer::zona())->utc();
+        $pernahBerlaku = RiwayatNominalRumah::query()
+            ->where('rumah_id', $rumah->id)
+            ->where('created_at', '>=', $mulaiPeriode)
+            ->where(fn ($q) => $q->where('nominal_lama', $tagihan)->orWhere('nominal_baru', $tagihan))
+            ->exists();
+
+        if (! $pernahBerlaku) {
+            throw new AturanBisnisException(
+                'TAGIHAN_TIDAK_SESUAI',
+                "Nominal tagihan rumah {$rumah->kode_rumah} sudah berubah menjadi {$rumah->nominal_default}. Sinkronkan data lalu catat ulang.",
+                detail: ['nominal_default' => $rumah->nominal_default],
+            );
+        }
+    }
+}

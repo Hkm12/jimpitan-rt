@@ -18,6 +18,7 @@
 | Enum | `VARCHAR + CHECK`, dipetakan ke PHP Enum di Laravel | — |
 | Hapus | Soft delete (`deleted_at`) untuk data master; data keuangan tidak pernah dihapus | A-04, K-20 |
 | Unik + soft delete | Partial unique index `WHERE deleted_at IS NULL` | — |
+| Penyimpanan waktu | Semua nilai waktu dikonversi ke UTC sebelum disimpan (trait `SimpanWaktuUtc` di setiap model) | A-01 |
 
 ## 2. Diagram relasi (ERD)
 
@@ -112,9 +113,9 @@ erDiagram
 | Tabel | Fungsi | Catatan penting |
 |-------|--------|-----------------|
 | `periode_jimpitan` | Periode mingguan | Kode ISO week, `tanggal_mulai` unik, status `dibuka/ditutup` (A-10–A-12) |
-| `jadwal_petugas` | Rencana tugas petugas per tanggal | Unik `(periode, petugas, tanggal)` |
+| `jadwal_petugas` | Rencana tugas petugas per tanggal | Unik `(periode, petugas, tanggal)` untuk status `terjadwal` saja, sehingga jadwal yang dibatalkan bisa dibuat ulang (A-91) |
 | `tugas_petugas` | Eksekusi jadwal: wadah pencatatan, penyerahan, verifikasi | 1:1 dengan jadwal; snapshot `total_tercatat`, `uang_diserahkan` (A-31) |
-| `absensi_petugas` | Absensi masuk/pulang per jadwal | Waktu resmi dari server; waktu HP sebagai pembanding; `sumber` online/offline; `perlu_tinjauan` (K-30, A-41) |
+| `absensi_petugas` | Absensi masuk/pulang per jadwal | Waktu resmi dari server; waktu HP sebagai pembanding; `sumber` online/offline; status `masuk`/`selesai`/`perlu_tinjauan` dihitung dari data (K-30, A-41, A-89) |
 | `pencatatan_jimpitan` | Catatan per rumah per periode | Lihat §4 |
 | `sync_batch` | Log batch sinkronisasi dari HP | Untuk penelusuran; idempotensi dijamin PK UUID item |
 | `verifikasi_tugas` | Riwayat keputusan Admin | Bisa lebih dari satu baris per tugas (tolak lalu setujui); maks **satu** `disetujui`; `selisih` kolom terhitung |

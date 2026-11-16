@@ -2,6 +2,7 @@
 
 namespace App\Modules\QrRumah\Models;
 
+use App\Core\Models\SimpanWaktuUtc;
 use App\Modules\Pengguna\Models\User;
 use App\Modules\QrRumah\Enums\StatusQr;
 use App\Modules\Rumah\Models\Rumah;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class QrRumah extends Model
 {
-    use HasUuids;
+    use HasUuids, SimpanWaktuUtc;
 
     protected $table = 'qr_rumah';
 

@@ -167,6 +167,22 @@ Jika ada perubahan, perbarui dokumen ini terlebih dahulu, lalu sesuaikan dokumen
 | A-85 | Pengaturan yang dapat diubah Admin dibatasi daftar putih: `rt.nama`, `rt.alamat`, `jimpitan.nominal_default`, `mobile.versi_minimum`. Zona waktu dan hari mulai periode mengikuti A-01/A-10 (konfigurasi server, bukan pengaturan). |
 | A-86 | Impor rumah dari CSV (WA-03) dan cetak label QR PDF (WA-08) dipindahkan ke **Tahap 3** bersama Web Admin. |
 
+### Teknis Tahap 2 (backend operasional)
+
+| Kode | Asumsi |
+|------|--------|
+| A-87 | `nominal_tagihan` dari HP diterima jika sama dengan nominal default rumah saat ini, **atau** nominal yang berlaku sejak awal periode (Admin mengubahnya saat petugas offline). Selain itu ditolak `TAGIHAN_TIDAK_SESUAI` dan petugas diminta sinkron lalu mencatat ulang. |
+| A-88 | Absensi (online maupun offline) hanya diterima pada **tanggal tugas atau sehari sesudahnya** (tugas malam melewati tengah malam). |
+| A-89 | Status absensi dihitung dari data: `perlu_tinjauan` jika ada bagian offline yang belum ditinjau Admin; `selesai` jika sudah pulang; selain itu `masuk`. Status `dikonfirmasi` dari draf skema dihapus; Admin yang meninjau tercatat di `ditinjau_oleh/at`. Absen pulang offline setelah ditinjau membuat absensi perlu ditinjau lagi. |
+| A-90 | Penyerahan tugas mensyaratkan: (1) sudah absen pulang, (2) jumlah pencatatan di HP sama dengan di server, (3) catatan wajib bila uang diserahkan ≠ total tercatat. Pencatatan `konflik` tidak dihitung ke total. |
+| A-91 | Jadwal tidak dihapus, melainkan **dibatalkan**, dan hanya bila belum ada absensi/pencatatan. Tugasnya ikut berstatus `dibatalkan`. Jadwal yang sudah berjalan tidak dapat diubah. |
+| A-92 | Pull memakai cursor `updated_at` dengan jeda aman 60 detik (aplikasi wajib upsert). Jadwal/tugas/absensi/pencatatan dikirim untuk periode yang berakhir dalam 35 hari terakhir. |
+| A-93 | Hasil push `tunda` untuk gangguan sementara (jam server belum sinkron, galat server); aplikasi mengirim ulang. Hasil `ditolak` bersifat final. |
+| A-94 | Admin dapat membatalkan pencatatan atau menyelesaikan konflik selama periode dibuka **dan** tugas belum diverifikasi. Setelah diverifikasi, koreksi melalui kas pembalik (Tahap 5). |
+| A-95 | Periode hanya dapat ditutup jika semua tugas `diverifikasi`/`dibatalkan` **dan** tidak ada pencatatan `konflik`. |
+| A-96 | Pencatatan petugas lain dikirim ke HP hanya sebagai penanda "rumah sudah dicatat" (tanpa nominal), agar petugas mendapat peringatan sebelum mencatat ganda. |
+| A-97 | Scheduler `jimpitan:buat-periode` berjalan setiap hari pukul 00:05 WIB dan membuat periode minggu ini serta minggu depan bila belum ada. |
+
 ---
 
 ## 3. Di luar cakupan tahap pertama

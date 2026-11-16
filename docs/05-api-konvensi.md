@@ -99,17 +99,21 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | POST | `/rumah/{id}/qr` | Buat/ganti QR (mencabut QR lama) |
 | POST | `/qr/{id}/cabut` | Cabut QR |
 | POST | `/qr/cetak` | PDF label QR (banyak rumah) |
-| GET/POST | `/periode` | Daftar/buat periode |
-| POST | `/periode/{id}/tutup` | Tutup periode |
-| CRUD | `/jadwal` | Jadwal petugas; `POST /jadwal/salin` (dari minggu lalu) |
-| GET | `/absensi` | Daftar absensi |
-| POST | `/absensi/{id}/konfirmasi` | Konfirmasi absensi `perlu_tinjauan` |
-| GET | `/pencatatan` | Daftar pencatatan (filter periode/rumah/petugas/status) |
+| GET/POST | `/periode` | Daftar (dengan ringkasan) / buat periode `{tanggal?}` (idempoten) |
+| GET | `/periode/{id}` | Detail + ringkasan (jumlah tercatat, total, konflik) |
+| POST | `/periode/{id}/tutup` | Tutup periode (semua tugas diverifikasi/dibatalkan & tanpa konflik) |
+| GET | `/periode/{id}/rumah-belum-dicatat` | Rumah aktif tanpa pencatatan aktif (A-26) |
+| CRUD | `/jadwal` | Jadwal petugas (otomatis membuat tugas). `DELETE` = **batalkan** `{alasan?}`; hanya bila belum ada absensi/pencatatan |
+| POST | `/jadwal/salin` | `{dari_periode_id, ke_periode_id}` → `{disalin, dilewati}` |
+| GET | `/absensi` | Daftar absensi (filter `periode_id`, `petugas_id`, `status`) |
+| POST | `/absensi/{id}/konfirmasi` | `{catatan, waktu_masuk?, waktu_pulang?}` — tinjau absensi offline / koreksi waktu |
+| GET | `/pencatatan` | Daftar pencatatan (filter periode/rumah/petugas/tugas/status/status_data/metode) |
+| GET | `/pencatatan/{id}` | Detail pencatatan |
 | POST | `/pencatatan/{id}/batalkan` | Batalkan dengan alasan |
 | POST | `/pencatatan/{id}/selesaikan-konflik` | Pilih pencatatan yang berlaku |
 | GET | `/tugas` | Daftar tugas (filter status) |
-| GET | `/tugas/{id}` | Detail tugas + pencatatan |
-| POST | `/tugas/{id}/verifikasi` | `{keputusan, uang_diterima_admin, catatan}` |
+| GET | `/tugas/{id}` | Detail tugas + jadwal/absensi + rekap + pencatatan |
+| POST | `/tugas/{id}/verifikasi` | *(Tahap 5)* `{keputusan, uang_diterima_admin, catatan}` |
 | CRUD | `/kategori-kas` | Kategori (kategori sistem tidak dapat dihapus) |
 | GET/POST | `/kas` | Daftar/buat draft |
 | PUT/DELETE | `/kas/{id}` | Ubah/hapus **hanya draft** |
@@ -128,20 +132,23 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
 | POST | `/auth/login` | `{username, password, device_id, nama_perangkat?, versi_aplikasi?, paksa?}` → token. `409 PERANGKAT_LAIN_AKTIF` jika akun aktif di HP lain; kirim ulang dengan `paksa: true` untuk mencabut HP lama |
 | POST | `/auth/logout` | Cabut token perangkat ini |
 | PUT | `/auth/password` | Ganti password |
-| GET | `/auth/saya` | Profil petugas (jadwal hari ini ditambahkan di Tahap 2) |
-| GET | `/sync/pull?cursor=` | Perubahan data master & status sejak cursor |
-| POST | `/sync/push` | Batch pencatatan & absensi tertunda (lihat §6) |
-| POST | `/absensi/masuk`, `/absensi/pulang` | `{jadwal_id, waktu_perangkat}`, waktu dari server |
-| GET | `/tugas/{id}/rekap` | Rekap tugas |
-| POST | `/tugas/{id}/serahkan` | `{uang_diserahkan, catatan?}`, hanya jika semua data sudah tersinkron |
+| GET | `/auth/saya` | Profil petugas |
+| GET | `/beranda` | Waktu server, periode berjalan, jadwal hari ini (+ tugas malam kemarin yang belum absen pulang) |
+| GET | `/sync/pull?cursor=` | Perubahan data sejak cursor (lihat §6) |
+| POST | `/sync/push` | Batch pencatatan & absensi offline, maks 200 item (lihat §6) |
+| POST | `/absensi/masuk`, `/absensi/pulang` | **Online**: `{jadwal_id, id?, waktu_perangkat?}` — waktu resmi = waktu server. Hanya pada tanggal tugas atau sehari sesudahnya |
+| GET | `/tugas/{id}/rekap` | Rekap tugas sendiri |
+| POST | `/tugas/{id}/serahkan` | `{uang_diserahkan, jumlah_pencatatan, catatan?}`. Syarat: sudah absen pulang; `jumlah_pencatatan` = jumlah di server (`409 DATA_BELUM_TERSINKRON`); catatan wajib bila uang ≠ total tercatat |
 
-## 6. Kontrak sinkronisasi (rancangan)
+## 6. Kontrak sinkronisasi
 
-**Push request:**
+Desain lengkap: [02-arsitektur.md §3](02-arsitektur.md#3-desain-sinkronisasi-offline). Urutan di aplikasi: **push dulu, lalu pull**.
+
+### 6.1 Push — `POST /api/v1/mobile/sync/push`
+
 ```json
 {
   "batch_id": "0193…",
-  "dikirim_at_perangkat": "2026-11-16T21:05:00+07:00",
   "items": [
     {
       "jenis": "pencatatan",
@@ -157,36 +164,71 @@ Daftar endpoint di bawah adalah **rancangan awal**. Detail request/response per 
     {
       "jenis": "absensi",
       "id": "0193…",
-      "data": { "jadwal_id": "…", "aksi": "masuk", "waktu_perangkat": "…", "offset_server_ms": -4200 }
+      "data": { "jadwal_id": "…", "aksi": "masuk", "waktu_perangkat": "2026-11-16T19:58:00+07:00", "offset_server_ms": 4200 }
     }
   ]
 }
 ```
 
-**Push response:**
+- `id` dibuat HP (UUID) dan tidak berubah. Setiap kali pencatatan diubah di HP, `versi` dinaikkan.
+- `offset_server_ms` = waktu server − waktu HP (ms) dari sinkron terakhir. Waktu absensi offline = `waktu_perangkat + offset`, dibatasi ≤ waktu server.
+- `nominal_tagihan` = nominal default rumah yang terlihat di HP. Server menerima nilai itu jika sama dengan nominal saat ini atau nominal yang berlaku sejak awal periode (A-87).
+- Server memproses **absen masuk → pencatatan → absen pulang**, berapa pun urutan di array.
+
+**Respons:**
 ```json
 {
   "data": {
     "batch_id": "0193…",
     "waktu_server": "2026-11-16T21:05:02+07:00",
     "hasil": [
-      { "id": "0193…", "hasil": "diterima" },
-      { "id": "0193…", "hasil": "konflik", "kode": "RUMAH_SUDAH_DICATAT", "pesan": "Rumah A-01 sudah dicatat oleh petugas lain." }
+      { "id": "…", "jenis": "absensi", "hasil": "diterima", "data": { "absensi_id": "…", "status": "perlu_tinjauan", "waktu_masuk": "…", "waktu_pulang": null } },
+      { "id": "…", "jenis": "pencatatan", "hasil": "diterima", "data": { "id": "…", "versi": 1, "status_data": "aktif", "…": "…" } },
+      { "id": "…", "jenis": "pencatatan", "hasil": "konflik", "kode": "RUMAH_SUDAH_DICATAT", "pesan": "Rumah A-01 sudah dicatat oleh petugas P002. …", "data": { "status_data": "konflik", "…": "…" } },
+      { "id": "…", "jenis": "pencatatan", "hasil": "ditolak", "kode": "QR_DICABUT", "pesan": "…" }
     ]
   }
 }
 ```
 
-`hasil` ∈ `diterima` | `duplikat` | `konflik` | `ditolak`. Batch tidak bersifat all-or-nothing: setiap item diproses dalam transaksi masing-masing.
+| `hasil` | Arti | Tindakan aplikasi |
+|---------|------|-------------------|
+| `diterima` | Disimpan/diperbarui | Hapus dari outbox |
+| `duplikat` | Sudah pernah diterima (versi sama/lebih baru) | Hapus dari outbox |
+| `konflik` | Disimpan sebagai konflik, menunggu keputusan Admin | Hapus dari outbox, tampilkan tanda konflik |
+| `ditolak` | Melanggar aturan; **jangan kirim ulang** | Hapus dari outbox, tampilkan `pesan` ke petugas |
+| `tunda` | Gangguan sementara (`JAM_SERVER_BELUM_SINKRON`, `KESALAHAN_SERVER`) | **Kirim ulang** nanti |
 
-**Pull response:**
+Kode `ditolak` yang umum: `VALIDASI_GAGAL`, `TUGAS_TIDAK_VALID`, `TUGAS_TERKUNCI`, `TUGAS_DIBATALKAN`, `PERIODE_DITUTUP`, `ABSEN_MASUK_DIPERLUKAN`, `RUMAH_TIDAK_DITEMUKAN`, `RUMAH_TIDAK_AKTIF`, `QR_TIDAK_VALID`, `QR_DICABUT`, `TAGIHAN_TIDAK_SESUAI`, `PENCATATAN_DIBATALKAN`, `PERUBAHAN_TIDAK_DIIZINKAN`, `SUDAH_ABSEN_MASUK`, `BELUM_ABSEN_MASUK`, `DI_LUAR_JADWAL`, `JADWAL_DIBATALKAN`.
+
+Batch **tidak** all-or-nothing: setiap item diproses dalam transaksinya sendiri.
+
+### 6.2 Pull — `GET /api/v1/mobile/sync/pull?cursor=<cursor terakhir>`
+
+Tanpa `cursor`, server mengirim snapshot penuh. Dengan `cursor`, hanya baris yang berubah sejak cursor.
+
 ```json
 {
   "data": {
-    "cursor": "2026-11-16T21:05:02.123456Z",
+    "cursor": "2026-11-16T14:04:02.123456Z",
+    "snapshot_penuh": false,
     "waktu_server": "2026-11-16T21:05:02+07:00",
-    "rumah": [ ], "qr": [ ], "zona": [ ], "periode": [ ], "jadwal": [ ], "tugas": [ ], "pencatatan_status": [ ],
-    "dihapus": { "rumah": ["…"], "qr": ["…"] }
+    "epoch_ms": 1794841502123,
+    "pengaturan": { "rt_nama": "RT 05 / RW 02", "versi_minimum": "1.0.0", "prefix_qr": "JRT1:" },
+    "zona": [ { "id": "…", "nama": "Blok A", "urutan": 1, "dihapus": false } ],
+    "rumah": [ { "id": "…", "kode_rumah": "A-01", "nominal_default": 2000, "status_hunian": "dihuni", "dihapus": false, "…": "…" } ],
+    "qr": [ { "id": "…", "rumah_id": "…", "isi_qr": "JRT1:…", "dihapus": false } ],
+    "periode": [ ], "jadwal": [ ], "tugas": [ ], "absensi": [ ],
+    "pencatatan": [
+      { "id": "…", "milik_saya": true, "nominal_diterima": 2000, "status_data": "aktif", "…": "…" },
+      { "id": "…", "milik_saya": false, "periode_id": "…", "rumah_id": "…", "status_data": "aktif" }
+    ]
   }
 }
 ```
+
+- **Tombstone:** baris dengan `"dihapus": true` harus dihapus dari HP. Ini berlaku untuk rumah yang dihapus atau `tidak_aktif`, QR yang dicabut (tanpa token), dan zona yang dihapus.
+- Cursor baru = waktu mulai request − 60 detik (jeda aman). Baris yang sama bisa terkirim lagi, jadi aplikasi wajib melakukan **upsert**.
+- Jadwal, tugas, absensi, dan pencatatan hanya untuk periode yang berakhir dalam 35 hari terakhir.
+- Pencatatan petugas lain hanya dikirim sebagai penanda "rumah sudah dicatat", tanpa nominal.
+- Data pribadi yang tidak diperlukan petugas (mis. nomor HP warga) tidak dikirim (A-07).

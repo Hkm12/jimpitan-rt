@@ -2,6 +2,7 @@
 
 namespace App\Modules\Rumah\Models;
 
+use App\Core\Models\SimpanWaktuUtc;
 use Database\Factories\ZonaFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Zona extends Model
 {
     /** @use HasFactory<ZonaFactory> */
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, SimpanWaktuUtc, SoftDeletes;
 
     protected $table = 'zona';
 

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Rumah\Models;
 
+use App\Core\Models\SimpanWaktuUtc;
 use App\Modules\Pengguna\Models\User;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Log perubahan nominal default rumah (R-09). */
 class RiwayatNominalRumah extends Model
 {
-    use HasUuids;
+    use HasUuids, SimpanWaktuUtc;
 
     public const UPDATED_AT = null;
 

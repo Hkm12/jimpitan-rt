@@ -5,6 +5,7 @@ use App\Core\Exceptions\PenerjemahException;
 use App\Core\Http\Middleware\PastikanAkunSiap;
 use App\Core\Http\Middleware\PastikanPeran;
 use App\Core\Http\Middleware\PastikanPerangkatAktif;
+use App\Modules\Periode\Console\BuatPeriodeCommand;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withCommands([
+        BuatPeriodeCommand::class,
+    ])
     ->withMiddleware(function (Middleware $middleware): void {
         // Web Admin memakai cookie sesi Sanctum dari domain yang sama (A-62).
         $middleware->statefulApi();

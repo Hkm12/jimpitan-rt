@@ -2,6 +2,7 @@
 
 namespace App\Modules\Pengguna\Models;
 
+use App\Core\Models\SimpanWaktuUtc;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ use Laravel\Sanctum\PersonalAccessToken;
  */
 class Perangkat extends Model
 {
-    use HasUuids;
+    use HasUuids, SimpanWaktuUtc;
 
     protected $table = 'perangkat';
 

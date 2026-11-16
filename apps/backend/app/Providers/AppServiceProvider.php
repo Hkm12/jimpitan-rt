@@ -40,7 +40,7 @@ class AppServiceProvider extends ServiceProvider
      */
     private function aturParameterRute(): void
     {
-        foreach (['pengguna', 'petugas', 'perangkat', 'zona', 'rumah', 'qr'] as $parameter) {
+        foreach (['pengguna', 'petugas', 'perangkat', 'zona', 'rumah', 'qr', 'periode', 'jadwal', 'tugas', 'absensi', 'pencatatan'] as $parameter) {
             Route::pattern($parameter, '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}');
         }
 

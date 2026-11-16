@@ -2,6 +2,7 @@
 
 namespace App\Modules\Rumah\Models;
 
+use App\Core\Models\SimpanWaktuUtc;
 use App\Modules\QrRumah\Enums\StatusQr;
 use App\Modules\QrRumah\Models\QrRumah;
 use App\Modules\Rumah\Enums\StatusHunian;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Rumah extends Model
 {
     /** @use HasFactory<RumahFactory> */
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, SimpanWaktuUtc, SoftDeletes;
 
     protected $table = 'rumah';
 

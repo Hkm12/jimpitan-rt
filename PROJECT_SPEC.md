@@ -4,9 +4,9 @@
 |---|---|
 | **Nama proyek** | Jimpitan RT |
 | **Jenis** | Sistem digital pengelolaan jimpitan mingguan dan kas RT |
-| **Versi dokumen** | 0.2 |
+| **Versi dokumen** | 0.3 |
 | **Tanggal** | 16 November 2026 |
-| **Status** | Tahap 1 selesai; menunggu persetujuan Tahap 2 |
+| **Status** | Tahap 2 selesai; menunggu persetujuan Tahap 3 |
 
 Dokumen ini adalah ringkasan spesifikasi utama. Rincian ada di folder [`docs/`](docs/):
 
@@ -133,7 +133,7 @@ Versi pasti setiap paket dikunci saat setup awal setiap aplikasi.
 |-------|---------|-------|
 | **0. Perencanaan** ✅ | Analisis, arsitektur, database, keamanan, struktur repo | Dokumen ini |
 | **1. Fondasi backend** ✅ | Setup Laravel + PostgreSQL, struktur modul, auth (admin & mobile), pengguna, rumah, zona, QR, pengaturan, audit log, migration dari draf skema | API master data + tes |
-| **2. Operasional backend** | Periode, jadwal, tugas, absensi, pencatatan, endpoint sync push/pull | API operasional + tes idempotensi & konflik |
+| **2. Operasional backend** ✅ | Periode, jadwal, tugas, absensi, pencatatan, endpoint sync push/pull | API operasional + tes idempotensi & konflik |
 | **3. Web Admin dasar** | Setup React, login, layout, master data, jadwal, cetak QR PDF, impor rumah CSV (A-86) | Admin dapat menyiapkan data |
 | **4. Android** | Setup Flutter, login, SQLite, sync engine, absensi, scan QR, pencatatan, riwayat, rekap | APK uji coba |
 | **5. Verifikasi, kas, laporan** | Verifikasi tugas → kas, buku kas & pembalikan, laporan, dashboard | Alur lengkap end-to-end |

@@ -174,14 +174,15 @@ apps/mobile/lib/
 1. **ID dibuat di perangkat** (UUID v4/v7) untuk pencatatan dan absensi tertunda (A-03), sehingga server dapat mengenali kiriman ulang.
 2. **Push idempoten**: `POST /api/v1/mobile/sync/push` menerima batch (`batch_id` + daftar item). Untuk setiap item:
    - ID belum ada → validasi → simpan → `diterima`.
-   - ID sudah ada dengan `versi` sama → `duplikat`, dianggap sukses (aman dikirim ulang).
+   - ID sudah ada dengan `versi` sama atau lebih rendah → `duplikat`, dianggap sukses (aman dikirim ulang).
    - ID sudah ada dengan `versi` lebih tinggi dan tugas belum terkunci → perbarui → `diterima`.
    - Rumah dan periode sudah punya pencatatan aktif lain → disimpan sebagai `konflik` (A-24).
    - Melanggar aturan (periode ditutup, tugas terkunci, QR dicabut, dan sejenisnya) → `ditolak` beserta kode alasan.
-3. **Pull inkremental**: `GET /api/v1/mobile/sync/pull?cursor=...` mengembalikan data yang berubah sejak cursor, termasuk data yang dihapus atau dicabut (*tombstone*), serta `waktu_server` untuk menghitung offset.
+   - Gangguan sementara (jam server belum sinkron, galat server) → `tunda`, dikirim ulang nanti.
+3. **Pull inkremental**: `GET /api/v1/mobile/sync/pull?cursor=...` mengembalikan data yang berubah sejak cursor. Data yang dihapus atau dicabut dikirim sebagai *tombstone* (`"dihapus": true`), beserta `waktu_server` untuk menghitung offset. Cursor diberi jeda aman 60 detik (A-92), sehingga aplikasi wajib melakukan upsert. Kontrak lengkap ada di [05-api-konvensi.md §6](05-api-konvensi.md#6-kontrak-sinkronisasi).
 4. **Urutan sinkron**: push dulu, lalu pull. Item outbox dihapus hanya setelah server memberi hasil final.
-5. **Retry** memakai *exponential backoff*. Item yang `ditolak` tidak dicoba ulang dan ditampilkan ke petugas.
-6. **Penyerahan tugas** hanya bisa dilakukan saat online dan setelah outbox kosong untuk tugas tersebut.
+5. **Retry** memakai *exponential backoff* untuk kegagalan jaringan dan hasil `tunda`. Item yang `ditolak` tidak dicoba ulang dan ditampilkan ke petugas.
+6. **Penyerahan tugas** hanya bisa dilakukan saat online dan setelah outbox kosong untuk tugas tersebut. Server mencocokkan `jumlah_pencatatan` dari HP dengan data di server (A-90).
 
 ```mermaid
 sequenceDiagram

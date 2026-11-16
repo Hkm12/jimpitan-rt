@@ -2,9 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Core\Support\WaktuServer;
+use App\Modules\Jadwal\Actions\BuatJadwalAction;
+use App\Modules\Jadwal\Models\JadwalPetugas;
 use App\Modules\Pengguna\Enums\Peran;
 use App\Modules\Pengguna\Models\Petugas;
 use App\Modules\Pengguna\Models\User;
+use App\Modules\Periode\Actions\BuatPeriodeAction;
+use App\Modules\QrRumah\Actions\BuatQrRumahAction;
 use App\Modules\Rumah\Enums\StatusHunian;
 use App\Modules\Rumah\Models\Rumah;
 use App\Modules\Rumah\Models\Zona;
@@ -13,6 +18,7 @@ use Illuminate\Database\Seeder;
 /**
  * Data contoh untuk PENGEMBANGAN saja. Jangan dijalankan di produksi.
  * Akun contoh: petugas1 / petugas2 dengan password "petugas123".
+ * Jalankan setelah DatabaseSeeder (butuh Super Admin untuk membuat QR & jadwal).
  */
 class DataContohSeeder extends Seeder
 {
@@ -56,6 +62,29 @@ class DataContohSeeder extends Seeder
             ]);
         }
 
-        $this->command?->info('Data contoh dibuat: 3 zona, 24 rumah, 2 petugas.');
+        // Periode berjalan, QR untuk semua rumah, dan jadwal hari ini untuk kedua petugas.
+        $admin = User::query()->where('peran', Peran::SuperAdmin->value)->first();
+        if ($admin !== null) {
+            ['periode' => $periode] = app(BuatPeriodeAction::class)(WaktuServer::hariIni());
+
+            Rumah::query()->whereDoesntHave('qrAktif')->where('status_hunian', '!=', StatusHunian::TidakAktif->value)
+                ->get()->each(fn (Rumah $r) => app(BuatQrRumahAction::class)($r, $admin));
+
+            Petugas::query()->whereIn('kode_petugas', ['P001', 'P002'])->get()->each(function (Petugas $p) use ($periode, $admin) {
+                $sudahAda = JadwalPetugas::query()->where('petugas_id', $p->id)
+                    ->whereDate('tanggal_tugas', WaktuServer::hariIni()->toDateString())->exists();
+                if (! $sudahAda) {
+                    app(BuatJadwalAction::class)([
+                        'periode_id' => $periode->id,
+                        'petugas_id' => $p->id,
+                        'tanggal_tugas' => WaktuServer::hariIni()->toDateString(),
+                        'jam_mulai' => '21:00',
+                        'jam_selesai' => '23:00',
+                    ], $admin);
+                }
+            });
+        }
+
+        $this->command?->info('Data contoh dibuat: 3 zona, 24 rumah + QR, 2 petugas, periode & jadwal hari ini.');
     }
 }

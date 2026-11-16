@@ -211,7 +211,7 @@ CREATE TABLE absensi_petugas (
     sumber_masuk             VARCHAR(10) NOT NULL DEFAULT 'online' CHECK (sumber_masuk  IN ('online', 'offline')), -- A-41
     sumber_pulang            VARCHAR(10)                            CHECK (sumber_pulang IN ('online', 'offline')),
     status                   VARCHAR(16) NOT NULL DEFAULT 'masuk'
-                             CHECK (status IN ('masuk', 'selesai', 'perlu_tinjauan', 'dikonfirmasi')),
+                             CHECK (status IN ('masuk', 'selesai', 'perlu_tinjauan')),  -- A-89: status dihitung dari data
     perangkat_id             UUID REFERENCES perangkat (id),
     ditinjau_oleh            UUID REFERENCES users (id),
     ditinjau_at              TIMESTAMPTZ,

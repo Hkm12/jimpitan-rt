@@ -2,6 +2,7 @@
 
 namespace App\Modules\Audit\Models;
 
+use App\Core\Models\SimpanWaktuUtc;
 use App\Modules\Pengguna\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class AuditLog extends Model
 {
+    use SimpanWaktuUtc;
+
     public const UPDATED_AT = null;
 
     protected $table = 'audit_log';

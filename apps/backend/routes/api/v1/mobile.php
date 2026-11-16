@@ -1,7 +1,10 @@
 <?php
 
 use App\Core\Http\Controllers\UmumController;
+use App\Modules\Absensi\Http\Controllers\MobileAbsensiController;
 use App\Modules\Auth\Http\Controllers\MobileAuthController;
+use App\Modules\Jadwal\Http\Controllers\MobileTugasController;
+use App\Modules\Sinkronisasi\Http\Controllers\SinkronisasiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,5 +24,17 @@ Route::middleware(['auth:sanctum', 'peran:petugas', 'perangkat.aktif', 'akun.sia
     Route::put('auth/password', [MobileAuthController::class, 'gantiPassword'])
         ->middleware('throttle:login')->name('auth.password');
 
-    // Tahap 2: sync pull/push, absensi, tugas.
+    Route::get('beranda', [MobileTugasController::class, 'beranda'])->name('beranda');
+
+    // AP-09 Sinkronisasi offline
+    Route::get('sync/pull', [SinkronisasiController::class, 'pull'])->name('sync.pull');
+    Route::post('sync/push', [SinkronisasiController::class, 'push'])->name('sync.push');
+
+    // AP-03 Absensi online (waktu server). Absensi offline dikirim lewat sync/push.
+    Route::post('absensi/masuk', [MobileAbsensiController::class, 'masuk'])->name('absensi.masuk');
+    Route::post('absensi/pulang', [MobileAbsensiController::class, 'pulang'])->name('absensi.pulang');
+
+    // AP-08 Rekap & penyerahan tugas
+    Route::get('tugas/{tugas}/rekap', [MobileTugasController::class, 'rekap'])->name('tugas.rekap');
+    Route::post('tugas/{tugas}/serahkan', [MobileTugasController::class, 'serahkan'])->name('tugas.serahkan');
 });

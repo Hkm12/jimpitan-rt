@@ -2,6 +2,7 @@
 
 namespace App\Modules\Pengguna\Models;
 
+use App\Core\Models\SimpanWaktuUtc;
 use App\Modules\Rumah\Models\Rumah;
 use Database\Factories\PetugasFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Petugas extends Model
 {
     /** @use HasFactory<PetugasFactory> */
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, SimpanWaktuUtc, SoftDeletes;
 
     protected $table = 'petugas';
 

@@ -4,9 +4,9 @@ Backend REST API untuk Jimpitan RT. Sumber kebenaran untuk semua aturan bisnis.
 
 | | |
 |---|---|
-| **Status** | Tahap 1 (fondasi) selesai: auth, pengguna, rumah, zona, QR, pengaturan, audit log |
+| **Status** | Tahap 1 (fondasi) & Tahap 2 (operasional) selesai |
 | **Teknologi** | PHP 8.3+, Laravel 13, Laravel Sanctum 4, PostgreSQL 16 |
-| **Tes** | 51 tes fitur (PHPUnit) memakai PostgreSQL |
+| **Tes** | 97 tes fitur (PHPUnit) memakai PostgreSQL |
 
 ## Menjalankan di lokal
 
@@ -37,7 +37,7 @@ Perintah ini memasang dependensi, membuat `APP_KEY`, menjalankan migration, dan 
 ```bash
 php artisan db:seed --class=DataContohSeeder
 ```
-Berisi 3 zona, 24 rumah, dan petugas `petugas1` / `petugas2` dengan password `petugas123`.
+Berisi 3 zona, 24 rumah beserta QR, petugas `petugas1` / `petugas2` (password `petugas123`), periode berjalan, dan jadwal hari ini untuk kedua petugas.
 
 **4. Jalankan server:**
 ```bash
@@ -53,6 +53,8 @@ API tersedia di `http://127.0.0.1:8000/api/v1`.
 | `composer format` | Merapikan format kode (Laravel Pint) |
 | `php artisan route:list --path=api` | Daftar endpoint |
 | `php artisan migrate:fresh --seed` | Reset database lokal (data hilang) |
+| `php artisan jimpitan:buat-periode` | Buat periode minggu ini & depan (juga otomatis tiap 00:05 WIB) |
+| `php artisan schedule:run` | Dijalankan tiap menit oleh systemd timer di server |
 
 ## Struktur kode
 
@@ -71,7 +73,12 @@ app/
     ├── Rumah/                    # Rumah, Zona, Riwayat nominal
     ├── QrRumah/                  # Buat/ganti/cabut token QR
     ├── Pengaturan/               # Pengaturan key-value (daftar putih)
-    └── Audit/                    # Daftar audit log
+    ├── Audit/                    # Daftar audit log
+    ├── Periode/                  # Periode mingguan + command jimpitan:buat-periode
+    ├── Jadwal/                   # Jadwal, tugas, rekap & penyerahan tugas
+    ├── Absensi/                  # Absen online/offline, konfirmasi Admin
+    ├── Jimpitan/                 # Pencatatan: aturan status/nominal, konflik, pembatalan
+    └── Sinkronisasi/             # Pull inkremental & push idempoten Android
         (setiap modul: Http/{Controllers,Requests,Resources}, Models, Actions, Enums, Support)
 routes/api.php                    # /api/v1 → api/v1/admin.php & api/v1/mobile.php
 database/migrations/              # Diterjemahkan dari docs/database/schema-draft.sql
@@ -111,6 +118,27 @@ Konvensi umum (format respons, error, paginasi) ada di [`docs/05-api-konvensi.md
 | `POST auth/login` | `{username, password, device_id, nama_perangkat?, versi_aplikasi?, paksa?}` |
 | `POST auth/logout`, `GET auth/saya`, `PUT auth/password` | Autentikasi |
 
+### Tambahan Tahap 2
+
+**Web Admin**
+
+| Endpoint | Fungsi |
+|----------|--------|
+| `GET/POST periode`, `GET periode/{id}`, `POST periode/{id}/tutup`, `GET periode/{id}/rumah-belum-dicatat` | Periode mingguan |
+| `jadwal` (CRUD, `DELETE` = batalkan), `POST jadwal/salin` | Jadwal petugas |
+| `GET tugas`, `GET tugas/{id}` | Tugas petugas + rekap |
+| `GET absensi`, `POST absensi/{id}/konfirmasi` | Absensi & tinjauan offline |
+| `GET pencatatan`, `GET pencatatan/{id}`, `POST pencatatan/{id}/batalkan`, `POST pencatatan/{id}/selesaikan-konflik` | Pencatatan jimpitan |
+
+**Android**
+
+| Endpoint | Fungsi |
+|----------|--------|
+| `GET beranda` | Periode berjalan & jadwal hari ini |
+| `GET sync/pull?cursor=`, `POST sync/push` | Sinkronisasi offline (kontrak: `docs/05-api-konvensi.md` §6) |
+| `POST absensi/masuk`, `POST absensi/pulang` | Absensi online (waktu server) |
+| `GET tugas/{id}/rekap`, `POST tugas/{id}/serahkan` | Rekap & penyerahan tugas |
+
 ## Alur login Web Admin (SPA)
 
 1. `GET /sanctum/csrf-cookie` mengirim cookie `XSRF-TOKEN`.
@@ -128,4 +156,10 @@ Konvensi umum (format respons, error, paginasi) ada di [`docs/05-api-konvensi.md
 | Maks 1 QR aktif per rumah (A-51) | Partial unique index + `BuatQrRumahAction` |
 | Riwayat perubahan nominal (R-09) | `SimpanRumahAction` |
 | Audit log tidak bisa diubah/dihapus | Trigger PostgreSQL |
+| Status ↔ nominal & catatan wajib pencatatan (A-21, A-23) | `AturanPencatatan` + CHECK constraint |
+| Maks 1 pencatatan aktif per rumah per periode; sisanya konflik (A-24) | Partial unique index + `TerimaPencatatanAction` |
+| Push idempoten (UUID + versi) | `TerimaPencatatanAction`, `CatatAbsensiAction` |
+| Waktu absensi dari server; offline = estimasi + perlu tinjauan (K-30, K-32) | `CatatAbsensiAction` |
+| Pencatatan terkunci setelah tugas diserahkan (A-27) | `TerimaPencatatanAction`, `SerahkanTugasAction` |
+| Waktu disimpan UTC | Trait `SimpanWaktuUtc` di semua model |
 | Minimal satu Super Admin aktif (R-29) | `UbahStatusSuperAdminAction` |

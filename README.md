@@ -5,8 +5,9 @@ Sistem digital untuk mengelola **jimpitan mingguan** dan **kas RT**.
 Petugas mencatat jimpitan dari rumah ke rumah menggunakan aplikasi Android yang memindai QR setiap rumah dan tetap bisa dipakai tanpa internet.
 Pengurus RT (Super Admin) memverifikasi hasilnya melalui Web Admin sebelum uang dicatat ke buku kas.
 
-> **Status proyek: Tahap 1 selesai — fondasi backend.**
-> Backend Laravel sudah berisi autentikasi, pengguna, rumah, zona, QR, pengaturan, dan audit log beserta tes otomatis.
+> **Status proyek: Tahap 2 selesai — backend fondasi & operasional.**
+> Backend Laravel sudah berisi autentikasi, pengguna, rumah, zona, QR, periode, jadwal, absensi, pencatatan jimpitan,
+> dan sinkronisasi offline untuk Android, beserta tes otomatis. Verifikasi, kas, dan laporan dikerjakan di Tahap 5.
 > Web Admin dan aplikasi Android belum dibuat.
 
 ---
@@ -42,7 +43,7 @@ jimpitan-rt/
 │   ├── 05-api-konvensi.md
 │   └── database/schema-draft.sql   # Draf skema PostgreSQL
 ├── apps/
-│   ├── backend/              # Laravel REST API (Tahap 1 ✅)
+│   ├── backend/              # Laravel REST API (Tahap 1–2 ✅)
 │   ├── web-admin/            # React + TypeScript (belum dibuat)
 │   └── mobile/               # Flutter Android (belum dibuat)
 └── infra/                    # Konfigurasi server STB (belum dibuat)
