@@ -1,0 +1,10 @@
+[Unit]
+Description=Jalankan scheduler Jimpitan RT setiap menit
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=5s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

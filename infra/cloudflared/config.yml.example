@@ -1,0 +1,9 @@
+# Cloudflare Tunnel (A-71) — akses dari internet tanpa membuka port router.
+# Langkah ringkas ada di infra/README.md §4. Salin ke /etc/cloudflared/config.yml.
+tunnel: GANTI-DENGAN-ID-TUNNEL
+credentials-file: /etc/cloudflared/GANTI-DENGAN-ID-TUNNEL.json
+
+ingress:
+  - hostname: jimpitan.contoh-domain.id
+    service: http://127.0.0.1:80
+  - service: http_status:404

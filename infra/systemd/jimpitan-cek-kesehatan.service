@@ -1,0 +1,10 @@
+[Unit]
+Description=Jimpitan RT - cek kesehatan (API, NTP, disk, umur backup)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=jimpitan
+Group=jimpitan
+EnvironmentFile=-/etc/jimpitan/backup.env
+ExecStart=/srv/jimpitan/infra/scripts/cek-kesehatan.sh

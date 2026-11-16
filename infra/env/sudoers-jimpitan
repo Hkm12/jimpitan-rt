@@ -1,0 +1,3 @@
+# Izinkan user jimpitan me-reload PHP-FPM saat deploy (tanpa akses root lain).
+# Pasang: sudo install -m 440 infra/env/sudoers-jimpitan /etc/sudoers.d/jimpitan && sudo visudo -c
+jimpitan ALL=(root) NOPASSWD: /usr/bin/systemctl reload php8.3-fpm, /usr/bin/systemctl reload php8.4-fpm

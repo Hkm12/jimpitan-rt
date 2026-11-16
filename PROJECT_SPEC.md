@@ -137,7 +137,7 @@ Versi pasti setiap paket dikunci saat setup awal setiap aplikasi.
 | **3. Web Admin dasar** | Setup React, login, layout, master data, jadwal, cetak QR PDF, impor rumah CSV (A-86) | Admin dapat menyiapkan data |
 | **4. Android** | Setup Flutter, login, SQLite, sync engine, absensi, scan QR, pencatatan, riwayat, rekap | APK uji coba |
 | **5. Verifikasi, kas, laporan** ✅ (backend) | Verifikasi tugas → kas, buku kas & pembalikan, laporan, dashboard | Alur lengkap end-to-end |
-| **6. Deploy & uji coba** | Instalasi STB, Cloudflare Tunnel, backup & uji restore, uji coba dengan petugas | Rilis v1.0 |
+| **6. Deploy & uji coba** ✅ (skrip & panduan; uji coba lapangan menunggu STB) | Instalasi STB, Cloudflare Tunnel, backup & uji restore, uji coba dengan petugas | Rilis v1.0 |
 
 Setiap tahap dimulai **setelah persetujuan** pemilik proyek.
 

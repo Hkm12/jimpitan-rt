@@ -1,0 +1,11 @@
+# Pasang: /etc/logrotate.d/jimpitan  (R-37: cegah disk penuh)
+/srv/jimpitan/apps/backend/storage/logs/*.log /var/log/jimpitan/*.log /var/log/nginx/jimpitan.*.log {
+    weekly
+    rotate 8
+    maxsize 20M
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Cek kesehatan Jimpitan RT setiap 15 menit
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+
+[Install]
+WantedBy=timers.target

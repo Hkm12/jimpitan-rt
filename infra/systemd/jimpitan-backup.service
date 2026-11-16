@@ -1,0 +1,13 @@
+[Unit]
+Description=Jimpitan RT - backup harian terenkripsi (A-73)
+After=postgresql.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=jimpitan
+Group=jimpitan
+EnvironmentFile=/etc/jimpitan/backup.env
+ExecStart=/srv/jimpitan/infra/backup/backup.sh
+Nice=15
+IOSchedulingClass=idle

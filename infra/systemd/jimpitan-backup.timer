@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup Jimpitan RT setiap hari pukul 02:30 (waktu lokal server)
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Jimpitan RT - Laravel scheduler (periode mingguan, pembersihan token)
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+User=jimpitan
+Group=jimpitan
+WorkingDirectory=/srv/jimpitan/apps/backend
+ExecStart=/usr/bin/php artisan schedule:run --no-interaction
+Nice=10
