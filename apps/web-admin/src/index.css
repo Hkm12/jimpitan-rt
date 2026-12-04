@@ -31,6 +31,57 @@
   white-space: nowrap;
 }
 
+/* ===== Animasi masuk (modal & toast) — Fase 2 desain interaktif ===== */
+@keyframes latar-masuk {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes panel-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes toast-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animasi-latar-masuk {
+  animation: latar-masuk 0.18s ease-out;
+}
+.animasi-panel-masuk {
+  animation: panel-masuk 0.18s ease-out;
+}
+.animasi-toast-masuk {
+  animation: toast-masuk 0.2s ease-out;
+}
+
+/* Hormati prefers-reduced-motion: matikan animasi & transisi dekoratif. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* ===== Mode cetak (label QR & laporan) ===== */
 .hanya-cetak {
   display: none;

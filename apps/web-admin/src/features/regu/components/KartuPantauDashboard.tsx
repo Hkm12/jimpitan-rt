@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { AngkaAnimasi } from '@/components/ui/AngkaAnimasi';
 import { Card } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatHariPendek, formatRupiah } from '@/lib/format';
@@ -31,7 +32,9 @@ export function KartuPantauDashboard() {
                 <p className="truncate text-sm font-medium text-slate-700">Regu {r.regu.nama}</p>
                 <StatusBadge status={r.regu.status} />
               </div>
-              <p className="mt-1 text-xl font-semibold tabular-nums">{formatRupiah(r.ringkasan.total_diterima)}</p>
+              <p className="mt-1 text-xl font-semibold tabular-nums">
+                <AngkaAnimasi nilai={r.ringkasan.total_diterima} format={formatRupiah} />
+              </p>
               <ProgresRumah sudah={r.ringkasan.sudah_ditarik} total={r.ringkasan.jumlah_rumah} className="mt-2" />
               <p className="mt-1 text-xs text-slate-500">
                 {r.ringkasan.sudah_ditarik}/{r.ringkasan.jumlah_rumah} rumah · {r.ringkasan.anggota_total} petugas

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { AngkaAnimasi } from '@/components/ui/AngkaAnimasi';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -170,7 +171,7 @@ export function KartuRegu({ data, onSetor }: { data: Regu; onSetor: (r: Regu) =>
         <div className="text-right">
           <p className="text-xs font-medium text-slate-500 uppercase">Total uang regu</p>
           <p className="text-3xl font-bold text-slate-900 tabular-nums" data-testid={`total-regu-${idRegu}`}>
-            {formatRupiah(s.total_diterima)}
+            <AngkaAnimasi nilai={s.total_diterima} format={formatRupiah} />
           </p>
           {s.total_tagihan !== s.total_diterima && <p className="text-xs text-slate-500 tabular-nums">dari tagihan {formatRupiah(s.total_tagihan)}</p>}
         </div>
@@ -179,7 +180,9 @@ export function KartuRegu({ data, onSetor }: { data: Regu; onSetor: (r: Regu) =>
       <div className="px-4 pt-3 pb-4">
         <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 text-sm">
           <p>
-            <span className="font-semibold tabular-nums">{formatAngka(s.sudah_ditarik)}</span>
+            <span className="font-semibold tabular-nums">
+              <AngkaAnimasi nilai={s.sudah_ditarik} />
+            </span>
             <span className="text-slate-500"> / {formatAngka(s.jumlah_rumah)} rumah ditarik</span>
           </p>
           <p className="text-xs text-slate-500">

@@ -1,4 +1,5 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { gerakDikurangi } from '@/hooks/useCountUp';
 import { formatAngka, formatRupiah } from '@/lib/format';
 import type { DataDashboard } from '../types';
 
@@ -40,7 +41,7 @@ export function GrafikTren({ data }: { data: DataDashboard['tren'] }) {
             <XAxis dataKey="kode" tickLine={false} axisLine={{ stroke: '#cbd5e1' }} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(k: string) => k.replace(/^\d{4}-/, '')} />
             <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={ringkasRupiah} width={48} />
             <Tooltip content={<KotakTooltip />} cursor={{ fill: '#f1f5f9' }} />
-            <Bar dataKey="total_diterima" name="Terkumpul" fill={WARNA} radius={[4, 4, 0, 0]} maxBarSize={36} />
+            <Bar dataKey="total_diterima" name="Terkumpul" fill={WARNA} radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={!gerakDikurangi()} animationDuration={600} animationEasing="ease-out" />
           </BarChart>
         </ResponsiveContainer>
       </div>

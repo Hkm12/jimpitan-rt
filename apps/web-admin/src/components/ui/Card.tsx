@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { useCountUp } from '@/hooks/useCountUp';
+import { formatAngka } from '@/lib/format';
 
 export function Card({ children, className, judul, aksi }: { children: ReactNode; className?: string; judul?: ReactNode; aksi?: ReactNode }) {
   return (
@@ -20,12 +22,18 @@ export function KartuStatistik({
   nilai,
   keterangan,
   nada = 'netral',
+  angka,
+  formatNilai = formatAngka,
 }: {
   label: string;
   nilai: ReactNode;
   keterangan?: ReactNode;
   nada?: 'netral' | 'positif' | 'negatif';
+  /** Bila diisi, nilai tampil sebagai count-up dari angka ini (formatNilai memformatnya). */
+  angka?: number;
+  formatNilai?: (n: number) => string;
 }) {
+  const teranimasi = useCountUp(angka ?? 0);
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
       <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">{label}</p>
@@ -37,7 +45,7 @@ export function KartuStatistik({
           nada === 'netral' && 'text-slate-900',
         )}
       >
-        {nilai}
+        {angka !== undefined ? formatNilai(teranimasi) : nilai}
       </p>
       {keterangan && <p className="mt-1 text-xs text-slate-500">{keterangan}</p>}
     </div>

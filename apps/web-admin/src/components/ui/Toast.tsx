@@ -23,7 +23,7 @@ export function PenyediaToast({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             className={cn(
-              'pointer-events-auto w-full max-w-sm rounded-md px-4 py-3 text-sm text-white shadow-lg',
+              'animasi-toast-masuk pointer-events-auto w-full max-w-sm rounded-md px-4 py-3 text-sm text-white shadow-lg',
               t.nada === 'sukses' && 'bg-emerald-700',
               t.nada === 'galat' && 'bg-red-700',
               t.nada === 'info' && 'bg-slate-800',

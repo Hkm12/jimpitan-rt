@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { AngkaAnimasi } from '@/components/ui/AngkaAnimasi';
 import { Card, KartuStatistik } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Memuat } from '@/components/ui/Spinner';
@@ -27,16 +28,21 @@ function ProgresPeriode({ p }: { p: NonNullable<DataDashboard['periode_berjalan'
     <div className="space-y-4 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-sm text-slate-600">
-          <span className="text-2xl font-semibold text-slate-900 tabular-nums">{formatAngka(p.rumah_tercatat)}</span> / {formatAngka(p.rumah_aktif)} rumah
-          tercatat
+          <span className="text-2xl font-semibold text-slate-900 tabular-nums">
+            <AngkaAnimasi nilai={p.rumah_tercatat} />
+          </span>{' '}
+          / {formatAngka(p.rumah_aktif)} rumah tercatat
         </p>
         <p className="text-sm text-slate-600">
-          Terkumpul <span className="font-semibold text-slate-900">{formatRupiah(p.total_diterima)}</span>
+          Terkumpul{' '}
+          <span className="font-semibold text-slate-900">
+            <AngkaAnimasi nilai={p.total_diterima} format={formatRupiah} />
+          </span>
         </p>
       </div>
       <div>
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={persen} aria-valuemin={0} aria-valuemax={100} aria-label="Progres pencatatan">
-          <div className="h-full rounded-full bg-brand-600" style={{ width: `${Math.min(persen, 100)}%` }} />
+          <div className="h-full rounded-full bg-brand-600 transition-[width] duration-700 ease-out" style={{ width: `${Math.min(persen, 100)}%` }} />
         </div>
         <p className="mt-1 text-xs text-slate-500">{persen}% rumah aktif sudah dicatat</p>
       </div>
@@ -47,7 +53,7 @@ function ProgresPeriode({ p }: { p: NonNullable<DataDashboard['periode_berjalan'
             {Object.entries(p.per_status)
               .filter(([, n]) => n > 0)
               .map(([s, n]) => (
-                <div key={s} className={cn('h-full', WARNA_STATUS[s] ?? 'bg-slate-300')} style={{ width: `${(n / total) * 100}%` }} title={`${LABEL_STATUS(s)}: ${n}`} />
+                <div key={s} className={cn('h-full transition-[width] duration-500 ease-out', WARNA_STATUS[s] ?? 'bg-slate-300')} style={{ width: `${(n / total) * 100}%` }} title={`${LABEL_STATUS(s)}: ${n}`} />
               ))}
           </div>
         )}
@@ -84,7 +90,9 @@ function KartuTindakan({ label, jumlah, ke, keterangan }: { label: string; jumla
         <p className={cn('text-sm font-medium', ada ? 'text-amber-900' : 'text-slate-700')}>{label}</p>
         <p className="text-xs text-slate-500">{keterangan}</p>
       </div>
-      <span className={cn('text-2xl font-semibold tabular-nums', ada ? 'text-amber-700' : 'text-slate-400')}>{formatAngka(jumlah)}</span>
+      <span className={cn('text-2xl font-semibold tabular-nums', ada ? 'text-amber-700' : 'text-slate-400')}>
+        <AngkaAnimasi nilai={jumlah} />
+      </span>
     </Link>
   );
 }
@@ -104,13 +112,15 @@ export default function DashboardPage() {
       <PageHeader judul="Dashboard" deskripsi={`Diperbarui ${formatWaktu(data.waktu_server)}`} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KartuStatistik label="Saldo kas RT" nilai={formatRupiah(data.kas.saldo)} keterangan="Dari transaksi terverifikasi" nada={data.kas.saldo < 0 ? 'negatif' : 'netral'} />
-        <KartuStatistik label="Kas masuk bulan ini" nilai={formatRupiah(data.kas.masuk_bulan_ini)} nada="positif" />
-        <KartuStatistik label="Kas keluar bulan ini" nilai={formatRupiah(data.kas.keluar_bulan_ini)} nada="negatif" />
+        <KartuStatistik label="Saldo kas RT" nilai={formatRupiah(data.kas.saldo)} angka={data.kas.saldo} formatNilai={formatRupiah} keterangan="Dari transaksi terverifikasi" nada={data.kas.saldo < 0 ? 'negatif' : 'netral'} />
+        <KartuStatistik label="Kas masuk bulan ini" nilai={formatRupiah(data.kas.masuk_bulan_ini)} angka={data.kas.masuk_bulan_ini} formatNilai={formatRupiah} nada="positif" />
+        <KartuStatistik label="Kas keluar bulan ini" nilai={formatRupiah(data.kas.keluar_bulan_ini)} angka={data.kas.keluar_bulan_ini} formatNilai={formatRupiah} nada="negatif" />
         <Link to="/kas?buku=denda" className="block rounded-lg transition-shadow hover:shadow-md" aria-label="Kas Denda">
           <KartuStatistik
             label="Saldo kas denda"
             nilai={formatRupiah(data.kas_denda?.saldo ?? 0)}
+            angka={data.kas_denda?.saldo ?? 0}
+            formatNilai={formatRupiah}
             keterangan={`Terpisah dari kas RT · masuk ${formatRupiah(data.kas_denda?.total_masuk ?? 0)}`}
             nada={(data.kas_denda?.saldo ?? 0) < 0 ? 'negatif' : 'netral'}
           />
