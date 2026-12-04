@@ -58,11 +58,15 @@ Bila kredensial belum dipasang, tidak ada yang rusak: backend melewati pengirima
 
    ```dotenv
    FCM_PROJECT_ID=<Project ID proyek Firebase — lihat Project settings → General>
-   FCM_CREDENTIALS=storage/app/firebase/kredensial-fcm.json
+   FCM_CREDENTIALS=firebase/kredensial-fcm.json
    ```
 
-   `FCM_CREDENTIALS` boleh berupa path relatif terhadap `apps/backend/`
-   (seperti contoh) atau path absolut di server.
+   `FCM_CREDENTIALS` yang relatif dibaca relatif terhadap folder `storage/app/`
+   backend (jadi contoh di atas menunjuk ke
+   `storage/app/firebase/kredensial-fcm.json`, tempat file diletakkan pada
+   Langkah 2); path absolut di server juga diterima. (Koreksi 2026-12-04:
+   contoh lama `storage/app/firebase/...` menghasilkan path ganda
+   `storage/app/storage/app/...` sehingga FCM terbaca nonaktif.)
 4. Restart backend (di STB: deploy/restart container aplikasi seperti biasa).
 
 ## Langkah 4 — Uji coba
