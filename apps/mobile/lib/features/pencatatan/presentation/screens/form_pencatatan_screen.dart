@@ -7,6 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/ui/komponen.dart';
 import '../../../../core/utils/format.dart';
+import '../../../lunas_bulanan/domain/status_lunas.dart';
+import '../../../lunas_bulanan/presentation/providers/lunas_provider.dart';
+import '../../../lunas_bulanan/presentation/widgets/banner_lunas.dart';
 import '../../../sinkronisasi/presentation/providers/sinkron_provider.dart';
 import '../../data/pencatatan_repository.dart';
 import '../../domain/aturan_pencatatan.dart';
@@ -46,6 +49,7 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
   final _catatan = TextEditingController();
   RumahLokalData? _rumah;
   PencatatanLokalData? _lama;
+  StatusLunasRumah? _lunas;
   late MetodeInput _metode;
   int _tagihan = 0;
   StatusPencatatan? _status;
@@ -77,6 +81,7 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
       final r = await repo.rumah(p.rumahId);
       _lama = p;
       _rumah = r;
+      _lunas = await ref.read(lunasRepositoryProvider).untukRumah(p.rumahId);
       _metode = MetodeInput.dariNilai(p.metodeInput ?? MetodeInput.manual.nilai);
       _tagihan = p.pernahTerkirim ? (p.nominalTagihan ?? 0) : (r?.nominalDefault ?? p.nominalTagihan ?? 0);
       _diterima.text = '${p.nominalDiterima ?? 0}';
@@ -89,6 +94,7 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
       _metode = widget.metode!;
       _tagihan = r.nominalDefault; // A-20: snapshot nominal default
       _diterima.text = '$_tagihan';
+      _lunas = await ref.read(lunasRepositoryProvider).untukRumah(r.id);
     }
     _sesuaikanStatus();
     if (mounted) setState(() => _memuat = false);
@@ -123,6 +129,18 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
       catatan: _catatan.text,
     );
     if (galat.isNotEmpty) return setState(() => _galat = galat);
+
+    // Rumah sudah lunas bulan ini: pencatatan baru adalah pembayaran bulan depan dan
+    // wajib dikonfirmasi dulu agar tidak tercatat tanpa disadari (keputusan Ilham).
+    if (!_ubah && AturanLunas.perluKonfirmasiBulanDepan(_lunas, _nilaiDiterima)) {
+      final ya = await konfirmasi(
+        context,
+        judul: 'Catat untuk bulan depan?',
+        isi: AturanLunas.isiKonfirmasiBulanDepan(_lunas!, _nilaiDiterima),
+        ya: 'Catat',
+      );
+      if (!ya || !mounted) return;
+    }
 
     setState(() => _proses = true);
     final repo = ref.read(pencatatanRepositoryProvider);
@@ -213,6 +231,7 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
               ),
             ),
           ),
+          if (_lunas != null) ...[const SizedBox(height: 16), BannerLunas(_lunas!)],
           const SizedBox(height: 16),
           TextField(
             controller: _diterima,
@@ -277,7 +296,11 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
           FilledButton.icon(
             onPressed: _proses ? null : _simpan,
             icon: const Icon(Icons.save),
-            label: Text(_proses ? 'Menyimpan…' : 'Simpan'),
+            label: Text(
+              _proses
+                  ? 'Menyimpan…'
+                  : AturanLunas.labelTombolSimpan(_lunas, ubah: _ubah, nominalDiterima: _nilaiDiterima),
+            ),
           ),
         ],
       ),

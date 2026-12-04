@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -40,6 +41,9 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
       await _kamera.stop();
       final hasil = await ref.read(pencocokQrProvider).cocokkan(isi);
       if (!mounted) return;
+      // Umpan balik getar: sedang untuk hasil cocok, berat untuk hasil gagal —
+      // petugas merasakan hasil pindai tanpa harus menatap layar.
+      unawaited(hasil is QrCocok ? HapticFeedback.mediumImpact() : HapticFeedback.heavyImpact());
       switch (hasil) {
         case QrCocok(:final rumah, :final isiQr):
           await bukaPencatatanRumah(
