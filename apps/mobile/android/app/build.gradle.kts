@@ -23,7 +23,10 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "id.jimpitanrt.jimpitan_petugas"
-    compileSdk = flutter.compileSdkVersion
+    // compileSdk dinaikkan ke 37: pustaka Firebase terbaru (firebase_messaging 16.x)
+    // mensyaratkan compileSdk minimal 37 (build CI gagal di assembleRelease tanpanya).
+    // targetSdk tetap mengikuti Flutter — keduanya memang independen.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
