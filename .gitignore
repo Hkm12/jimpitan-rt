@@ -16,6 +16,9 @@ Thumbs.db
 *.key
 *.age
 *.gpg
+# Konfigurasi Firebase milik Ilham (lihat PANDUAN-NOTIFIKASI.md) — jangan di-commit.
+apps/mobile/android/app/google-services.json
+apps/backend/storage/app/firebase/
 
 # ===== Backend (Laravel) =====
 apps/backend/vendor/

@@ -57,6 +57,14 @@ abstract interface class JimpitanApi {
   /// waktu_server, tugas_saya_id}`. Hanya tugas milik sendiri (selain itu 404).
   Future<Map<String, dynamic>> regu(String tugasId);
 
+  /// `POST /notifikasi/token` — daftarkan/perbarui token FCM perangkat ini agar Admin
+  /// dapat mengirim notifikasi tugas (Android). Dipanggil setelah login dan setiap
+  /// token berubah.
+  Future<void> daftarkanTokenNotifikasi(String token);
+
+  /// `DELETE /notifikasi/token` — cabut token FCM perangkat ini (mis. saat keluar).
+  Future<void> cabutTokenNotifikasi();
+
   /// `GET /rekap-saya?dari=&sampai=` → rekap absensi & tunggakan denda milik sendiri (K-39):
   /// `{dari, sampai, kehadiran, denda, riwayat[], waktu_server}`.
   Future<Map<String, dynamic>> rekapSaya({String? dari, String? sampai});

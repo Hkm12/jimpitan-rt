@@ -161,6 +161,16 @@ class DioJimpitanApi implements JimpitanApi {
   Future<Map<String, dynamic>> regu(String tugasId) => _kirim(() => _dio.get<dynamic>('${_awalan}tugas/$tugasId/regu'));
 
   @override
+  Future<void> daftarkanTokenNotifikasi(String token) async {
+    await _kirim(() => _dio.post<dynamic>('${_awalan}notifikasi/token', data: {'fcm_token': token}));
+  }
+
+  @override
+  Future<void> cabutTokenNotifikasi() async {
+    await _kirim(() => _dio.delete<dynamic>('${_awalan}notifikasi/token'));
+  }
+
+  @override
   Future<Map<String, dynamic>> rekapSaya({String? dari, String? sampai}) =>
       _kirim(() => _dio.get<dynamic>('${_awalan}rekap-saya', queryParameters: {'dari': ?dari, 'sampai': ?sampai}));
 

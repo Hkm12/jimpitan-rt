@@ -10,9 +10,11 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove" />
-    <!-- Sinkron latar belakang tidak memakai notifikasi / foreground service (ditambahkan plugin workmanager). -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+    <!-- Sinkron latar belakang tidak memakai foreground service (ditambahkan plugin workmanager). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SHORT_SERVICE" tools:node="remove" />
+    <!-- Notifikasi tugas dari Admin (FCM, Android 13+ wajib izin runtime — diminta aplikasi
+         setelah login; lihat PANDUAN-NOTIFIKASI.md). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- allowBackup=false: database & token tidak ikut backup Google (docs/04 §3.7).
          usesCleartextTraffic=false: build rilis wajib HTTPS (debug di-override di src/debug). -->
@@ -44,6 +46,11 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Kanal bawaan notifikasi FCM — harus sama dengan PengirimFcm::CHANNEL_ID
+             di backend dan LayananNotifikasiFcm.idKanal di aplikasi. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="tugas_jimpitan" />
         <!-- Jangan dihapus: dipakai Flutter untuk GeneratedPluginRegistrant. -->
         <meta-data
             android:name="flutterEmbedding"

@@ -27,6 +27,9 @@ dependencies:
   sqlite3: ^3.8.0
   uuid: ^4.6.0
   workmanager: ^0.10.10
+  firebase_core: ^4.15.1
+  firebase_messaging: ^16.1.1
+  flutter_local_notifications: ^23.0.4
 
 dev_dependencies:
   flutter_test:

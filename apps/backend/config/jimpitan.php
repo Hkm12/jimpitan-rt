@@ -31,6 +31,15 @@ return [
     // Panjang minimal password.
     'password_min' => 8,
 
+    // Notifikasi push Android (FCM HTTP v1) saat Admin membuat/mengubah jadwal petugas.
+    // Keduanya kosong = notifikasi nonaktif dan pengiriman dilewati dengan aman
+    // (lihat PANDUAN-NOTIFIKASI.md di root repo).
+    'fcm' => [
+        'proyek_id' => env('FCM_PROJECT_ID'),
+        // Berkas JSON service account Firebase: path absolut, atau relatif ke storage/app.
+        'kredensial' => env('FCM_CREDENTIALS'),
+    ],
+
     // Super Admin awal untuk seeder.
     'admin_awal' => [
         'username' => env('JIMPITAN_ADMIN_USERNAME', 'admin'),

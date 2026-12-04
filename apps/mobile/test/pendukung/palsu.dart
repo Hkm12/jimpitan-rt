@@ -36,6 +36,8 @@ class ApiPalsu implements JimpitanApi {
   final List<String> panggilan = [];
   final List<Map<String, dynamic>> pushDiterima = [];
   final List<String?> cursorPull = [];
+  final List<String> tokenNotifikasiTerdaftar = [];
+  int tokenNotifikasiDicabut = 0;
 
   Future<Map<String, dynamic>> Function(List<Map<String, dynamic>> items)? saatPush;
   Future<Map<String, dynamic>> Function(String? cursor)? saatPull;
@@ -110,6 +112,18 @@ class ApiPalsu implements JimpitanApi {
   Future<Map<String, dynamic>> regu(String tugasId) async {
     panggilan.add('regu');
     return saatRegu!(tugasId);
+  }
+
+  @override
+  Future<void> daftarkanTokenNotifikasi(String token) async {
+    panggilan.add('notifikasi.token');
+    tokenNotifikasiTerdaftar.add(token);
+  }
+
+  @override
+  Future<void> cabutTokenNotifikasi() async {
+    panggilan.add('notifikasi.token.hapus');
+    tokenNotifikasiDicabut++;
   }
 
   @override

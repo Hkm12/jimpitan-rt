@@ -8,6 +8,7 @@ import '../features/auth/presentation/providers/sesi_provider.dart';
 import '../features/auth/presentation/screens/ganti_password_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/dashboard/presentation/screens/halaman_utama.dart';
+import '../features/notifikasi/presentation/widgets/pemicu_notifikasi.dart';
 import '../features/sinkronisasi/presentation/widgets/pemicu_sinkron.dart';
 
 final GlobalKey<NavigatorState> kunciNavigator = GlobalKey<NavigatorState>();
@@ -52,7 +53,10 @@ class GerbangSesi extends ConsumerWidget {
         usernameTerakhir: usernameTerakhir,
       ),
       SesiWajibGantiPassword() => const GantiPasswordScreen(wajib: true),
-      SesiAktif() => const PemicuSinkronOtomatis(child: HalamanUtama()),
+      SesiAktif() => PemicuNotifikasi(
+        kunciNavigator: kunciNavigator,
+        child: const PemicuSinkronOtomatis(child: HalamanUtama()),
+      ),
     };
   }
 }
