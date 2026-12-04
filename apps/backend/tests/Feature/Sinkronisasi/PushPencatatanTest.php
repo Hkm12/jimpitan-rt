@@ -75,7 +75,11 @@ class PushPencatatanTest extends TestCase
             ->assertJsonPath('data.hasil.0.kode', 'RUMAH_SUDAH_DICATAT')
             ->assertJsonPath('data.hasil.0.data.status_data', 'konflik');
 
-        $this->assertSame(['aktif', 'konflik'], PencatatanJimpitan::query()->orderBy('created_at')->get()->map(fn ($p) => $p->status_data->value)->all());
+        // Waktu tes dibekukan sehingga created_at kedua baris identik; urutan orderBy('created_at')
+        // tidak terdefinisi untuk nilai seri. Yang diverifikasi di sini: tepat satu aktif + satu konflik.
+        $statusData = PencatatanJimpitan::query()->get()->map(fn ($p) => $p->status_data->value)->all();
+        sort($statusData);
+        $this->assertSame(['aktif', 'konflik'], $statusData);
     }
 
     public function test_aturan_status_nominal_dan_catatan(): void

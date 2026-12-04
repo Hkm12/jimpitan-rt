@@ -25,6 +25,10 @@ export const STATUS: Record<string, [string, NadaBadge]> = {
   terkumpul: ['Terkumpul', 'hijau'],
   sebagian: ['Sebagian', 'kuning'],
   belum_bayar: ['Belum bayar', 'merah'],
+  // Lunas bulanan
+  belum_lunas: ['Belum lunas', 'merah'],
+  mencapai_target: ['Mencapai target', 'kuning'],
+  lunas_terverifikasi: ['Lunas terverifikasi', 'hijau'],
   tidak_ada_penghuni: ['Tidak ada penghuni', 'abu'],
   tidak_didatangi: ['Tidak didatangi', 'ungu'],
   aktif: ['Aktif', 'teal'],

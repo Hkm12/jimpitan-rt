@@ -17,6 +17,7 @@ const NAVIGASI: Array<{ grup: string; item: ItemNav[] }> = [
     item: [
       { ke: '/pantau', label: 'Pantau Penarikan', ikon: 'pantau' },
       { ke: '/jimpitan', label: 'Jimpitan Mingguan', ikon: 'jimpitan' },
+      { ke: '/lunas-bulanan', label: 'Lunas Bulanan', ikon: 'lunas' },
       { ke: '/verifikasi', label: 'Verifikasi Tugas', ikon: 'verifikasi' },
       { ke: '/jadwal', label: 'Jadwal Petugas', ikon: 'jadwal' },
       { ke: '/absensi', label: 'Absensi', ikon: 'absensi' },
