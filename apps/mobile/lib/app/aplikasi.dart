@@ -19,7 +19,7 @@ class AplikasiPetugas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Jimpitan Petugas',
+      title: 'NEXTARA',
       navigatorKey: kunciNavigator,
       debugShowCheckedModeBanner: false,
       theme: TemaAplikasi.terang(),

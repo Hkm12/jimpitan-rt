@@ -100,8 +100,8 @@ export function AppLayout() {
     <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-5">
       <Logo />
       <div className="min-w-0 leading-tight">
-        <p className="truncate text-sm font-semibold text-slate-900">Jimpitan RT</p>
-        <p className="truncate text-xs text-slate-500">{namaRt ? String(namaRt) : 'Web Admin'}</p>
+        <p className="truncate text-sm font-semibold text-slate-900">NEXTARA</p>
+        <p className="truncate text-xs text-slate-500">{namaRt ? String(namaRt) : 'Karang Taruna Kendal Sari'}</p>
       </div>
     </div>
   );

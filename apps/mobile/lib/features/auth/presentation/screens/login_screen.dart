@@ -88,10 +88,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(Icons.home_work_outlined, size: 72, color: Theme.of(context).colorScheme.primary),
+                  Image.asset('assets/images/logo_nextara.png', width: 96, height: 96),
                   const SizedBox(height: 12),
-                  Text('Jimpitan RT', textAlign: TextAlign.center, style: teks.headlineMedium),
+                  Text('NEXTARA', textAlign: TextAlign.center, style: teks.headlineMedium),
                   Text('Aplikasi Petugas', textAlign: TextAlign.center, style: teks.titleMedium),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Bersama menciptakan perubahan, membangun koneksi, dan tumbuh menjadi generasi yang berdampak.',
+                    textAlign: TextAlign.center,
+                    style: teks.bodyMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text('KARANG TARUNA KENDAL SARI · RT 01 / RW 01', textAlign: TextAlign.center, style: teks.bodySmall),
                   const SizedBox(height: 24),
                   if (widget.pesan != null) ...[Spanduk(widget.pesan!), const SizedBox(height: 16)],
                   TextFormField(

@@ -19,7 +19,7 @@
     <!-- allowBackup=false: database & token tidak ikut backup Google (docs/04 §3.7).
          usesCleartextTraffic=false: build rilis wajib HTTPS (debug di-override di src/debug). -->
     <application
-        android:label="Jimpitan Petugas"
+        android:label="NEXTARA"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
