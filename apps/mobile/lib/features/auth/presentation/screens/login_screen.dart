@@ -99,7 +99,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     style: teks.bodyMedium,
                   ),
                   const SizedBox(height: 4),
-                  Text('KARANG TARUNA KENDAL SARI · RT 01 / RW 01', textAlign: TextAlign.center, style: teks.bodySmall),
+                  Text('KARANG TARUNA KENDAL SARI · RT 01 / RW 03', textAlign: TextAlign.center, style: teks.bodySmall),
                   const SizedBox(height: 24),
                   if (widget.pesan != null) ...[Spanduk(widget.pesan!), const SizedBox(height: 16)],
                   TextFormField(

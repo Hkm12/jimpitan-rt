@@ -101,7 +101,7 @@ export function AppLayout() {
       <Logo />
       <div className="min-w-0 leading-tight">
         <p className="truncate text-sm font-semibold text-slate-900">NEXTARA</p>
-        <p className="truncate text-xs text-slate-500">{namaRt ? String(namaRt) : 'Karang Taruna Kendal Sari'}</p>
+        <p className="truncate text-xs text-slate-500">{namaRt ? String(namaRt) : 'Karang Taruna Kendal Sari · RT 01 / RW 03'}</p>
       </div>
     </div>
   );
