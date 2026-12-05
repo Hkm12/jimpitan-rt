@@ -99,6 +99,26 @@ export function hariIniWib(sekarang: Date = new Date()): string {
   return isoWib(sekarang).slice(0, 10);
 }
 
+/**
+ * Label waktu relatif terhadap `sekarang` — setara `Format.relatif` Android:
+ * `baru saja`, `5 menit lalu`, `2 jam lalu`, `kemarin`, atau tanggal singkat.
+ */
+export function labelRelatif(nilai: string | null | undefined, sekarang: Date = new Date()): string {
+  if (!nilai) return '-';
+  const d = new Date(nilai);
+  if (Number.isNaN(d.getTime())) return '-';
+  const selisihMs = sekarang.getTime() - d.getTime();
+  if (selisihMs < 60_000) return 'baru saja';
+  const menit = Math.floor(selisihMs / 60_000);
+  if (menit < 60) return `${menit} menit lalu`;
+  const jam = Math.floor(menit / 60);
+  if (jam < 24) return `${jam} jam lalu`;
+  const hari = Math.floor(jam / 24);
+  if (hari === 1) return 'kemarin';
+  if (hari < 7) return `${hari} hari lalu`;
+  return labelTanggalSingkat(nilai);
+}
+
 /** Geser tanggal `YYYY-MM-DD` sejumlah hari (murni tanggal, tanpa zona). */
 export function geserTanggal(tanggal: string, hari: number): string {
   const [y, m, d] = tanggal.split('-').map(Number);

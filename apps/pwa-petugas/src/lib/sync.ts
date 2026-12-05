@@ -13,6 +13,8 @@ export interface StatusSinkron {
   daring: boolean;
   terakhirAt: string | null;
   pesan: string | null;
+  /** Pesan galat putaran sinkron terakhir (null bila berhasil) — penanda gagal indikator. */
+  galat: string | null;
 }
 
 let status: StatusSinkron = {
@@ -20,12 +22,18 @@ let status: StatusSinkron = {
   daring: typeof navigator === 'undefined' ? true : navigator.onLine,
   terakhirAt: null,
   pesan: null,
+  galat: null,
 };
 
 const pendengar = new Set<() => void>();
 function ubahStatus(ubah: Partial<StatusSinkron>): void {
   status = { ...status, ...ubah };
   for (const fn of pendengar) fn();
+}
+
+/** Baca status sinkron saat ini tanpa berlangganan (mis. tepat setelah sinkron manual). */
+export function bacaStatusSinkron(): StatusSinkron {
+  return status;
 }
 
 export function useStatusSinkron(): StatusSinkron {
@@ -57,15 +65,18 @@ async function jalankan(): Promise<void> {
     await dorongOutbox();
     const pull = await api.pull();
     await dataLokal.simpanPull(pull);
-    ubahStatus({ terakhirAt: new Date().toISOString(), pesan: null, daring: true });
+    ubahStatus({ terakhirAt: new Date().toISOString(), pesan: null, galat: null, daring: true });
   } catch (e) {
     if (e instanceof GalatJaringan) {
       ubahStatus({ daring: navigator.onLine, pesan: 'Offline — data tersimpan di perangkat.' });
     } else if (e instanceof GalatServer) {
       // 401/galat sesi sudah ditangani penangan sesi di lapisan API.
-      ubahStatus({ pesan: e.sesiBerakhir ? null : `Sinkron gagal: ${e.message}` });
+      ubahStatus({
+        pesan: e.sesiBerakhir ? null : `Sinkron gagal: ${e.message}`,
+        galat: e.sesiBerakhir ? null : e.message,
+      });
     } else {
-      ubahStatus({ pesan: 'Sinkron gagal. Coba lagi.' });
+      ubahStatus({ pesan: 'Sinkron gagal. Coba lagi.', galat: 'Sinkron gagal. Coba lagi.' });
     }
   } finally {
     ubahStatus({ sedang: false });

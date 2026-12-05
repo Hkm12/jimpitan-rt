@@ -189,6 +189,55 @@ export function statusCatatRumah(
   return { sayaServer, sayaOutbox, lain };
 }
 
+/**
+ * Periode berjalan untuk tanggal tertentu: periode yang rentangnya memuat
+ * tanggal itu; bila tidak ada, periode berstatus dibuka yang terbaru.
+ */
+export function periodeBerjalan(pull: PullData, tanggal: string): PeriodePull | null {
+  const memuat = pull.periode
+    .filter((p) => p.tanggal_mulai <= tanggal && tanggal <= p.tanggal_selesai)
+    .sort((a, b) => b.tanggal_mulai.localeCompare(a.tanggal_mulai));
+  if (memuat[0]) return memuat[0];
+  const dibuka = pull.periode
+    .filter((p) => p.status === 'dibuka')
+    .sort((a, b) => b.tanggal_mulai.localeCompare(a.tanggal_mulai));
+  return dibuka[0] ?? null;
+}
+
+export interface RingkasanProgres {
+  /** Rumah aktif pada data pull. */
+  totalRumah: number;
+  /** Rumah yang sudah dicatat (siapa pun, status_data aktif) pada periode ini. */
+  rumahTercatat: number;
+  /** Jumlah pencatatan aktif milik sendiri pada periode ini. */
+  jumlahCatatanSaya: number;
+  /** Total uang diterima dari pencatatan aktif milik sendiri pada periode ini. */
+  totalUangSaya: number;
+}
+
+/**
+ * Angka kartu "Progres periode ini" di Beranda — cermin `RingkasanBeranda`
+ * Android, dihitung murni dari snapshot pull.
+ */
+export function ringkasanProgres(pull: PullData, periodeId: string | null): RingkasanProgres {
+  const totalRumah = pull.rumah.filter((r) => !r.dihapus).length;
+  if (!periodeId) return { totalRumah, rumahTercatat: 0, jumlahCatatanSaya: 0, totalUangSaya: 0 };
+
+  const aktifPeriode = pull.pencatatan.filter(
+    (p) => p.periode_id === periodeId && p.status_data === 'aktif',
+  );
+  const rumahTercatat = new Set(aktifPeriode.map((p) => p.rumah_id)).size;
+  const saya = aktifPeriode.filter(
+    (p): p is PencatatanSayaPull => p.milik_saya === true,
+  );
+  return {
+    totalRumah,
+    rumahTercatat,
+    jumlahCatatanSaya: saya.length,
+    totalUangSaya: saya.reduce((s, p) => s + p.nominal_diterima, 0),
+  };
+}
+
 export interface RekapLokal {
   jumlahRumah: number;
   perStatus: Record<string, number>;

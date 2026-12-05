@@ -9,12 +9,15 @@ import { isoWib } from './format';
 import { bacaSesi, deviceId } from './store';
 import type {
   BerandaData,
+  DendaResponsData,
   HasilLogin,
   HasilPushBatch,
   ItemPush,
   ProfilPengguna,
   PullData,
+  ReguResponsData,
   RekapRespons,
+  RekapSayaData,
 } from './types';
 
 export class GalatJaringan extends Error {
@@ -232,5 +235,20 @@ export const api = {
         catatan: isi.catatan ?? null,
       },
     });
+  },
+
+  /** Rekap absensi & tunggakan denda milik sendiri (K-39) — online saja. */
+  rekapSaya(): Promise<RekapSayaData> {
+    return minta<RekapSayaData>('rekap-saya');
+  },
+
+  /** Daftar denda milik sendiri (maks 50 terakhir) — online saja. */
+  denda(): Promise<DendaResponsData> {
+    return minta<DendaResponsData>('denda');
+  },
+
+  /** Ringkasan regu untuk satu tugas (K-36) — online saja. */
+  regu(tugasId: string): Promise<ReguResponsData> {
+    return minta<ReguResponsData>(`tugas/${tugasId}/regu`);
   },
 };

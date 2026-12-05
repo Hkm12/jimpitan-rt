@@ -3,6 +3,8 @@ import {
   hitungRekapLokal,
   konteksRelevan,
   konteksUntukMencatat,
+  periodeBerjalan,
+  ringkasanProgres,
   rumahDariKode,
   rumahDariQr,
   statusCatatRumah,
@@ -186,6 +188,57 @@ describe('status catat rumah & rekap lokal', () => {
     expect(statusCatatRumah(pull, outbox, 'periode-1', 'rumah-2').sayaOutbox?.id).toBe(draf.id);
     expect(statusCatatRumah(pull, outbox, 'periode-1', 'rumah-1').lain?.petugas_nama).toBe('Hakim');
     expect(statusCatatRumah(pull, outbox, 'periode-1', 'rumah-1').sayaServer).toBeNull();
+  });
+
+  it('periode berjalan dipilih dari rentang tanggal, cadangan periode dibuka terbaru', () => {
+    const pull = pullDasar();
+    expect(periodeBerjalan(pull, '2026-12-04')?.id).toBe('periode-1');
+    // Di luar semua rentang: jatuh ke periode dibuka terbaru.
+    expect(periodeBerjalan(pull, '2027-02-01')?.id).toBe('periode-1');
+    const tertutup = pullDasar({
+      periode: [{ ...pull.periode[0], status: 'ditutup', ditutup_at: '2026-12-07T00:00:00Z' }],
+    });
+    expect(periodeBerjalan(tertutup, '2027-02-01')).toBeNull();
+    // Rentang tetap dipakai walau periode sudah ditutup.
+    expect(periodeBerjalan(tertutup, '2026-12-04')?.id).toBe('periode-1');
+  });
+
+  it('ringkasan progres beranda menghitung rumah tercatat & uang saya', () => {
+    const pull = pullDasar({
+      pencatatan: [
+        {
+          id: 'p1', periode_id: 'periode-1', rumah_id: 'rumah-1', tugas_id: 'tugas-1', milik_saya: true,
+          nominal_tagihan: 2000, nominal_diterima: 2000, status: 'terkumpul', metode_input: 'scan_qr',
+          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'aktif', alasan_batal: null,
+        },
+        {
+          id: 'p2', periode_id: 'periode-1', rumah_id: 'rumah-1', milik_saya: false,
+          status_data: 'aktif', petugas_kode: '010AP', petugas_nama: 'Joko',
+        },
+        {
+          id: 'p3', periode_id: 'periode-1', rumah_id: 'rumah-2', tugas_id: 'tugas-1', milik_saya: true,
+          nominal_tagihan: 2000, nominal_diterima: 1000, status: 'sebagian', metode_input: 'manual',
+          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'konflik', alasan_batal: null,
+        },
+        {
+          id: 'p4', periode_id: 'periode-lain', rumah_id: 'rumah-2', tugas_id: 'tugas-1', milik_saya: true,
+          nominal_tagihan: 2000, nominal_diterima: 2000, status: 'terkumpul', metode_input: 'manual',
+          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'aktif', alasan_batal: null,
+        },
+      ],
+    });
+    const r = ringkasanProgres(pull, 'periode-1');
+    expect(r.totalRumah).toBe(2);
+    // rumah-1 dihitung sekali walau dicatat dua petugas; konflik & periode lain tidak dihitung.
+    expect(r.rumahTercatat).toBe(1);
+    expect(r.jumlahCatatanSaya).toBe(1);
+    expect(r.totalUangSaya).toBe(2000);
+    expect(ringkasanProgres(pull, null)).toEqual({
+      totalRumah: 2,
+      rumahTercatat: 0,
+      jumlahCatatanSaya: 0,
+      totalUangSaya: 0,
+    });
   });
 
   it('rekap lokal hanya menghitung status_data aktif ke total', () => {

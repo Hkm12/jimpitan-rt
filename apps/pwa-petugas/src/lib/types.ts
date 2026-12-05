@@ -259,3 +259,165 @@ export interface RekapRespons {
     created_at: string | null;
   } | null;
 }
+
+/* ------------------------------------------------------------------ */
+/* Rekap Saya — GET /mobile/rekap-saya & GET /mobile/denda             */
+/* ------------------------------------------------------------------ */
+
+export interface KehadiranSayaData {
+  jumlah_jadwal: number;
+  hadir: number;
+  tidak_hadir: number;
+  dibatalkan: number;
+  akan_datang: number;
+  /** null bila belum ada jadwal yang selesai. */
+  persen_hadir: number | null;
+}
+
+export interface RingkasanDendaSayaData {
+  jumlah_belum_dibayar: number;
+  total_belum_dibayar: number;
+  total_lunas: number;
+  jumlah_dibebaskan: number;
+}
+
+export interface DendaJadwalData {
+  id: string;
+  nominal: number;
+  status: string; // belum_dibayar | lunas | dibebaskan
+  dibayar_at: string | null;
+  alasan_bebas: string | null;
+}
+
+export interface RiwayatJadwalSayaData {
+  jadwal_id: string;
+  tanggal_tugas: string;
+  status: string; // hadir | tidak_hadir | dibatalkan | akan_datang
+  periode: string | null;
+  regu: string | null;
+  waktu_masuk: string | null;
+  waktu_pulang: string | null;
+  absen_offline: boolean;
+  denda: DendaJadwalData | null;
+}
+
+/** Respons `GET /mobile/rekap-saya` (MobileRekapSayaController). */
+export interface RekapSayaData {
+  dari: string;
+  sampai: string;
+  kehadiran: KehadiranSayaData;
+  denda: RingkasanDendaSayaData;
+  riwayat: RiwayatJadwalSayaData[];
+  waktu_server: string;
+}
+
+/** Satu denda dari `GET /mobile/denda` (DendaResource). */
+export interface DendaItemData {
+  id: string;
+  jadwal_id: string;
+  periode?: { id: string; kode: string } | null;
+  zona?: string | null;
+  tanggal_tugas: string;
+  jenis: string | null;
+  nominal: number;
+  status: string; // belum_dibayar | lunas | dibebaskan
+  dibayar_at: string | null;
+  alasan_bebas: string | null;
+  created_at: string | null;
+}
+
+export interface DendaResponsData {
+  total_belum_dibayar: number;
+  denda: DendaItemData[];
+}
+
+/* ------------------------------------------------------------------ */
+/* Regu Saya — GET /mobile/tugas/{id}/regu                             */
+/* ------------------------------------------------------------------ */
+
+export interface PetugasReguData {
+  id: string;
+  kode_petugas: string;
+  nama: string;
+}
+
+export interface AbsensiAnggotaData {
+  status: string;
+  waktu_masuk: string | null;
+  waktu_pulang: string | null;
+}
+
+export interface AnggotaReguData {
+  tugas_id: string;
+  petugas: PetugasReguData;
+  status_tugas: string;
+  absensi: AbsensiAnggotaData | null;
+  jumlah_rumah: number;
+  total_diterima: number;
+  jumlah_konflik: number;
+  uang_diserahkan: number | null;
+  diserahkan_at: string | null;
+}
+
+export interface PencatatanReguData {
+  id: string;
+  status: string;
+  nominal_tagihan: number;
+  nominal_diterima: number;
+  metode_input: string;
+  dicatat_at: string | null;
+  petugas: PetugasReguData;
+}
+
+export interface RumahReguData {
+  rumah_id: string;
+  kode_rumah: string;
+  alamat: string | null;
+  nama_kepala_keluarga: string | null;
+  nominal_default: number;
+  status_hunian: string;
+  sudah_ditarik: boolean;
+  ada_konflik: boolean;
+  pencatatan: PencatatanReguData | null;
+}
+
+export interface RingkasanAngkaReguData {
+  jumlah_rumah: number;
+  sudah_ditarik: number;
+  belum_ditarik: number;
+  total_tagihan: number;
+  total_diterima: number;
+  per_status: Record<string, number>;
+  jumlah_konflik: number;
+  anggota_total: number;
+  anggota_sudah_absen: number;
+  anggota_sudah_serah: number;
+  anggota_diverifikasi: number;
+}
+
+export interface SetoranReguData {
+  id: string;
+  jumlah_tugas: number;
+  total_tercatat: number;
+  uang_diterima_admin: number;
+  selisih: number;
+  kas_nomor: string | null;
+  created_at: string | null;
+}
+
+/** Respons `GET /mobile/tugas/{id}/regu` (PenentuRegu::ringkasan + tugas_saya_id). */
+export interface ReguResponsData {
+  regu: {
+    nama: string;
+    tanggal_tugas: string;
+    status: string; // berlangsung | siap_disetor | sudah_disetor | tanpa_anggota
+    zona: { nama: string } | null;
+    periode: { kode: string } | null;
+  };
+  ringkasan: RingkasanAngkaReguData;
+  anggota: AnggotaReguData[];
+  rumah: RumahReguData[];
+  setoran: SetoranReguData[];
+  tugas_saya_id: string | null;
+  waktu_server: string | null;
+}

@@ -15,8 +15,10 @@ const ID_PEMBACA = 'pembaca-qr-petugas';
  */
 export function ScanScreen({
   onCatat,
+  onKembali,
 }: {
   onCatat: (rumah: RumahPull, metode: 'scan_qr' | 'manual', isiQr: string | null) => void;
+  onKembali?: () => void;
 }) {
   useVersiData();
   const [galat, setGalat] = useState<string | null>(null);
@@ -82,6 +84,15 @@ export function ScanScreen({
 
   return (
     <div className="layar-masuk space-y-4">
+      {onKembali ? (
+        <button
+          type="button"
+          onClick={onKembali}
+          className="min-h-[44px] text-base font-semibold text-brand-700"
+        >
+          ← Kembali
+        </button>
+      ) : null}
       <PesanGalat pesan={galat} />
       <Kartu>
         <h2 className="text-lg font-bold text-slate-900">Pindai QR Rumah</h2>
