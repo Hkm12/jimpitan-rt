@@ -23,6 +23,7 @@ class Perangkat extends Model
     protected $fillable = [
         'user_id', 'device_id', 'nama_perangkat', 'platform', 'versi_aplikasi', 'token_id',
         'terakhir_sync_at', 'terakhir_dilihat_at', 'dicabut_at', 'dicabut_oleh',
+        'fcm_token', 'fcm_token_at',
     ];
 
     protected function casts(): array
@@ -31,6 +32,7 @@ class Perangkat extends Model
             'terakhir_sync_at' => 'datetime',
             'terakhir_dilihat_at' => 'datetime',
             'dicabut_at' => 'datetime',
+            'fcm_token_at' => 'datetime',
         ];
     }
 

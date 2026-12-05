@@ -17,6 +17,7 @@ const NAVIGASI: Array<{ grup: string; item: ItemNav[] }> = [
     item: [
       { ke: '/pantau', label: 'Pantau Penarikan', ikon: 'pantau' },
       { ke: '/jimpitan', label: 'Jimpitan Mingguan', ikon: 'jimpitan' },
+      { ke: '/lunas-bulanan', label: 'Lunas Bulanan', ikon: 'lunas' },
       { ke: '/verifikasi', label: 'Verifikasi Tugas', ikon: 'verifikasi' },
       { ke: '/jadwal', label: 'Jadwal Petugas', ikon: 'jadwal' },
       { ke: '/absensi', label: 'Absensi', ikon: 'absensi' },
@@ -99,8 +100,8 @@ export function AppLayout() {
     <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-5">
       <Logo />
       <div className="min-w-0 leading-tight">
-        <p className="truncate text-sm font-semibold text-slate-900">Jimpitan RT</p>
-        <p className="truncate text-xs text-slate-500">{namaRt ? String(namaRt) : 'Web Admin'}</p>
+        <p className="truncate text-sm font-semibold text-slate-900">NEXTARA</p>
+        <p className="truncate text-xs text-slate-500">{namaRt ? String(namaRt) : 'Karang Taruna Kendal Sari · RT 01 / RW 03'}</p>
       </div>
     </div>
   );

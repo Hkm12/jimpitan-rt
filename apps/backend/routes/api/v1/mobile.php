@@ -6,6 +6,7 @@ use App\Modules\Auth\Http\Controllers\MobileAuthController;
 use App\Modules\Denda\Http\Controllers\MobileDendaController;
 use App\Modules\Denda\Http\Controllers\MobileRekapSayaController;
 use App\Modules\Jadwal\Http\Controllers\MobileTugasController;
+use App\Modules\Notifikasi\Http\Controllers\MobileNotifikasiController;
 use App\Modules\Regu\Http\Controllers\MobileReguController;
 use App\Modules\Sinkronisasi\Http\Controllers\SinkronisasiController;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +29,10 @@ Route::middleware(['auth:sanctum', 'peran:petugas', 'perangkat.aktif', 'akun.sia
         ->middleware('throttle:login')->name('auth.password');
 
     Route::get('beranda', [MobileTugasController::class, 'beranda'])->name('beranda');
+
+    // Token FCM perangkat ini untuk notifikasi tugas dari Admin.
+    Route::post('notifikasi/token', [MobileNotifikasiController::class, 'simpanToken'])->name('notifikasi.token');
+    Route::delete('notifikasi/token', [MobileNotifikasiController::class, 'hapusToken'])->name('notifikasi.token.hapus');
 
     // AP-09 Sinkronisasi offline
     Route::get('sync/pull', [SinkronisasiController::class, 'pull'])->name('sync.pull');

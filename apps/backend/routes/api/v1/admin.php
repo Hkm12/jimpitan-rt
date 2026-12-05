@@ -7,6 +7,7 @@ use App\Modules\Dashboard\Http\Controllers\DashboardController;
 use App\Modules\Denda\Http\Controllers\DendaController;
 use App\Modules\Jadwal\Http\Controllers\JadwalController;
 use App\Modules\Jadwal\Http\Controllers\TugasController;
+use App\Modules\Jimpitan\Http\Controllers\LunasBulananController;
 use App\Modules\Jimpitan\Http\Controllers\PencatatanController;
 use App\Modules\Kas\Http\Controllers\KasController;
 use App\Modules\Kas\Http\Controllers\KategoriKasController;
@@ -95,6 +96,10 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     Route::get('pencatatan/{pencatatan}', [PencatatanController::class, 'show'])->name('pencatatan.show');
     Route::post('pencatatan/{pencatatan}/batalkan', [PencatatanController::class, 'batalkan'])->name('pencatatan.batalkan');
     Route::post('pencatatan/{pencatatan}/selesaikan-konflik', [PencatatanController::class, 'selesaikanKonflik'])->name('pencatatan.selesaikan-konflik');
+
+    // WA-09b Lunas jimpitan bulanan (target flat per bulan, kelebihan = kredit bulan berikutnya)
+    Route::get('lunas-bulanan', [LunasBulananController::class, 'index'])->name('lunas-bulanan.index');
+    Route::post('lunas-bulanan/{rumah}/verifikasi', [LunasBulananController::class, 'verifikasi'])->name('lunas-bulanan.verifikasi');
 
     // Regu: pantau penarikan realtime & setoran gabungan (K-34..K-36)
     Route::get('pantau', [PantauReguController::class, 'index'])->name('pantau');

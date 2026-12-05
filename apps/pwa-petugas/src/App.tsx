@@ -1,0 +1,527 @@
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { api, GalatServer, tetapkanPenanganSesi } from '@/lib/api';
+import { hariIniWib } from '@/lib/format';
+import { konteksRelevan, konteksUntukMencatat, petaLunas, statusCatatRumah, tugasTerbuka } from '@/lib/konteks';
+import { bacaSesi, dataLokal, hapusToken, simpanProfil, useVersiData } from '@/lib/store';
+import { pasangPemicuSinkron, sinkronSekarang } from '@/lib/sync';
+import type { PencatatanSayaPull, ProfilPengguna, RumahPull } from '@/lib/types';
+import { IndikatorSinkron } from '@/components/IndikatorSinkron';
+import { DialogKonfirmasi, Toast, useToast } from '@/components/ui';
+import { BerandaScreen } from '@/screens/BerandaScreen';
+import { RumahScreen } from '@/screens/RumahScreen';
+
+// Pemindai QR (html5-qrcode) besar — dimuat malas hanya saat layar pindai dibuka.
+const ScanScreen = lazy(() =>
+  import('@/screens/ScanScreen').then((m) => ({ default: m.ScanScreen })),
+);
+import { RiwayatScreen } from '@/screens/RiwayatScreen';
+import { RekapScreen } from '@/screens/RekapScreen';
+import { RekapTabScreen } from '@/screens/RekapTabScreen';
+import { RekapSayaScreen } from '@/screens/RekapSayaScreen';
+import { ReguScreen } from '@/screens/ReguScreen';
+import { StatusSinkronScreen } from '@/screens/StatusSinkronScreen';
+import { GantiPasswordScreen, LoginScreen } from '@/screens/LoginScreen';
+import {
+  FormPencatatanScreen,
+  type PermintaanForm,
+} from '@/screens/FormPencatatanScreen';
+
+/** Tab navigasi bawah — PERSIS aplikasi Android: Beranda · Rumah · Riwayat · Rekap. */
+type Tab = 'beranda' | 'rumah' | 'riwayat' | 'rekap';
+
+/** Layar tumpuk di atas tab (setara rute Navigator.push di Android). */
+type LayarTumpuk =
+  | { jenis: 'pindai' }
+  | { jenis: 'status-sinkron' }
+  | { jenis: 'rekap-saya' }
+  | { jenis: 'regu'; tugasId: string }
+  | null;
+
+interface DialogCatat {
+  jenis: 'ubah-saya' | 'konflik';
+  rumah: RumahPull;
+  metode: 'scan_qr' | 'manual';
+  isiQr: string | null;
+  server?: PencatatanSayaPull;
+  pesan: string;
+}
+
+function Ikon({ d, aktif }: { d: string; aktif: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={`h-6 w-6 ${aktif ? 'text-brand-700' : 'text-slate-400'}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+const IKON: Record<Tab, string> = {
+  // home, house, history, summarize — setara ikon NavigationDestination Android.
+  beranda: 'M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5',
+  rumah: 'M4 21V8l8-5 8 5v13M9 21v-6h6v6',
+  riwayat: 'M3 12a9 9 0 1 0 2.6-6.3M3 4v5h5M12 7v5l3.5 2',
+  rekap: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
+};
+
+const JUDUL_TAB: Record<Tab, string> = {
+  beranda: 'Beranda',
+  rumah: 'Daftar Rumah',
+  riwayat: 'Riwayat Pencatatan',
+  rekap: 'Rekap Tugas',
+};
+
+const DAFTAR_TAB: Tab[] = ['beranda', 'rumah', 'riwayat', 'rekap'];
+
+export default function App() {
+  useVersiData();
+  const [siap, setSiap] = useState(false);
+  const [profil, setProfil] = useState<ProfilPengguna | null>(() => bacaSesi()?.profil ?? null);
+  const [tab, setTab] = useState<Tab>('beranda');
+  const [layar, setLayar] = useState<LayarTumpuk>(null);
+  const [form, setForm] = useState<PermintaanForm | null>(null);
+  const [rekapId, setRekapId] = useState<string | null>(null);
+  const [gantiPw, setGantiPw] = useState(false);
+  const [menuBuka, setMenuBuka] = useState(false);
+  const [konfirmasiKeluar, setKonfirmasiKeluar] = useState(false);
+  const [dialogCatat, setDialogCatat] = useState<DialogCatat | null>(null);
+  const { toast, tampilkan } = useToast();
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    void dataLokal.muat().then(() => setSiap(true));
+    pasangPemicuSinkron();
+  }, []);
+
+  useEffect(() => {
+    tetapkanPenanganSesi((galat: GalatServer) => {
+      if (galat.kode === 'AKUN_NONAKTIF') {
+        hapusToken();
+        setProfil(null);
+        tampilkan('Akun dinonaktifkan. Hubungi Admin.');
+        return;
+      }
+      if (galat.perluTindakanAkun) {
+        // WAJIB_GANTI_PASSWORD: tandai profil agar gerbang ganti password tampil.
+        setProfil((p) => (p ? { ...p, wajib_ganti_password: true } : p));
+        return;
+      }
+      if (galat.sesiBerakhir) {
+        hapusToken();
+        setProfil(null);
+        tampilkan('Sesi berakhir. Silakan login kembali.');
+      }
+    });
+  }, [tampilkan]);
+
+  useEffect(() => {
+    if (profil) void sinkronSekarang();
+  }, [profil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Tutup menu ⋮ saat klik di luar atau tombol Escape.
+  useEffect(() => {
+    if (!menuBuka) return;
+    const tanganiKlik = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuBuka(false);
+    };
+    const tanganiTombol = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuBuka(false);
+    };
+    document.addEventListener('mousedown', tanganiKlik);
+    document.addEventListener('keydown', tanganiTombol);
+    return () => {
+      document.removeEventListener('mousedown', tanganiKlik);
+      document.removeEventListener('keydown', tanganiTombol);
+    };
+  }, [menuBuka]);
+
+  /** Alur membuka form pencatatan (setara `bukaPencatatanRumah` Android). */
+  const mintaCatat = useCallback(
+    (rumah: RumahPull, metode: 'scan_qr' | 'manual', isiQr: string | null) => {
+      const pull = dataLokal.pull;
+      if (!pull) {
+        tampilkan('Data belum tersedia. Lakukan sinkronisasi dulu.');
+        return;
+      }
+      const hariIni = hariIniWib();
+      const konteks = konteksUntukMencatat(pull, hariIni);
+      if (!konteks || !konteks.tugas) {
+        const relevan = konteksRelevan(pull, hariIni);
+        tampilkan(
+          relevan[0]?.alasanTidakBisaMencatat ??
+            'Anda tidak memiliki jadwal tugas hari ini, sehingga belum dapat mencatat jimpitan.',
+        );
+        return;
+      }
+      setLayar(null);
+      const periodeId = konteks.tugas.periode_id;
+      const status = statusCatatRumah(pull, dataLokal.outbox, periodeId, rumah.id);
+      const peringatan: string[] = [];
+      const zonaJadwal = konteks.jadwal.zona;
+      if (zonaJadwal && rumah.zona_id && rumah.zona_id !== zonaJadwal.id) {
+        peringatan.push(
+          `Rumah ini berada di luar zona jadwal Anda (${zonaJadwal.nama}). Pencatatan tetap boleh.`,
+        );
+      }
+
+      if (status.sayaOutbox) {
+        setForm({
+          rumah,
+          metode,
+          isiQr,
+          tugasId: konteks.tugas.id,
+          peringatan,
+          ubah: { sumber: 'outbox', entri: status.sayaOutbox },
+        });
+        return;
+      }
+      if (status.sayaServer) {
+        const tugasAsal = pull.tugas.find((t) => t.id === status.sayaServer!.tugas_id);
+        if (tugasAsal && tugasTerbuka(tugasAsal.status)) {
+          setDialogCatat({
+            jenis: 'ubah-saya',
+            rumah,
+            metode,
+            isiQr,
+            server: status.sayaServer,
+            pesan:
+              `Pencatatan periode ini: ${status.sayaServer.status}, ` +
+              `Rp ${status.sayaServer.nominal_diterima.toLocaleString('id-ID')}. Ubah pencatatan tersebut?`,
+          });
+          return;
+        }
+        setDialogCatat({
+          jenis: 'konflik',
+          rumah,
+          metode,
+          isiQr,
+          pesan:
+            'Rumah ini sudah Anda catat pada tugas lain yang sudah diserahkan. ' +
+            'Pencatatan baru akan menjadi KONFLIK dan diputuskan Admin. Lanjutkan?',
+        });
+        return;
+      }
+      if (status.lain) {
+        const siapa = status.lain.petugas_nama
+          ? `${status.lain.petugas_nama}${status.lain.petugas_kode ? ` (${status.lain.petugas_kode})` : ''}`
+          : 'petugas lain';
+        setDialogCatat({
+          jenis: 'konflik',
+          rumah,
+          metode,
+          isiQr,
+          pesan:
+            `Rumah ${rumah.kode_rumah} sudah ditarik oleh ${siapa} pada periode ini. ` +
+            'Jika tetap dicatat, data akan ditandai KONFLIK dan Admin yang memutuskan. Lanjutkan?',
+        });
+        return;
+      }
+      setForm({ rumah, metode, isiQr, tugasId: konteks.tugas.id, peringatan });
+    },
+    [tampilkan],
+  );
+
+  /** Keluar — setara menu "Keluar" Android: outbox TIDAK dihapus. */
+  const keluar = useCallback(async () => {
+    try {
+      await api.logout();
+    } catch {
+      // Offline atau token sudah tidak berlaku: tetap keluar di perangkat ini.
+    }
+    hapusToken();
+    setKonfirmasiKeluar(false);
+    setLayar(null);
+    setForm(null);
+    setRekapId(null);
+    setProfil(null);
+  }, []);
+
+  const judulLayar = form
+    ? 'Form Pencatatan'
+    : rekapId
+      ? 'Rekap Tugas'
+      : layar?.jenis === 'pindai'
+        ? 'Scan QR Rumah'
+        : layar?.jenis === 'status-sinkron'
+          ? 'Status Sinkronisasi'
+          : layar?.jenis === 'rekap-saya'
+            ? 'Rekap Saya'
+            : layar?.jenis === 'regu'
+              ? 'Regu Saya'
+              : JUDUL_TAB[tab];
+
+  const isiLayar = useMemo((): ReactNode => {
+    if (!profil) return null;
+    if (rekapId) {
+      return (
+        <RekapScreen
+          tugasId={rekapId}
+          onKembali={() => setRekapId(null)}
+          onSelesai={(pesan) => {
+            setRekapId(null);
+            setTab('beranda');
+            tampilkan(pesan);
+          }}
+        />
+      );
+    }
+    if (form) {
+      const lunas = dataLokal.pull ? (petaLunas(dataLokal.pull).get(form.rumah.id) ?? null) : null;
+      return (
+        <FormPencatatanScreen
+          permintaan={form}
+          lunas={lunas}
+          onSelesai={(pesan) => {
+            setForm(null);
+            setTab('riwayat');
+            tampilkan(pesan);
+          }}
+          onBatal={() => setForm(null)}
+        />
+      );
+    }
+    if (layar) {
+      switch (layar.jenis) {
+        case 'pindai':
+          return (
+            <Suspense fallback={<p className="text-base text-slate-500">Menyiapkan pemindai…</p>}>
+              <ScanScreen onCatat={mintaCatat} onKembali={() => setLayar(null)} />
+            </Suspense>
+          );
+        case 'status-sinkron':
+          return <StatusSinkronScreen onKembali={() => setLayar(null)} />;
+        case 'rekap-saya':
+          return <RekapSayaScreen onKembali={() => setLayar(null)} />;
+        case 'regu':
+          return <ReguScreen tugasId={layar.tugasId} onKembali={() => setLayar(null)} />;
+      }
+    }
+    switch (tab) {
+      case 'beranda':
+        return (
+          <BerandaScreen
+            onPindai={() => setLayar({ jenis: 'pindai' })}
+            onRekapSaya={() => setLayar({ jenis: 'rekap-saya' })}
+            onBukaRegu={(id) => setLayar({ jenis: 'regu', tugasId: id })}
+            onBukaStatusSinkron={() => setLayar({ jenis: 'status-sinkron' })}
+          />
+        );
+      case 'rumah':
+        return <RumahScreen onCatat={mintaCatat} />;
+      case 'riwayat':
+        return (
+          <RiwayatScreen
+            onUbah={(rumah, entri) => {
+              const pull = dataLokal.pull;
+              const tugas = pull?.tugas.find((t) => t.id === entri.item.data.tugas_id);
+              setForm({
+                rumah,
+                metode: entri.item.data.metode_input === 'scan_qr' ? 'scan_qr' : 'manual',
+                isiQr: entri.item.data.qr_token,
+                tugasId: entri.item.data.tugas_id,
+                peringatan: tugas ? [] : ['Tugas asal entri ini tidak ditemukan di data terakhir.'],
+                ubah: { sumber: 'outbox', entri },
+              });
+            }}
+          />
+        );
+      case 'rekap':
+        return <RekapTabScreen onBukaRekap={(id) => setRekapId(id)} />;
+    }
+  }, [profil, tab, form, rekapId, layar, mintaCatat, tampilkan]);
+
+  if (!siap) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center">
+        <p className="text-base text-slate-500">Memuat NEXTARA Petugas…</p>
+      </div>
+    );
+  }
+
+  if (!profil) {
+    return (
+      <>
+        <LoginScreen onMasuk={(p) => setProfil(p)} />
+        <Toast pesan={toast} />
+      </>
+    );
+  }
+
+  if (profil.wajib_ganti_password || gantiPw) {
+    return (
+      <GantiPasswordScreen
+        wajib={profil.wajib_ganti_password}
+        onSelesai={(p) => {
+          simpanProfil(p);
+          setProfil(p);
+          setGantiPw(false);
+          tampilkan('Kata sandi berhasil diganti.');
+        }}
+        onBatal={profil.wajib_ganti_password ? undefined : () => setGantiPw(false)}
+      />
+    );
+  }
+
+  const jumlahOutbox = dataLokal.outbox.length;
+
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
+      <header className="sticky top-0 z-40 flex items-center gap-1 bg-brand-700 px-4 py-2.5 text-white shadow">
+        <div className="min-w-0 flex-1 py-0.5">
+          <p className="truncate text-lg leading-tight font-bold">{judulLayar}</p>
+          <p className="truncate text-xs text-brand-100">{profil.nama}</p>
+        </div>
+        <IndikatorSinkron
+          onHasil={(pesan) => tampilkan(pesan)}
+        />
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            aria-label="Menu lainnya"
+            aria-haspopup="menu"
+            aria-expanded={menuBuka}
+            onClick={() => setMenuBuka((b) => !b)}
+            className="flex h-11 w-11 items-center justify-center rounded-full text-2xl leading-none font-bold text-white active:bg-white/15"
+          >
+            ⋮
+          </button>
+          {menuBuka ? (
+            <div
+              role="menu"
+              className="absolute top-full right-0 z-50 mt-1 w-72 overflow-hidden rounded-xl bg-white py-1.5 shadow-xl ring-1 ring-slate-200"
+            >
+              {(
+                [
+                  {
+                    nilai: 'rekap-saya',
+                    label: 'Rekap Saya (absensi & denda)',
+                    aksi: () => setLayar({ jenis: 'rekap-saya' }),
+                  },
+                  {
+                    nilai: 'sinkron',
+                    label: 'Status sinkronisasi',
+                    aksi: () => setLayar({ jenis: 'status-sinkron' }),
+                  },
+                  { nilai: 'password', label: 'Ganti password', aksi: () => setGantiPw(true) },
+                  { nilai: 'keluar', label: 'Keluar', aksi: () => setKonfirmasiKeluar(true) },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.nilai}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuBuka(false);
+                    item.aksi();
+                  }}
+                  className="block min-h-[48px] w-full px-4 py-2.5 text-left text-base text-slate-800 active:bg-slate-100"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </header>
+
+      <main className="flex-1 px-4 pt-4 pb-28">{isiLayar}</main>
+
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"
+        aria-label="Navigasi utama"
+      >
+        <div className="mx-auto grid w-full max-w-md grid-cols-4">
+          {DAFTAR_TAB.map((t) => {
+            const aktif = tab === t && !form && !rekapId && !layar;
+            return (
+              <button
+                key={t}
+                type="button"
+                aria-current={aktif ? 'page' : undefined}
+                onClick={() => {
+                  setForm(null);
+                  setRekapId(null);
+                  setLayar(null);
+                  setTab(t);
+                }}
+                className="flex min-h-[60px] flex-col items-center justify-center gap-0.5 py-1.5"
+              >
+                <Ikon d={IKON[t]} aktif={aktif} />
+                <span className={`text-[11px] font-semibold ${aktif ? 'text-brand-700' : 'text-slate-400'}`}>
+                  {t === 'beranda'
+                    ? 'Beranda'
+                    : t === 'rumah'
+                      ? 'Rumah'
+                      : t === 'riwayat'
+                        ? 'Riwayat'
+                        : 'Rekap'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {konfirmasiKeluar ? (
+        <DialogKonfirmasi
+          judul="Keluar dari aplikasi?"
+          isi={
+            jumlahOutbox > 0
+              ? `Masih ada ${jumlahOutbox} data yang BELUM TERKIRIM. Data tetap tersimpan di perangkat dan hanya dapat dikirim setelah Anda login kembali dengan akun yang sama. Sebaiknya sinkron dulu saat online.`
+              : 'Anda perlu login kembali untuk memakai aplikasi.'
+          }
+          ya="Keluar"
+          onYa={() => void keluar()}
+          onBatal={() => setKonfirmasiKeluar(false)}
+        />
+      ) : null}
+
+      {dialogCatat ? (
+        <DialogKonfirmasi
+          judul={
+            dialogCatat.jenis === 'ubah-saya'
+              ? `Rumah ${dialogCatat.rumah.kode_rumah} sudah Anda catat`
+              : 'Sudah dicatat'
+          }
+          isi={dialogCatat.pesan}
+          ya={dialogCatat.jenis === 'ubah-saya' ? 'Ubah' : 'Tetap catat'}
+          onYa={() => {
+            const d = dialogCatat;
+            setDialogCatat(null);
+            const pull = dataLokal.pull;
+            const konteks = pull ? konteksUntukMencatat(pull, hariIniWib()) : null;
+            if (!konteks?.tugas) return;
+            if (d.jenis === 'ubah-saya' && d.server) {
+              setForm({
+                rumah: d.rumah,
+                metode: d.metode,
+                isiQr: d.isiQr,
+                tugasId: konteks.tugas.id,
+                peringatan: [],
+                ubah: { sumber: 'server', pencatatan: d.server },
+              });
+            } else {
+              setForm({
+                rumah: d.rumah,
+                metode: d.metode,
+                isiQr: d.isiQr,
+                tugasId: konteks.tugas.id,
+                peringatan: ['Pencatatan ini berpotensi ditandai konflik oleh server.'],
+              });
+            }
+          }}
+          onBatal={() => setDialogCatat(null)}
+        />
+      ) : null}
+
+      <Toast pesan={toast} />
+    </div>
+  );
+}

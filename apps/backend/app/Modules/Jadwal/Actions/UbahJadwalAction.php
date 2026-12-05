@@ -5,11 +5,14 @@ namespace App\Modules\Jadwal\Actions;
 use App\Core\Audit\AuditLogger;
 use App\Modules\Jadwal\Models\JadwalPetugas;
 use App\Modules\Jadwal\Support\PenjagaJadwal;
+use App\Modules\Notifikasi\Support\PemberitahuJadwal;
 use Illuminate\Support\Facades\DB;
 
 /** Mengubah jadwal yang belum berjalan. Petugas tidak bisa diganti (buat jadwal baru). */
 final class UbahJadwalAction
 {
+    public function __construct(private readonly PemberitahuJadwal $pemberitahu) {}
+
     /** @param array<string, mixed> $data */
     public function __invoke(JadwalPetugas $jadwal, array $data): JadwalPetugas
     {
@@ -26,6 +29,9 @@ final class UbahJadwalAction
             $sebelum = $jadwal->getOriginal();
             $jadwal->fill($data)->save();
             AuditLogger::catatPerubahan('jadwal.ubah', $jadwal, $sebelum);
+
+            // Notifikasi push ke HP petugas (tidak pernah menggagalkan pengubahan jadwal).
+            $this->pemberitahu->jadwalDiubah($jadwal);
 
             return $jadwal;
         });

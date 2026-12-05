@@ -49,7 +49,7 @@ export function Modal({ terbuka, onTutup, judul, children, kaki, ukuran = 'md', 
   if (!terbuka) return null;
 
   return createPortal(
-    <div className="tanpa-cetak fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => {
+    <div className="animasi-latar-masuk tanpa-cetak fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => {
       if (e.target === e.currentTarget && !kunci) onTutup();
     }}>
       <div
@@ -58,7 +58,7 @@ export function Modal({ terbuka, onTutup, judul, children, kaki, ukuran = 'md', 
         aria-modal="true"
         aria-labelledby={idJudul}
         tabIndex={-1}
-        className={cn('flex max-h-[92vh] w-full flex-col rounded-t-xl bg-white shadow-xl sm:rounded-xl', UKURAN[ukuran])}
+        className={cn('animasi-panel-masuk flex max-h-[92vh] w-full flex-col rounded-t-xl bg-white shadow-xl sm:rounded-xl', UKURAN[ukuran])}
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
           <h2 id={idJudul} className="text-base font-semibold text-slate-900">

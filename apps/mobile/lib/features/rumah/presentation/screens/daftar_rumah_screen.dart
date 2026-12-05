@@ -151,10 +151,24 @@ class _KartuRumah extends ConsumerWidget {
               ].join(' · '),
             ),
             const SizedBox(height: 6),
-            Lencana(
-              item.labelStatus,
-              warna: warna,
-              ikon: item.status == StatusCatatRumah.belum ? Icons.radio_button_unchecked : Icons.check_circle,
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                Lencana(
+                  item.labelStatus,
+                  warna: warna,
+                  ikon: item.status == StatusCatatRumah.belum ? Icons.radio_button_unchecked : Icons.check_circle,
+                ),
+                if (item.lunas?.lunas == true)
+                  Lencana(
+                    'Lunas ${item.lunas!.namaBulan}',
+                    warna: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF81C784)
+                        : const Color(0xFF2E7D32),
+                    ikon: Icons.verified,
+                  ),
+              ],
             ),
           ],
         ),

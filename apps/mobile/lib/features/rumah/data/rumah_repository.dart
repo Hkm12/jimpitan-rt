@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/pantau.dart';
 import '../../../core/sync/status_sync.dart';
+import '../../lunas_bulanan/domain/status_lunas.dart';
 import '../../pencatatan/data/pencatatan_repository.dart';
 import '../domain/rumah_dengan_status.dart';
 
@@ -26,6 +27,9 @@ class RumahRepository {
     for (final p in pencatatan.where(pencatatanBerlaku)) {
       perRumah.putIfAbsent(p.rumahId, () => []).add(p);
     }
+    final lunasPerRumah = {
+      for (final b in await _db.select(_db.lunasBulananLokal).get()) b.rumahId: StatusLunasRumah.dariBaris(b),
+    };
 
     return [
       for (final r in rumah)
@@ -48,11 +52,15 @@ class RumahRepository {
             zonaNama: zona[r.zonaId],
             pencatatanSaya: saya,
             namaPencatatLain: lain?.petugasNama,
+            lunas: lunasPerRumah[r.id],
           );
         }(),
     ];
   }
 
-  Stream<List<RumahDenganStatus>> pantauDaftar(String? periodeId) =>
-      pantauTabel(_db, [_db.rumahLokal, _db.zonaLokal, _db.pencatatanLokal], () => daftar(periodeId));
+  Stream<List<RumahDenganStatus>> pantauDaftar(String? periodeId) => pantauTabel(
+    _db,
+    [_db.rumahLokal, _db.zonaLokal, _db.pencatatanLokal, _db.lunasBulananLokal],
+    () => daftar(periodeId),
+  );
 }

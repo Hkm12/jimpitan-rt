@@ -12,7 +12,7 @@ export function KerangkaAuth({ judul, subjudul, children }: { judul: string; sub
           {subjudul && <p className="text-sm text-slate-500">{subjudul}</p>}
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">{children}</div>
-        <p className="mt-6 text-center text-xs text-slate-400">Jimpitan RT · Web Admin</p>
+        <p className="mt-6 text-center text-xs text-slate-400">NEXTARA · Karang Taruna Kendal Sari · RT 01 / RW 03</p>
       </div>
     </main>
   );

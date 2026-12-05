@@ -11,6 +11,8 @@ use App\Modules\Jadwal\Models\JadwalPetugas;
 use App\Modules\Jadwal\Models\TugasPetugas;
 use App\Modules\Jimpitan\Http\Resources\PencatatanMobileResource;
 use App\Modules\Jimpitan\Models\PencatatanJimpitan;
+use App\Modules\Jimpitan\Models\VerifikasiLunasBulanan;
+use App\Modules\Jimpitan\Support\PosisiBulanan;
 use App\Modules\Pengaturan\Support\DaftarPengaturan;
 use App\Modules\Pengguna\Models\Petugas;
 use App\Modules\Periode\Enums\StatusPeriode;
@@ -60,6 +62,40 @@ final class SusunDataPullAction
         return $tugas->map(fn (TugasPetugas $t) => (new TugasResource($t))->resolve($request) + [
             'keputusan_verifikasi' => $terakhir->get($t->id)?->keputusan?->value,
             'catatan_verifikasi' => $terakhir->get($t->id)?->catatan,
+        ])->values()->all();
+    }
+
+    /**
+     * Status lunas bulanan bulan berjalan (WIB) untuk semua rumah.
+     *
+     * Sengaja TIDAK disaring cursor: status ini berubah karena pencatatan, bukan karena
+     * perubahan data rumah, jadi harus selalu segar setiap sinkronisasi. Di HP, status ini
+     * ditampilkan saat petugas memindai QR rumah (sudah lunas / progres terbayar dari target).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function statusLunasBulanan(): array
+    {
+        $hariIni = WaktuServer::hariIni();
+        $daftarRumah = Rumah::query()
+            ->where('status_hunian', '!=', StatusHunian::TidakAktif->value)
+            ->get();
+
+        $posisi = PosisiBulanan::hitungBanyak($daftarRumah, $hariIni->year, $hariIni->month);
+        $terverifikasi = VerifikasiLunasBulanan::query()
+            ->where('tahun', $hariIni->year)->where('bulan', $hariIni->month)
+            ->pluck('rumah_id')->flip();
+
+        return $daftarRumah->map(fn (Rumah $r) => [
+            'rumah_id' => $r->id,
+            'bulan' => $hariIni->format('Y-m'),
+            'target' => $posisi[$r->id]['target'],
+            'saldo_awal' => $posisi[$r->id]['saldo_awal'],
+            'terbayar_bulan_ini' => $posisi[$r->id]['terbayar_bulan_ini'],
+            'total' => $posisi[$r->id]['total'],
+            'lunas' => $posisi[$r->id]['mencapai_target'],
+            'terverifikasi' => $terverifikasi->has($r->id),
+            'saldo_bulan_depan' => $posisi[$r->id]['saldo_akhir'],
         ])->values()->all();
     }
 
@@ -134,7 +170,9 @@ final class SusunDataPullAction
                 'rt_nama' => DaftarPengaturan::ambil('rt.nama'),
                 'versi_minimum' => DaftarPengaturan::ambil('mobile.versi_minimum'),
                 'prefix_qr' => config('jimpitan.qr.prefix'),
+                'target_bulanan' => PosisiBulanan::target(),
             ],
+            'lunas_bulanan' => $this->statusLunasBulanan(),
             'zona' => $zona->values()->all(),
             'rumah' => $rumah->values()->all(),
             'qr' => $qr->values()->all(),

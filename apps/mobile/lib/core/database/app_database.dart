@@ -19,13 +19,14 @@ part 'app_database.g.dart';
     PencatatanLokal,
     Outbox,
     ReguCache,
+    LunasBulananLokal,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -42,6 +43,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(pencatatanLokal, pencatatanLokal.petugasKode);
         await m.addColumn(pencatatanLokal, pencatatanLokal.petugasNama);
         await m.createTable(reguCache);
+      }
+      if (dari < 4) {
+        // v4: status lunas bulanan per rumah (fitur lunas bulanan, Tahap Aplikasi).
+        await m.createTable(lunasBulananLokal);
       }
     },
   );

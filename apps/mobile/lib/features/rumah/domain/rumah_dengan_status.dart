@@ -1,4 +1,5 @@
 import '../../../core/database/app_database.dart';
+import '../../lunas_bulanan/domain/status_lunas.dart';
 
 enum StatusCatatRumah {
   belum('Belum dicatat'),
@@ -18,12 +19,16 @@ class RumahDenganStatus {
     this.zonaNama,
     this.pencatatanSaya,
     this.namaPencatatLain,
+    this.lunas,
   });
 
   final RumahLokalData rumah;
   final StatusCatatRumah status;
   final String? zonaNama;
   final PencatatanLokalData? pencatatanSaya;
+
+  /// Status lunas bulanan rumah ini (null = belum ada data dari server).
+  final StatusLunasRumah? lunas;
 
   /// Nama petugas lain yang sudah mencatat rumah ini (dari pull, K-36); null bila tidak ada
   /// atau server lama belum mengirim nama.
