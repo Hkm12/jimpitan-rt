@@ -30,6 +30,8 @@ dependencies:
   firebase_core: ^4.15.1
   firebase_messaging: ^16.1.1
   flutter_local_notifications: ^23.0.4
+  audioplayers: ^6.8.1
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -42,6 +44,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/logo_nextara.png
+    - assets/sounds/sukses.wav
 
 # A-64: SQLite lokal dienkripsi dengan SQLCipher. package:sqlite3 (dipakai drift) memakai
 # build hooks untuk membundel library native; "source: sqlcipher" memilih build SQLCipher

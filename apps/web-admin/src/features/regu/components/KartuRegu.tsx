@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn';
 import { formatAngka, formatJam, formatRupiah, formatSelisih, formatWaktu } from '@/lib/format';
 import { anggotaSiapSetor, persen, saringRumah } from '../lib';
 import type { AnggotaRegu, FilterRumah, Regu, RumahRegu } from '../types';
+import { FotoReguModal } from './FotoReguModal';
 
 const NADA_KARTU: Record<string, string> = {
   berlangsung: 'border-t-sky-500',
@@ -155,6 +156,7 @@ export function DaftarRumahRegu({ rumah, idRegu }: { rumah: RumahRegu[]; idRegu:
 /** Kartu satu regu di halaman Pantau. */
 export function KartuRegu({ data, onSetor }: { data: Regu; onSetor: (r: Regu) => void }) {
   const { regu, ringkasan: s, anggota, rumah, setoran } = data;
+  const [fotoId, setFotoId] = useState<string | null>(null);
   const siap = anggotaSiapSetor(anggota).length;
   const idRegu = regu.zona?.id ?? 'tanpa-zona';
   return (
@@ -200,6 +202,19 @@ export function KartuRegu({ data, onSetor }: { data: Regu; onSetor: (r: Regu) =>
               </Badge>
             ))}
         </div>
+        {data.serahan && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-slate-50 px-3 py-2">
+            <p className="text-xs text-slate-600">
+              Diserahkan bersama oleh <span className="font-medium text-slate-800">{data.serahan.diserahkan_oleh.nama ?? '-'}</span>
+              {data.serahan.dibuat_at && <> · {formatJam(data.serahan.dibuat_at)}</>} · total {formatRupiah(data.serahan.total_tercatat)}
+            </p>
+            {data.serahan.ada_foto && (
+              <Button ukuran="sm" varian="secondary" onClick={() => setFotoId(data.serahan!.id)}>
+                Lihat foto regu
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
       {(siap > 0 || setoran.length > 0) && (
@@ -243,6 +258,7 @@ export function KartuRegu({ data, onSetor }: { data: Regu; onSetor: (r: Regu) =>
           <DaftarRumahRegu rumah={rumah} idRegu={idRegu} />
         </div>
       </div>
+      <FotoReguModal serahanId={fotoId} onTutup={() => setFotoId(null)} />
     </section>
   );
 }

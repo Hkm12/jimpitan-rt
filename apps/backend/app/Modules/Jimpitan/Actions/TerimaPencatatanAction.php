@@ -2,6 +2,7 @@
 
 namespace App\Modules\Jimpitan\Actions;
 
+use App\Core\Audit\AuditLogger;
 use App\Core\Exceptions\AturanBisnisException;
 use App\Core\Support\WaktuServer;
 use App\Modules\Absensi\Models\AbsensiPetugas;
@@ -53,9 +54,36 @@ final class TerimaPencatatanAction
         }
 
         $ada = PencatatanJimpitan::query()->lockForUpdate()->find($id);
+        if (($data['aksi'] ?? null) === 'batalkan' && $ada === null) {
+            throw new AturanBisnisException('PENCATATAN_TIDAK_DITEMUKAN', 'Pencatatan yang akan dibatalkan tidak ditemukan di server.');
+        }
         if ($ada !== null) {
             if ($ada->petugas_id !== $petugas->id) {
                 throw new AturanBisnisException('ID_SUDAH_DIPAKAI', 'ID pencatatan sudah dipakai data lain.');
+            }
+            // Pembatalan oleh petugas sendiri (desain 2026-12-08): koreksi diri sebelum tugas
+            // diserahkan. Rumah bebas dicatat ulang (catatan baru) setelah dibatalkan.
+            if (($data['aksi'] ?? null) === 'batalkan') {
+                if ($ada->status_data === StatusData::Dibatalkan) {
+                    return ['hasil' => self::DUPLIKAT, 'pencatatan' => $ada];
+                }
+                if (! $tugas->status->bisaDiubahPetugas()) {
+                    throw new AturanBisnisException('TUGAS_TERKUNCI', 'Tugas sudah diserahkan sehingga pencatatan tidak bisa dibatalkan.');
+                }
+                $lama = $ada->status_data->value;
+                $ada->forceFill([
+                    'status_data' => StatusData::Dibatalkan,
+                    'dibatalkan_oleh' => $petugas->user_id,
+                    'dibatalkan_at' => now(),
+                    'alasan_batal' => 'Dibatalkan oleh petugas sendiri',
+                    'dibatalkan_via' => 'petugas',
+                    'versi' => max($versi, $ada->versi + 1),
+                    'perangkat_id' => $perangkat?->id,
+                    'sync_batch_id' => $batchId,
+                ])->save();
+                AuditLogger::catat('pencatatan.batal_oleh_petugas', $ada, ['status_data' => $lama], ['status_data' => 'dibatalkan']);
+
+                return ['hasil' => self::DITERIMA, 'pencatatan' => $ada];
             }
             if ($versi <= $ada->versi) {
                 return ['hasil' => self::DUPLIKAT, 'pencatatan' => $ada];

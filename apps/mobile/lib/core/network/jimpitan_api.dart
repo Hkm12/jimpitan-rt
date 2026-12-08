@@ -35,11 +35,13 @@ abstract interface class JimpitanApi {
   });
 
   /// `POST /absensi/{aksi}` (aksi = masuk | pulang) → AbsensiResource.
+  /// [modeRegu] (desain 2026-12-08): absen pulang digerbang penyelesaian regu di server.
   Future<Map<String, dynamic>> absen({
     required String aksi,
     required String id,
     required String jadwalId,
     String? waktuPerangkat,
+    bool modeRegu = false,
   });
 
   /// `GET /tugas/{id}/rekap` → `{tugas, rekap}`.
@@ -56,6 +58,16 @@ abstract interface class JimpitanApi {
   /// `GET /tugas/{id}/regu` → ringkasan regu (K-36): `{regu, ringkasan, anggota, rumah, setoran,
   /// waktu_server, tugas_saya_id}`. Hanya tugas milik sendiri (selain itu 404).
   Future<Map<String, dynamic>> regu(String tugasId);
+
+  /// `POST /tugas/{id}/regu/serahkan` (desain 2026-12-08) → ringkasan regu terbaru.
+  /// Penyerahan bersama: semua tugas anggota menjadi diserahkan sekaligus.
+  Future<Map<String, dynamic>> serahkanRegu(String tugasId);
+
+  /// `POST /tugas/{id}/regu/foto` (multipart) — foto dokumentasi regu pada catatan serahan.
+  Future<void> unggahFotoRegu(String tugasId, String pathBerkas);
+
+  /// `GET /tugas/{id}/regu/foto` → byte foto dokumentasi regu terbaru.
+  Future<List<int>> ambilFotoRegu(String tugasId);
 
   /// `POST /notifikasi/token` — daftarkan/perbarui token FCM perangkat ini agar Admin
   /// dapat mengirim notifikasi tugas (Android). Dipanggil setelah login dan setiap

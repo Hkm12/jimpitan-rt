@@ -13,3 +13,10 @@ export const daftarAbsensi = (f: FilterAbsensi) => ambilPaginasi<Absensi>('/abse
 /** Tinjau absensi offline / koreksi waktu. Waktu dikirim ISO dengan offset +07:00 (WIB). */
 export const konfirmasiAbsensi = (id: string, data: { catatan: string; waktu_masuk?: string | null; waktu_pulang?: string | null }) =>
   kirim<Absensi>('post', `/absensi/${id}/konfirmasi`, data);
+
+/**
+ * Konfirmasi kehadiran manual (desain 2026-12-08): petugas dinyatakan hadir walau 0 penarikan
+ * malam itu (dikonfirmasi bendahara saat kumpul setor), agar dihitung hadir & bebas denda.
+ */
+export const konfirmasiKehadiranAbsensi = (id: string, data: { catatan: string }) =>
+  kirim<Absensi>('post', `/absensi/${id}/konfirmasi-kehadiran`, data);

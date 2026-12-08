@@ -46,6 +46,10 @@ class ApiPalsu implements JimpitanApi {
   Future<Map<String, dynamic>> Function(String tugasId, int uang, int jumlah, String? catatan)? saatSerahkan;
   Future<Map<String, dynamic>> Function(String tugasId)? saatRegu;
   Future<Map<String, dynamic>> Function()? saatRekapSaya;
+  Future<Map<String, dynamic>> Function(String tugasId)? saatSerahkanRegu;
+  bool modeReguTerakhir = false;
+  String? fotoReguTerunggah;
+  List<int> fotoRegu = const [];
 
   @override
   Future<Map<String, dynamic>> push({
@@ -78,8 +82,10 @@ class ApiPalsu implements JimpitanApi {
     required String id,
     required String jadwalId,
     String? waktuPerangkat,
+    bool modeRegu = false,
   }) async {
     panggilan.add('absen:$aksi');
+    modeReguTerakhir = modeRegu;
     return saatAbsen!(aksi, id, jadwalId, waktuPerangkat);
   }
 
@@ -112,6 +118,25 @@ class ApiPalsu implements JimpitanApi {
   Future<Map<String, dynamic>> regu(String tugasId) async {
     panggilan.add('regu');
     return saatRegu!(tugasId);
+  }
+
+  @override
+  Future<Map<String, dynamic>> serahkanRegu(String tugasId) async {
+    panggilan.add('regu.serahkan');
+    if (saatSerahkanRegu != null) return saatSerahkanRegu!(tugasId);
+    return saatRegu!(tugasId);
+  }
+
+  @override
+  Future<void> unggahFotoRegu(String tugasId, String pathBerkas) async {
+    panggilan.add('regu.foto.unggah');
+    fotoReguTerunggah = pathBerkas;
+  }
+
+  @override
+  Future<List<int>> ambilFotoRegu(String tugasId) async {
+    panggilan.add('regu.foto.ambil');
+    return fotoRegu;
   }
 
   @override

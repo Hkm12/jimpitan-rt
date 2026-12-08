@@ -9,6 +9,7 @@ import '../../data/regu_repository.dart';
 import '../../domain/ringkasan_regu.dart';
 import '../pengendali_polling.dart';
 import '../providers/regu_provider.dart';
+import '../widgets/bagian_serahkan_regu.dart';
 import '../widgets/komponen_regu.dart';
 
 /// "Regu Saya" (K-34, K-36, A-108): anggota, total uang regu, rumah sudah/belum ditarik beserta
@@ -185,6 +186,8 @@ class _ReguScreenState extends ConsumerState<ReguScreen> {
           galat: true,
         ),
       ],
+      const SizedBox(height: 12),
+      BagianSerahkanRegu(regu: regu, tugasId: widget.tugasId, onBerubah: _muat),
       const SizedBox(height: 16),
       Text('Anggota (${regu.anggota.length})', style: teks.titleLarge),
       const SizedBox(height: 8),

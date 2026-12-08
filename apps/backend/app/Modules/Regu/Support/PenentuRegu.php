@@ -11,6 +11,7 @@ use App\Modules\Jimpitan\Enums\StatusData;
 use App\Modules\Jimpitan\Enums\StatusPencatatan;
 use App\Modules\Jimpitan\Models\PencatatanJimpitan;
 use App\Modules\Periode\Models\PeriodeJimpitan;
+use App\Modules\Regu\Models\SerahanRegu;
 use App\Modules\Regu\Models\SetoranRegu;
 use App\Modules\Rumah\Enums\StatusHunian;
 use App\Modules\Rumah\Models\Rumah;
@@ -160,6 +161,19 @@ final class PenentuRegu
             ->when($zona, fn ($q) => $q->where('zona_id', $zona->id), fn ($q) => $q->whereNull('zona_id'))
             ->orderBy('created_at')->get();
 
+        // Penyerahan bersama (desain 2026-12-08): selesai = semua rumah wilayah regu sudah
+        // tercatat (dibayar atau KOSONG) dan tidak ada konflik yang menunggu Admin.
+        $jumlahRumah = $barisRumah->count();
+        $belumDitarik = $barisRumah->where('sudah_ditarik', false)->count();
+        $jumlahKonflik = $milikRegu->where('status_data', StatusData::Konflik)->count();
+        $selesai = $jumlahRumah > 0 && $belumDitarik === 0 && $jumlahKonflik === 0;
+        $bisaSerahkan = $selesai && $anggota->contains(fn (TugasPetugas $t) => $t->status->bisaDiubahPetugas());
+
+        $serahan = SerahanRegu::query()->with('penekan.user')
+            ->where('periode_id', $periode->id)->whereDate('tanggal_tugas', $tanggal)
+            ->when($zona, fn ($q) => $q->where('zona_id', $zona->id), fn ($q) => $q->whereNull('zona_id'))
+            ->orderByDesc('created_at')->first();
+
         return [
             'regu' => [
                 'nama' => $zona === null ? 'Tanpa zona' : $zona->nama,
@@ -174,9 +188,11 @@ final class PenentuRegu
                 },
             ],
             'ringkasan' => [
-                'jumlah_rumah' => $barisRumah->count(),
+                'jumlah_rumah' => $jumlahRumah,
                 'sudah_ditarik' => $barisRumah->where('sudah_ditarik', true)->count(),
-                'belum_ditarik' => $barisRumah->where('sudah_ditarik', false)->count(),
+                'belum_ditarik' => $belumDitarik,
+                'selesai' => $selesai,
+                'bisa_serahkan' => $bisaSerahkan,
                 'total_tagihan' => (int) $aktifRegu->sum('nominal_tagihan'),
                 'total_diterima' => (int) $aktifRegu->sum('nominal_diterima'),
                 'per_status' => collect(StatusPencatatan::cases())->mapWithKeys(fn ($s) => [$s->value => $aktifRegu->where('status', $s)->count()]),
@@ -188,6 +204,18 @@ final class PenentuRegu
             ],
             'anggota' => $barisAnggota->values()->all(),
             'rumah' => $barisRumah->values()->all(),
+            'serahan' => $serahan === null ? null : [
+                'id' => $serahan->id,
+                'diserahkan_oleh' => [
+                    'id' => $serahan->diserahkan_oleh,
+                    'kode_petugas' => $serahan->penekan?->kode_petugas,
+                    'nama' => $serahan->penekan?->user?->nama,
+                ],
+                'jumlah_tugas' => $serahan->jumlah_tugas,
+                'total_tercatat' => $serahan->total_tercatat,
+                'ada_foto' => $serahan->foto_path !== null,
+                'dibuat_at' => WaktuServer::iso($serahan->created_at),
+            ],
             'setoran' => $setoran->map(fn (SetoranRegu $s) => [
                 'id' => $s->id,
                 'jumlah_tugas' => $s->jumlah_tugas,
@@ -198,6 +226,24 @@ final class PenentuRegu
                 'created_at' => WaktuServer::iso($s->created_at),
             ])->values()->all(),
             'waktu_server' => WaktuServer::iso(WaktuServer::sekarang()),
+        ];
+    }
+
+    /**
+     * Status penyelesaian regu untuk gerbang aturan (serahkan bersama, absen pulang mode regu,
+     * penutupan absen masuk). Satu sumber kebenaran: diturunkan dari ringkasan regu.
+     *
+     * @return array{selesai: bool, jumlah_rumah: int, belum_ditarik: int, jumlah_konflik: int}
+     */
+    public static function statusSelesai(PeriodeJimpitan $periode, string $tanggal, ?Zona $zona): array
+    {
+        $r = self::ringkasan($periode, $tanggal, $zona)['ringkasan'];
+
+        return [
+            'selesai' => $r['selesai'],
+            'jumlah_rumah' => $r['jumlah_rumah'],
+            'belum_ditarik' => $r['belum_ditarik'],
+            'jumlah_konflik' => $r['jumlah_konflik'],
         ];
     }
 

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/ui/komponen.dart';
 import '../../../../core/utils/format.dart';
 import '../../../absensi/presentation/widgets/kartu_jadwal.dart';
+import '../../../bantuan/presentation/screens/cara_pakai_screen.dart';
 import '../../../rekap_saya/presentation/screens/rekap_saya_screen.dart';
 import '../../../rekap_saya/presentation/widgets/peringatan_denda.dart';
 import '../../../scan_qr/presentation/screens/scan_qr_screen.dart';
@@ -72,6 +73,12 @@ class _Isi extends StatelessWidget {
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RekapSayaScreen())),
           icon: const Icon(Icons.fact_check_outlined),
           label: const Text('Rekap Saya (absensi & denda)'),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CaraPakaiScreen())),
+          icon: const Icon(Icons.help_outline),
+          label: const Text('Cara Pakai Aplikasi'),
         ),
         const SizedBox(height: 16),
         const KartuSinkron(),

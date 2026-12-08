@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
 import { Card, DaftarInfo, KartuStatistik } from '@/components/ui/Card';
 import { DataTable } from '@/components/ui/DataTable';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -8,10 +10,12 @@ import { Memuat } from '@/components/ui/Spinner';
 import { KeadaanGalat } from '@/components/ui/States';
 import { formatRupiah, formatSelisih, formatTanggalPanjang, formatWaktu } from '@/lib/format';
 import { ambilSetoranRegu, kunciRegu } from '../api';
+import { FotoReguModal } from '../components/FotoReguModal';
 
 /** Detail satu setoran gabungan regu: rincian per petugas dan kas yang terbentuk. */
 export default function DetailSetoranPage() {
   const { setoranId = '' } = useParams();
+  const [fotoId, setFotoId] = useState<string | null>(null);
   const { data: s, isPending, error, refetch } = useQuery({ queryKey: kunciRegu.detailSetoran(setoranId), queryFn: () => ambilSetoranRegu(setoranId) });
 
   if (isPending) return <Memuat />;
@@ -114,6 +118,25 @@ export default function DetailSetoranPage() {
               />
             </div>
           </Card>
+          {s.serahan && (
+            <Card judul="Serahan regu">
+              <div className="space-y-3 p-4">
+                <DaftarInfo
+                  className="sm:grid-cols-1"
+                  item={[
+                    ['Diserahkan bersama oleh', s.serahan.diserahkan_oleh ?? '-'],
+                    ['Waktu serahan', formatWaktu(s.serahan.dibuat_at)],
+                    ['Total saat diserahkan', formatRupiah(s.serahan.total_tercatat)],
+                  ]}
+                />
+                {s.serahan.ada_foto && (
+                  <Button ukuran="sm" varian="secondary" onClick={() => setFotoId(s.serahan!.id)}>
+                    Lihat foto regu
+                  </Button>
+                )}
+              </div>
+            </Card>
+          )}
           <Alert nada="info">
             Verifikasi per petugas dalam setoran ini tidak mencatat selisih masing-masing; selisih dicatat sekali untuk seluruh regu.
           </Alert>
@@ -122,6 +145,7 @@ export default function DetailSetoranPage() {
           </Link>
         </div>
       </div>
+      <FotoReguModal serahanId={fotoId} onTutup={() => setFotoId(null)} />
     </>
   );
 }

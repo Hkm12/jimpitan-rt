@@ -51,9 +51,12 @@ void main() {
     expect(find.text('Total uang regu'), findsOneWidget);
     expect(find.text('Rp 3.000'), findsOneWidget);
     expect(find.textContaining('Diperbarui '), findsOneWidget);
-    expect(find.text('Siti'), findsOneWidget);
-    expect(find.text('Budi (Anda)'), findsOneWidget);
     expect(find.text('2 dari 3 rumah sudah ditarik'), findsOneWidget);
+    // Bagian Serahkan Regu (2026-12-08) membuat kepala layar lebih panjang: gulir ke anggota.
+    await tester.scrollUntilVisible(find.text('Budi (Anda)'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Budi (Anda)'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Siti'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Siti'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.textContaining('Belum ditarik ('),

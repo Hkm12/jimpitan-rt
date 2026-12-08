@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/ui/komponen.dart';
+import '../../../../core/ui/umpan_balik.dart';
 import '../../../../core/utils/format.dart';
 import '../../../lunas_bulanan/domain/status_lunas.dart';
 import '../../../lunas_bulanan/presentation/providers/lunas_provider.dart';
@@ -161,6 +162,8 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
       // Push segera (debounce) agar regu & Admin cepat melihat; bila offline, data aman di outbox.
       ref.read(pemicuPushSegeraProvider).picu();
       if (!mounted) return;
+      // Momen kunci (aturan Ilham): bunyi sukses hanya saat catatan tersimpan.
+      unawaited(UmpanBalikSukses.bunyikan());
       tampilkanPesan(context, 'Pencatatan ${_rumah?.kodeRumah ?? ''} tersimpan. Dikirim otomatis saat online.');
       Navigator.of(context).pop();
     } on GalatPencatatan catch (g) {
@@ -242,15 +245,16 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
             onChanged: (_) => setState(_sesuaikanStatus),
           ),
           const SizedBox(height: 8),
-          Row(
+          // Preset nominal (aturan Ilham 2026-12-08): kelipatan Rp2.000 + Kosong.
+          // Kolom nominal tetap bisa diisi bebas di atas.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              Expanded(
-                child: OutlinedButton(onPressed: () => _aturDiterima(_tagihan), child: const Text('Sesuai tagihan')),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(onPressed: () => _aturDiterima(0), child: const Text('Rp 0')),
-              ),
+              for (final n in const [2000, 4000, 6000, 8000, 10000])
+                OutlinedButton(onPressed: () => _aturDiterima(n), child: Text(Format.rupiah(n))),
+              OutlinedButton(onPressed: () => _aturDiterima(_tagihan), child: const Text('Sesuai tagihan')),
+              OutlinedButton(onPressed: () => _aturDiterima(0), child: const Text('Kosong (Rp 0)')),
             ],
           ),
           const SizedBox(height: 16),

@@ -6,6 +6,7 @@ use App\Core\Http\Controllers\Controller;
 use App\Core\Http\Responses\ApiResponse;
 use App\Core\Support\WaktuServer;
 use App\Modules\Absensi\Enums\SumberAbsensi;
+use App\Modules\Absensi\Support\Kehadiran;
 use App\Modules\Denda\Enums\StatusDenda;
 use App\Modules\Denda\Models\DendaPetugas;
 use App\Modules\Jadwal\Enums\StatusJadwal;
@@ -31,7 +32,7 @@ class MobileRekapSayaController extends Controller
         $sampai = $data['sampai'] ?? $hariIni->addDays(14)->toDateString();
         $batasAbsen = $hariIni->subDay()->toDateString(); // jadwal <= ini sudah lewat batas absensi (A-88)
 
-        $jadwal = JadwalPetugas::query()->with(['absensi', 'zona', 'periode'])
+        $jadwal = JadwalPetugas::query()->with(['absensi', 'zona', 'periode', 'tugas'])
             ->where('petugas_id', $petugas->id)
             ->whereBetween('tanggal_tugas', [$dari, $sampai])
             ->orderByDesc('tanggal_tugas')->get();
@@ -39,13 +40,16 @@ class MobileRekapSayaController extends Controller
         $denda = DendaPetugas::query()->with('kas')
             ->where('petugas_id', $petugas->id)->get()->keyBy('jadwal_id');
 
-        $riwayat = $jadwal->map(function (JadwalPetugas $j) use ($denda, $batasAbsen) {
+        $riwayat = $jadwal->map(function (JadwalPetugas $j) use ($denda, $batasAbsen, $hariIni) {
             $tanggal = $j->tanggal_tugas->toDateString();
             $absensi = $j->absensi;
+            // Aturan 2026-12-08: hadir = absen masuk DAN (menarik >= 1 rumah ATAU konfirmasi
+            // manual bendahara); selama masa tenggang absensi, absensi dihitung hadir sementara.
+            $hadir = Kehadiran::terhitungHadir($j, $absensi, $hariIni);
             $status = match (true) {
                 $j->status === StatusJadwal::Dibatalkan => 'dibatalkan',
-                $absensi !== null => 'hadir',
-                $tanggal < $batasAbsen => 'tidak_hadir',
+                $hadir => 'hadir',
+                $absensi !== null || $tanggal < $batasAbsen => 'tidak_hadir',
                 default => 'akan_datang',
             };
             $d = $denda->get($j->id);
@@ -56,6 +60,8 @@ class MobileRekapSayaController extends Controller
                 'periode' => $j->periode->kode,
                 'regu' => $j->zona?->nama,
                 'status' => $status,
+                'jumlah_penarikan' => Kehadiran::jumlahPenarikan($j),
+                'konfirmasi_manual' => $absensi?->konfirmasi_manual_at !== null,
                 'waktu_masuk' => WaktuServer::iso($absensi?->waktu_masuk),
                 'waktu_pulang' => WaktuServer::iso($absensi?->waktu_pulang),
                 'absen_offline' => $absensi !== null

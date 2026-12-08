@@ -15,4 +15,8 @@ export interface Absensi {
   ditinjau_at: string | null;
   ditinjau_oleh?: string | null;
   catatan: string | null;
+  /** Aturan kehadiran 2026-12-08: jumlah rumah ditarik malam itu & apakah dihitung hadir. */
+  jumlah_penarikan?: number | null;
+  dihitung_hadir?: boolean | null;
+  konfirmasi_manual?: { at: string; oleh?: string | null; catatan: string | null } | null;
 }

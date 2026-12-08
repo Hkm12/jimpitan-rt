@@ -82,6 +82,20 @@ class ReguRepository {
     return DataLokalRegu(pencatatan, {for (final r in rumah) r.id: r});
   }
 
+  /// Serahkan Regu (desain 2026-12-08): online saja — penyelesaian regu dinilai server.
+  /// Mengembalikan ringkasan terbaru dan menyimpannya sebagai cache.
+  Future<RingkasanRegu> serahkanRegu(String tugasId) async {
+    final data = await _api.serahkanRegu(tugasId);
+    await simpanCache(tugasId, data, _jam.sekarang());
+    return RingkasanRegu.dariJson(data);
+  }
+
+  /// Unggah foto dokumentasi regu (sudah dikompresi pemilih gambar di HP).
+  Future<void> unggahFotoRegu(String tugasId, String pathBerkas) => _api.unggahFotoRegu(tugasId, pathBerkas);
+
+  /// Ambil byte foto dokumentasi regu untuk ditampilkan.
+  Future<List<int>> ambilFotoRegu(String tugasId) => _api.ambilFotoRegu(tugasId);
+
   /// Berubah setiap kali pencatatan/rumah/outbox lokal berubah (mis. setelah mencatat).
   Stream<DataLokalRegu> pantauDataLokal(String tugasId) =>
       pantauTabel(_db, [_db.pencatatanLokal, _db.rumahLokal, _db.outbox], () => dataLokal(tugasId));

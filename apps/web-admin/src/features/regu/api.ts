@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
-import { ambil, ambilPaginasi, kirim } from '@/lib/http';
+import { ambil, ambilPaginasi, http, kirim } from '@/lib/http';
 import type { DataPantau, SetoranRegu } from './types';
 
 /** Selang pembaruan halaman Pantau (A-108: ±10 detik). */
@@ -29,6 +29,12 @@ export const setorRegu = (data: DataSetoranRegu) => kirim<SetoranRegu>('post', '
 export const daftarSetoranRegu = (f: { periode_id?: string; halaman?: number; per_halaman?: number }) =>
   ambilPaginasi<SetoranRegu>('/setoran-regu', f);
 export const ambilSetoranRegu = (id: string) => ambil<SetoranRegu>(`/setoran-regu/${id}`);
+
+/** Foto dokumentasi regu pada satu catatan serahan (desain 2026-12-08), sebagai Blob untuk ditampilkan. */
+export const ambilFotoSerahan = async (serahanId: string): Promise<Blob> => {
+  const res = await http.get<Blob>(`/regu/serahan/${serahanId}/foto`, { responseType: 'blob' });
+  return res.data;
+};
 
 /**
  * Opsi query pantau. Bila `berkala`, data diperbarui tiap {@link SELANG_PANTAU_MS}; TanStack Query

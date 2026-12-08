@@ -147,6 +147,19 @@ final class ProsesPushAction
     /** @param array<string, mixed> $item */
     private function validasiData(array $item): void
     {
+        // Pembatalan oleh petugas tidak butuh data pencatatan lengkap (catatan sudah ada di server).
+        if (($item['data']['aksi'] ?? null) === 'batalkan') {
+            $v = Validator::make(is_array($item['data'] ?? null) ? $item['data'] : [], [
+                'tugas_id' => ['required', 'uuid'],
+                'aksi' => ['required', Rule::in(['batalkan'])],
+            ]);
+            if ($v->fails()) {
+                throw new AturanBisnisException('VALIDASI_GAGAL', $v->errors()->first(), 422, $v->errors()->toArray());
+            }
+
+            return;
+        }
+
         $aturan = $item['jenis'] === 'pencatatan'
             ? [
                 'tugas_id' => ['required', 'uuid'],

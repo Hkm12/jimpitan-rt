@@ -35,6 +35,7 @@ class PencatatanResource extends JsonResource
             'diterima_server_at' => WaktuServer::iso($this->diterima_server_at),
             'versi' => $this->versi,
             'status_data' => $this->status_data->value,
+            'dibatalkan_via' => $this->dibatalkan_via,
             'dibatalkan_at' => WaktuServer::iso($this->dibatalkan_at),
             'alasan_batal' => $this->alasan_batal,
         ];

@@ -90,6 +90,7 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     // WA-07 Absensi
     Route::get('absensi', [AbsensiController::class, 'index'])->name('absensi.index');
     Route::post('absensi/{absensi}/konfirmasi', [AbsensiController::class, 'konfirmasi'])->name('absensi.konfirmasi');
+    Route::post('absensi/{absensi}/konfirmasi-kehadiran', [AbsensiController::class, 'konfirmasiKehadiran'])->name('absensi.konfirmasi-kehadiran');
 
     // WA-09 Pencatatan jimpitan
     Route::get('pencatatan', [PencatatanController::class, 'index'])->name('pencatatan.index');
@@ -103,6 +104,7 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
 
     // Regu: pantau penarikan realtime & setoran gabungan (K-34..K-36)
     Route::get('pantau', [PantauReguController::class, 'index'])->name('pantau');
+    Route::get('regu/serahan/{serahan}/foto', [PantauReguController::class, 'fotoSerahan'])->name('regu.serahan.foto');
     Route::get('setoran-regu', [SetoranReguController::class, 'index'])->name('setoran-regu.index');
     Route::post('setoran-regu', [SetoranReguController::class, 'store'])->name('setoran-regu.store');
     Route::get('setoran-regu/{setoran}', [SetoranReguController::class, 'show'])->name('setoran-regu.show');

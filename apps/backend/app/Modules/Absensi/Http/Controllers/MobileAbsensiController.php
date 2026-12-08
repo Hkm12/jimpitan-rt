@@ -30,6 +30,8 @@ class MobileAbsensiController extends Controller
             'id' => ['sometimes', 'nullable', 'uuid'],
             'jadwal_id' => ['required', 'uuid'],
             'waktu_perangkat' => ['sometimes', 'nullable', 'date'],
+            // mode_regu=1 dikirim aplikasi petugas versi baru: absen pulang digerbang penyelesaian regu.
+            'mode_regu' => ['sometimes', 'boolean'],
         ]);
 
         $r = $catat(
@@ -41,6 +43,7 @@ class MobileAbsensiController extends Controller
             isset($data['waktu_perangkat']) ? CarbonImmutable::parse($data['waktu_perangkat'])->utc() : null,
             null,
             $data['id'] ?? null,
+            (bool) ($data['mode_regu'] ?? false),
         );
 
         return ApiResponse::data(new AbsensiResource($r['absensi']), $r['duplikat'] ? 200 : 201);

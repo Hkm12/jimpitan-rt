@@ -8,9 +8,12 @@ use App\Core\Support\WaktuServer;
 use App\Modules\Jadwal\Enums\StatusJadwal;
 use App\Modules\Jadwal\Models\JadwalPetugas;
 use App\Modules\Periode\Models\PeriodeJimpitan;
+use App\Modules\Regu\Models\SerahanRegu;
 use App\Modules\Regu\Support\PenentuRegu;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Pantau penarikan per regu untuk Admin/bendahara (K-36). Dipanggil berkala (±10 detik)
@@ -52,5 +55,13 @@ class PantauReguController extends Controller
             'regu' => $tanggal === null ? [] : PenentuRegu::semuaRegu($periode, $tanggal),
             'waktu_server' => WaktuServer::iso(WaktuServer::sekarang()),
         ]);
+    }
+
+    /** Foto dokumentasi regu pada satu catatan serahan (desain 2026-12-08), untuk layar verifikasi Admin. */
+    public function fotoSerahan(SerahanRegu $serahan): StreamedResponse
+    {
+        abort_if($serahan->foto_path === null || ! Storage::disk('local')->exists($serahan->foto_path), 404);
+
+        return Storage::disk('local')->response($serahan->foto_path);
     }
 }

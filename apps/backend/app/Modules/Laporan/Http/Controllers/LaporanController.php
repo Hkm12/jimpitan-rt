@@ -136,7 +136,10 @@ class LaporanController extends Controller
     public function petugas(Request $request): JsonResponse|StreamedResponse
     {
         $data = $this->rentang($request);
-        $hariIni = WaktuServer::hariIni()->toDateString();
+        // Aturan kehadiran 2026-12-08: hadir = absensi DAN (penarikan >= 1 ATAU konfirmasi
+        // manual); masa tenggang absensi (tanggal >= hari ini - 1) masih dihitung hadir
+        // sementara. Penilaian final (tidak_hadir) hanya untuk tanggal yang tenggangnya lewat.
+        $batasAbsen = WaktuServer::hariIni()->subDay()->toDateString();
 
         $baris = DB::table('petugas as pt')
             ->join('users as u', 'u.id', '=', 'pt.user_id')
@@ -144,13 +147,19 @@ class LaporanController extends Controller
                 ->whereBetween('j.tanggal_tugas', [$data['dari'], $data['sampai']]))
             ->leftJoin('absensi_petugas as a', 'a.jadwal_id', '=', 'j.id')
             ->leftJoin('tugas_petugas as t', 't.jadwal_id', '=', 'j.id')
+            ->leftJoinSub(
+                DB::table('pencatatan_jimpitan')->selectRaw('tugas_id, count(*) as jumlah')
+                    ->where('status_data', StatusData::Aktif->value)->groupBy('tugas_id'),
+                'pc',
+                fn ($q) => $q->on('pc.tugas_id', '=', 't.id'),
+            )
             ->groupBy('pt.id', 'pt.kode_petugas', 'u.nama')
             ->orderBy('pt.kode_petugas')
             ->get([
                 'pt.id', 'pt.kode_petugas', 'u.nama',
                 DB::raw('count(j.id) as jumlah_jadwal'),
-                DB::raw('count(a.id) as hadir'),
-                DB::raw("count(j.id) FILTER (WHERE a.id IS NULL AND j.tanggal_tugas < '{$hariIni}') as tidak_hadir"),
+                DB::raw("count(a.id) FILTER (WHERE a.id IS NOT NULL AND (coalesce(pc.jumlah, 0) >= 1 OR a.konfirmasi_manual_at IS NOT NULL OR j.tanggal_tugas >= '{$batasAbsen}')) as hadir"),
+                DB::raw("count(j.id) FILTER (WHERE j.tanggal_tugas < '{$batasAbsen}' AND (a.id IS NULL OR (coalesce(pc.jumlah, 0) = 0 AND a.konfirmasi_manual_at IS NULL))) as tidak_hadir"),
                 DB::raw("count(a.id) FILTER (WHERE a.sumber_masuk = 'offline' OR a.sumber_pulang = 'offline') as absensi_offline"),
                 DB::raw("count(t.id) FILTER (WHERE t.status = 'diverifikasi') as tugas_diverifikasi"),
             ]);

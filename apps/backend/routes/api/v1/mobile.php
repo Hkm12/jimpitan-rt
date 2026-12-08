@@ -52,4 +52,8 @@ Route::middleware(['auth:sanctum', 'peran:petugas', 'perangkat.aktif', 'akun.sia
 
     // Regu: anggota, rumah sudah/belum ditarik, total regu (K-36)
     Route::get('tugas/{tugas}/regu', [MobileReguController::class, 'show'])->name('tugas.regu');
+    // Desain 2026-12-08: penyerahan bersama regu + foto dokumentasi (opsional)
+    Route::post('tugas/{tugas}/regu/serahkan', [MobileReguController::class, 'serahkan'])->name('tugas.regu.serahkan');
+    Route::post('tugas/{tugas}/regu/foto', [MobileReguController::class, 'unggahFoto'])->name('tugas.regu.foto.unggah');
+    Route::get('tugas/{tugas}/regu/foto', [MobileReguController::class, 'lihatFoto'])->name('tugas.regu.foto.lihat');
 });

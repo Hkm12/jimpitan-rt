@@ -243,6 +243,33 @@ class SetoranRegu {
   final DateTime? createdAt;
 }
 
+class SerahanReguInfo {
+  const SerahanReguInfo({
+    required this.id,
+    required this.petugas,
+    required this.jumlahTugas,
+    required this.totalTercatat,
+    required this.adaFoto,
+    this.dibuatAt,
+  });
+
+  factory SerahanReguInfo.dariJson(Map<String, dynamic> j) => SerahanReguInfo(
+    id: j['id'] as String? ?? '',
+    petugas: PetugasRegu.dariJson(_peta(j['diserahkan_oleh'])),
+    jumlahTugas: _int(j['jumlah_tugas']),
+    totalTercatat: _int(j['total_tercatat']),
+    adaFoto: j['ada_foto'] == true,
+    dibuatAt: parseWaktu(j['dibuat_at']),
+  );
+
+  final String id;
+  final PetugasRegu petugas;
+  final int jumlahTugas;
+  final int totalTercatat;
+  final bool adaFoto;
+  final DateTime? dibuatAt;
+}
+
 class RingkasanAngkaRegu {
   const RingkasanAngkaRegu({
     required this.jumlahRumah,
@@ -256,6 +283,8 @@ class RingkasanAngkaRegu {
     required this.anggotaSudahAbsen,
     required this.anggotaSudahSerah,
     required this.anggotaDiverifikasi,
+    this.selesai = false,
+    this.bisaSerahkan = false,
   });
 
   factory RingkasanAngkaRegu.dariJson(Map<String, dynamic> j) => RingkasanAngkaRegu(
@@ -270,6 +299,8 @@ class RingkasanAngkaRegu {
     anggotaSudahAbsen: _int(j['anggota_sudah_absen']),
     anggotaSudahSerah: _int(j['anggota_sudah_serah']),
     anggotaDiverifikasi: _int(j['anggota_diverifikasi']),
+    selesai: j['selesai'] == true,
+    bisaSerahkan: j['bisa_serahkan'] == true,
   );
 
   final int jumlahRumah;
@@ -284,6 +315,12 @@ class RingkasanAngkaRegu {
   final int anggotaSudahSerah;
   final int anggotaDiverifikasi;
 
+  /// Desain 2026-12-08: semua rumah tercatat (dibayar/KOSONG) & tanpa konflik.
+  final bool selesai;
+
+  /// Tombol Serahkan Regu boleh ditekan (selesai + masih ada tugas yang belum diserahkan).
+  final bool bisaSerahkan;
+
   RingkasanAngkaRegu salin({
     int? jumlahRumah,
     int? sudahDitarik,
@@ -291,6 +328,8 @@ class RingkasanAngkaRegu {
     int? totalTagihan,
     int? totalDiterima,
     int? jumlahKonflik,
+    bool? selesai,
+    bool? bisaSerahkan,
   }) => RingkasanAngkaRegu(
     jumlahRumah: jumlahRumah ?? this.jumlahRumah,
     sudahDitarik: sudahDitarik ?? this.sudahDitarik,
@@ -303,6 +342,8 @@ class RingkasanAngkaRegu {
     anggotaSudahAbsen: anggotaSudahAbsen,
     anggotaSudahSerah: anggotaSudahSerah,
     anggotaDiverifikasi: anggotaDiverifikasi,
+    selesai: selesai ?? this.selesai,
+    bisaSerahkan: bisaSerahkan ?? this.bisaSerahkan,
   );
 }
 
@@ -315,6 +356,7 @@ class RingkasanRegu {
     required this.anggota,
     required this.rumah,
     required this.setoran,
+    this.serahan,
     this.zonaNama,
     this.periodeKode,
     this.waktuServer,
@@ -333,6 +375,7 @@ class RingkasanRegu {
       anggota: [for (final a in _daftar(j['anggota'])) AnggotaRegu.dariJson(a)],
       rumah: [for (final r in _daftar(j['rumah'])) RumahRegu.dariJson(r)],
       setoran: [for (final s in _daftar(j['setoran'])) SetoranRegu.dariJson(s)],
+      serahan: j['serahan'] is Map ? SerahanReguInfo.dariJson(_peta(j['serahan'])) : null,
       waktuServer: parseWaktu(j['waktu_server']),
       tugasSayaId: j['tugas_saya_id'] as String?,
     );
@@ -347,6 +390,9 @@ class RingkasanRegu {
   final List<AnggotaRegu> anggota;
   final List<RumahRegu> rumah;
   final List<SetoranRegu> setoran;
+
+  /// Catatan penyerahan bersama regu (desain 2026-12-08); null bila belum diserahkan bersama.
+  final SerahanReguInfo? serahan;
   final DateTime? waktuServer;
   final String? tugasSayaId;
 
@@ -363,6 +409,7 @@ class RingkasanRegu {
         anggota: anggota ?? this.anggota,
         rumah: rumah ?? this.rumah,
         setoran: setoran,
+        serahan: serahan,
         waktuServer: waktuServer,
         tugasSayaId: tugasSayaId,
       );
@@ -467,18 +514,22 @@ class RingkasanRegu {
     final tertunda = milikSaya.any((p) => p.tugasId == tugasSayaId && p.statusSync == StatusSync.tertunda);
     final sudah = baris.where((r) => r.sudahDitarik).length;
 
+    final anggotaBaru = [
+      for (final a in anggota)
+        a.tugasId == tugasSayaId
+            ? a.salin(jumlahRumah: jumlahSaya, totalDiterima: totalSaya, jumlahKonflik: konflikSaya, adaTertunda: tertunda)
+            : a,
+    ];
+    final konflikGabungan = ringkasan.jumlahKonflik - saya.jumlahKonflik + konflikSaya;
+    // Status selesai dihitung ulang dari data gabungan (lokal + server) agar tombol
+    // Serahkan Regu mengikuti keadaan terakhir di HP petugas.
+    final selesaiGabungan = baris.isNotEmpty && (baris.length - sudah) == 0 && konflikGabungan == 0;
+    final bisaSerahkanGabungan =
+        selesaiGabungan &&
+        anggotaBaru.any((a) => a.statusTugas == StatusTugas.berlangsung || a.statusTugas == StatusTugas.ditolak);
+
     return salin(
-      anggota: [
-        for (final a in anggota)
-          a.tugasId == tugasSayaId
-              ? a.salin(
-                  jumlahRumah: jumlahSaya,
-                  totalDiterima: totalSaya,
-                  jumlahKonflik: konflikSaya,
-                  adaTertunda: tertunda,
-                )
-              : a,
-      ],
+      anggota: anggotaBaru,
       rumah: baris,
       ringkasan: ringkasan.salin(
         jumlahRumah: baris.length,
@@ -486,7 +537,9 @@ class RingkasanRegu {
         belumDitarik: baris.length - sudah,
         totalDiterima: ringkasan.totalDiterima - saya.totalDiterima + totalSaya,
         totalTagihan: ringkasan.totalTagihan - tagihanSayaServer + tagihanSaya,
-        jumlahKonflik: ringkasan.jumlahKonflik - saya.jumlahKonflik + konflikSaya,
+        jumlahKonflik: konflikGabungan,
+        selesai: selesaiGabungan,
+        bisaSerahkan: bisaSerahkanGabungan,
       ),
     );
   }

@@ -191,6 +191,57 @@ class PencatatanRepository {
     return (await ambil(id))!;
   }
 
+  /// Membatalkan pencatatan sendiri (desain 2026-12-08): koreksi diri sebelum tugas diserahkan.
+  /// Catatan yang belum pernah terkirim cukup dihapus dari HP; yang sudah terkirim ditandai
+  /// dibatalkan dan dikirim sebagai item push `aksi: batalkan` agar server membatalkannya juga.
+  /// Rumah yang dibatalkan bebas dicatat ulang.
+  Future<void> batalkan(String id) async {
+    final lama = await ambil(id);
+    if (lama == null || !lama.milikSaya) throw const GalatPencatatan('Pencatatan tidak ditemukan.');
+    if (lama.statusData == StatusData.dibatalkan) {
+      throw const GalatPencatatan('Pencatatan ini sudah dibatalkan.');
+    }
+    final k = lama.tugasId == null ? null : await _jadwal.konteksTugas(lama.tugasId!);
+    if (k?.tugas == null) throw const GalatPencatatan('Tugas pencatatan ini tidak ditemukan.');
+    if (!StatusTugas.bisaDiubahPetugas(k!.tugas!.status)) {
+      throw const GalatPencatatan('Tugas sudah diserahkan sehingga pencatatan tidak bisa dibatalkan.');
+    }
+
+    final sekarang = _jam.sekarang();
+    await _db.transaction(() async {
+      if (!lama.pernahTerkirim) {
+        // Belum pernah sampai server: hapus lokal + buang item outbox-nya.
+        await (_db.delete(_db.outbox)..where((t) => t.entitasId.equals(id))).go();
+        await (_db.delete(_db.pencatatanLokal)..where((p) => p.id.equals(id))).go();
+        return;
+      }
+      await (_db.update(_db.pencatatanLokal)..where((p) => p.id.equals(id))).write(
+        PencatatanLokalCompanion(
+          statusData: const Value(StatusData.dibatalkan),
+          alasanBatal: const Value('Dibatalkan oleh petugas sendiri'),
+          versi: Value(lama.versi + 1),
+          statusSync: const Value(StatusSync.tertunda),
+          kodeSync: const Value(null),
+          pesanSync: const Value(null),
+          diubahLokalAt: Value(sekarang.toUtc()),
+        ),
+      );
+      await _outbox.simpan(
+        jenis: JenisOutbox.pencatatan,
+        entitasId: id,
+        versi: lama.versi + 1,
+        tugasId: lama.tugasId,
+        sekarang: sekarang,
+        payload: {
+          'jenis': JenisOutbox.pencatatan,
+          'id': id,
+          'versi': lama.versi + 1,
+          'data': {'tugas_id': lama.tugasId, 'aksi': 'batalkan'},
+        },
+      );
+    });
+  }
+
   void _validasi({
     required StatusPencatatan status,
     required int tagihan,
