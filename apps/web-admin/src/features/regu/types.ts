@@ -130,4 +130,18 @@ export interface SetoranRegu {
   created_at: string;
 }
 
+/** Satu foto pada Galeri Absen (FotoGaleriResource). */
+export interface FotoGaleri {
+  id: string;
+  tanggal_tugas: string;
+  periode?: { id: string; kode: string };
+  regu: string;
+  zona_id: string | null;
+  diserahkan_oleh: { kode_petugas: string | null; nama: string | null } | null;
+  jumlah_tugas: number;
+  total_tercatat: number;
+  foto_url: string;
+  dibuat_at: string | null;
+}
+
 export type FilterRumah = 'semua' | 'belum' | 'sudah';

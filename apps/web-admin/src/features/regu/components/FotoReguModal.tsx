@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Memuat } from '@/components/ui/Spinner';
+import { simpanBlob } from '@/lib/http';
 import { ambilFotoSerahan } from '../api';
 
 /**
- * Penampil foto dokumentasi regu (desain 2026-12-08): foto bersama regu saat penyerahan,
- * ditempel petugas pada catatan serahan. Dokumentasi kegiatan, bukan bukti kehadiran.
+ * Mengambil foto serahan sebagai Blob lalu menyediakan object URL untuk ditampilkan.
+ * Dipakai penampil modal dan ubin Galeri Absen (cache query yang sama: `foto-serahan`).
  */
-export function FotoReguModal({ serahanId, onTutup }: { serahanId: string | null; onTutup: () => void }) {
+export function useFotoSerahan(serahanId: string | null) {
   const { data, isPending, error } = useQuery({
     queryKey: ['foto-serahan', serahanId],
     queryFn: () => ambilFotoSerahan(serahanId as string),
     enabled: serahanId !== null,
+    staleTime: 60_000,
   });
   const [url, setUrl] = useState<string | null>(null);
 
@@ -24,8 +27,35 @@ export function FotoReguModal({ serahanId, onTutup }: { serahanId: string | null
     return () => URL.revokeObjectURL(u);
   }, [data]);
 
+  return { blob: data, url, isPending, error };
+}
+
+/**
+ * Penampil foto dokumentasi regu (desain 2026-12-08): foto bersama regu saat penyerahan,
+ * ditempel petugas pada catatan serahan. Dokumentasi kegiatan, bukan bukti kehadiran.
+ */
+export function FotoReguModal({ serahanId, onTutup }: { serahanId: string | null; onTutup: () => void }) {
+  const { blob, url, isPending, error } = useFotoSerahan(serahanId);
+
+  const unduh = () => {
+    if (!blob || !serahanId) return;
+    simpanBlob(blob, `foto-regu-${serahanId}.${blob.type.includes('png') ? 'png' : 'jpg'}`);
+  };
+
   return (
-    <Modal terbuka={serahanId !== null} onTutup={onTutup} judul="Foto dokumentasi regu" ukuran="lg">
+    <Modal
+      terbuka={serahanId !== null}
+      onTutup={onTutup}
+      judul="Foto dokumentasi regu"
+      ukuran="lg"
+      kaki={
+        url ? (
+          <Button varian="secondary" ukuran="sm" onClick={unduh}>
+            Unduh foto
+          </Button>
+        ) : undefined
+      }
+    >
       {isPending ? (
         <Memuat />
       ) : error ? (

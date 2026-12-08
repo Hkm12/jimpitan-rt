@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
 import { ambil, ambilPaginasi, http, kirim } from '@/lib/http';
-import type { DataPantau, SetoranRegu } from './types';
+import type { DataPantau, FotoGaleri, SetoranRegu } from './types';
 
 /** Selang pembaruan halaman Pantau (A-108: ±10 detik). */
 export const SELANG_PANTAU_MS = 10_000;
@@ -12,6 +12,7 @@ export const kunciRegu = {
   setoran: ['setoran-regu'] as const,
   daftarSetoran: (f: object) => ['setoran-regu', 'daftar', f] as const,
   detailSetoran: (id: string) => ['setoran-regu', 'detail', id] as const,
+  galeri: (f: object) => ['regu', 'foto-galeri', f] as const,
 };
 
 export const ambilPantau = (p: ParamPantau) => ambil<DataPantau>('/pantau', p);
@@ -35,6 +36,11 @@ export const ambilFotoSerahan = async (serahanId: string): Promise<Blob> => {
   const res = await http.get<Blob>(`/regu/serahan/${serahanId}/foto`, { responseType: 'blob' });
   return res.data;
 };
+
+export type FilterFotoGaleri = { bulan?: string; zona_id?: string; halaman?: number; per_halaman?: number };
+
+/** Galeri Absen: arsip foto penyerahan regu (hanya serahan yang memiliki foto). */
+export const daftarFotoGaleri = (f: FilterFotoGaleri) => ambilPaginasi<FotoGaleri>('/regu/foto-galeri', f);
 
 /**
  * Opsi query pantau. Bila `berkala`, data diperbarui tiap {@link SELANG_PANTAU_MS}; TanStack Query
