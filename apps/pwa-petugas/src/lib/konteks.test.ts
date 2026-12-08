@@ -9,8 +9,8 @@ import {
   rumahDariQr,
   statusCatatRumah,
 } from './konteks';
-import type { PullData } from './types';
-import { buatEntri, type DrafPencatatan } from './outbox';
+import type { PencatatanSayaPull, PullData } from './types';
+import { buatEntri, buatEntriBatalkan, type DrafPencatatan } from './outbox';
 
 function pullDasar(ubah: Partial<PullData> = {}): PullData {
   return {
@@ -190,6 +190,34 @@ describe('status catat rumah & rekap lokal', () => {
     expect(statusCatatRumah(pull, outbox, 'periode-1', 'rumah-1').sayaServer).toBeNull();
   });
 
+  it('pencatatan server yang sedang dibatalkan (void antre) tidak lagi dianggap tercatat', () => {
+    const server: PencatatanSayaPull = {
+      id: 'p-saya',
+      periode_id: 'periode-1',
+      rumah_id: 'rumah-1',
+      tugas_id: 'tugas-1',
+      milik_saya: true,
+      nominal_tagihan: 2000,
+      nominal_diterima: 2000,
+      status: 'terkumpul',
+      metode_input: 'scan_qr',
+      catatan: null,
+      dicatat_at_perangkat: null,
+      versi: 3,
+      status_data: 'aktif',
+      dibatalkan_via: null,
+      alasan_batal: null,
+    };
+    const pull = pullDasar({ pencatatan: [server] });
+    // Tanpa void: tercatat sebagai milik saya dari server.
+    expect(statusCatatRumah(pull, [], 'periode-1', 'rumah-1').sayaServer?.id).toBe('p-saya');
+    // Dengan item void antre untuk id yang sama: bebas dicatat ulang.
+    const outbox = [buatEntriBatalkan(server, new Date())];
+    const status = statusCatatRumah(pull, outbox, 'periode-1', 'rumah-1');
+    expect(status.sayaServer).toBeNull();
+    expect(status.sayaOutbox).toBeNull();
+  });
+
   it('periode berjalan dipilih dari rentang tanggal, cadangan periode dibuka terbaru', () => {
     const pull = pullDasar();
     expect(periodeBerjalan(pull, '2026-12-04')?.id).toBe('periode-1');
@@ -209,7 +237,7 @@ describe('status catat rumah & rekap lokal', () => {
         {
           id: 'p1', periode_id: 'periode-1', rumah_id: 'rumah-1', tugas_id: 'tugas-1', milik_saya: true,
           nominal_tagihan: 2000, nominal_diterima: 2000, status: 'terkumpul', metode_input: 'scan_qr',
-          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'aktif', alasan_batal: null,
+          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'aktif', dibatalkan_via: null, alasan_batal: null,
         },
         {
           id: 'p2', periode_id: 'periode-1', rumah_id: 'rumah-1', milik_saya: false,
@@ -218,12 +246,12 @@ describe('status catat rumah & rekap lokal', () => {
         {
           id: 'p3', periode_id: 'periode-1', rumah_id: 'rumah-2', tugas_id: 'tugas-1', milik_saya: true,
           nominal_tagihan: 2000, nominal_diterima: 1000, status: 'sebagian', metode_input: 'manual',
-          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'konflik', alasan_batal: null,
+          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'konflik', dibatalkan_via: null, alasan_batal: null,
         },
         {
           id: 'p4', periode_id: 'periode-lain', rumah_id: 'rumah-2', tugas_id: 'tugas-1', milik_saya: true,
           nominal_tagihan: 2000, nominal_diterima: 2000, status: 'terkumpul', metode_input: 'manual',
-          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'aktif', alasan_batal: null,
+          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'aktif', dibatalkan_via: null, alasan_batal: null,
         },
       ],
     });
@@ -247,12 +275,12 @@ describe('status catat rumah & rekap lokal', () => {
         {
           id: 'p1', periode_id: 'periode-1', rumah_id: 'rumah-1', tugas_id: 'tugas-1', milik_saya: true,
           nominal_tagihan: 2000, nominal_diterima: 2000, status: 'terkumpul', metode_input: 'scan_qr',
-          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'aktif', alasan_batal: null,
+          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'aktif', dibatalkan_via: null, alasan_batal: null,
         },
         {
           id: 'p2', periode_id: 'periode-1', rumah_id: 'rumah-2', tugas_id: 'tugas-1', milik_saya: true,
           nominal_tagihan: 2000, nominal_diterima: 2000, status: 'terkumpul', metode_input: 'manual',
-          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'konflik', alasan_batal: null,
+          catatan: null, dicatat_at_perangkat: null, versi: 1, status_data: 'konflik', dibatalkan_via: null, alasan_batal: null,
         },
       ],
     });

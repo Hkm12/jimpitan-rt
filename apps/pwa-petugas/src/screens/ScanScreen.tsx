@@ -24,6 +24,11 @@ export function ScanScreen({
   const [galat, setGalat] = useState<string | null>(null);
   const [kameraSiap, setKameraSiap] = useState(false);
   const [kameraGagal, setKameraGagal] = useState(false);
+  // Senter (aturan Ilham 2026-12-08): hanya ditampilkan bila peramban/perangkat
+  // benar-benar membuka kemampuan torch pada trek kamera (umumnya Chrome
+  // Android); di iOS Safari tombolnya disembunyikan dengan anggun. Bawaan mati.
+  const [senterAda, setSenterAda] = useState(false);
+  const [senterNyala, setSenterNyala] = useState(false);
   const [kode, setKode] = useState('');
   const pemindaiRef = useRef<Html5Qrcode | null>(null);
   const selesaiRef = useRef(false);
@@ -54,7 +59,16 @@ export function ScanScreen({
         () => undefined,
       )
       .then(() => {
-        if (!dibatalkan) setKameraSiap(true);
+        if (dibatalkan) return;
+        setKameraSiap(true);
+        try {
+          const kemampuan = pemindai.getRunningTrackCapabilities() as MediaTrackCapabilities & {
+            torch?: boolean;
+          };
+          if (kemampuan?.torch) setSenterAda(true);
+        } catch {
+          // Trek belum siap / tidak didukung: tombol senter tetap disembunyikan.
+        }
       })
       .catch(() => {
         if (!dibatalkan) setKameraGagal(true);
@@ -82,6 +96,20 @@ export function ScanScreen({
     onCatat(rumah, 'manual', null);
   }
 
+  async function alihkanSenter() {
+    const pemindai = pemindaiRef.current;
+    if (!pemindai) return;
+    const target = !senterNyala;
+    try {
+      await pemindai.applyVideoConstraints({
+        advanced: [{ torch: target } as MediaTrackConstraintSet],
+      });
+      setSenterNyala(target);
+    } catch {
+      setGalat('Senter tidak dapat dinyalakan pada kamera ini.');
+    }
+  }
+
   return (
     <div className="layar-masuk space-y-4">
       {onKembali ? (
@@ -106,6 +134,20 @@ export function ScanScreen({
         />
         {!kameraSiap && !kameraGagal ? (
           <p className="mt-2 text-sm text-slate-500">Menyiapkan kamera…</p>
+        ) : null}
+        {kameraSiap && senterAda ? (
+          <button
+            type="button"
+            onClick={() => void alihkanSenter()}
+            aria-pressed={senterNyala}
+            className={`mt-3 min-h-[48px] w-full rounded-xl px-4 text-base font-semibold ring-1 ${
+              senterNyala
+                ? 'bg-amber-400 text-slate-900 ring-amber-500'
+                : 'bg-white text-slate-800 ring-slate-300 active:bg-slate-100'
+            }`}
+          >
+            Senter: {senterNyala ? 'Nyala' : 'Mati'}
+          </button>
         ) : null}
         {kameraGagal ? (
           <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">

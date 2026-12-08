@@ -77,13 +77,40 @@ interface OpsiMinta {
   tanpaToken?: boolean;
 }
 
-async function minta<T>(path: string, opsi: OpsiMinta = {}): Promise<T> {
+function headerDasar(tanpaToken: boolean): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'X-Device-Id': deviceId(),
   };
   const sesi = bacaSesi();
-  if (sesi && !opsi.tanpaToken) headers['Authorization'] = `Bearer ${sesi.token}`;
+  if (sesi && !tanpaToken) headers['Authorization'] = `Bearer ${sesi.token}`;
+  return headers;
+}
+
+/** Petakan respons galat ApiResponse menjadi GalatServer (+ picu penangan sesi). */
+async function galatDariRespons(respons: Response, tanpaToken: boolean): Promise<GalatServer> {
+  let body: unknown = null;
+  try {
+    body = await respons.json();
+  } catch {
+    body = null;
+  }
+  const err = (body as { error?: { kode?: unknown; pesan?: unknown; detail?: unknown } } | null)
+    ?.error;
+  const galat = new GalatServer(
+    respons.status,
+    typeof err?.kode === 'string' ? err.kode : `HTTP_${respons.status}`,
+    typeof err?.pesan === 'string' ? err.pesan : `Server mengembalikan status ${respons.status}.`,
+    err?.detail && typeof err.detail === 'object' ? (err.detail as Record<string, unknown>) : null,
+  );
+  if ((galat.sesiBerakhir || galat.perluTindakanAkun) && !tanpaToken) {
+    penanganSesi?.(galat);
+  }
+  return galat;
+}
+
+async function minta<T>(path: string, opsi: OpsiMinta = {}): Promise<T> {
+  const headers = headerDasar(opsi.tanpaToken ?? false);
   if (opsi.body !== undefined) headers['Content-Type'] = 'application/json';
 
   let respons: Response;
@@ -102,31 +129,51 @@ async function minta<T>(path: string, opsi: OpsiMinta = {}): Promise<T> {
     clearTimeout(pengatur);
   }
 
-  let body: unknown = null;
+  if (!respons.ok) throw await galatDariRespons(respons, opsi.tanpaToken ?? false);
+
+  const body = (await respons.json()) as { data: T };
+  return body.data;
+}
+
+/** POST multipart (unggah foto regu) — Content-Type dibiarkan diisi peramban. */
+async function mintaForm<T>(path: string, form: FormData): Promise<T> {
+  let respons: Response;
+  const kontrol = new AbortController();
+  const pengatur = setTimeout(() => kontrol.abort(), BATAS_WAKTU_MS);
   try {
-    body = await respons.json();
+    respons = await fetch(`${BASIS}/mobile/${path}`, {
+      method: 'POST',
+      headers: headerDasar(false),
+      body: form,
+      signal: kontrol.signal,
+    });
   } catch {
-    body = null;
+    throw new GalatJaringan();
+  } finally {
+    clearTimeout(pengatur);
   }
+  if (!respons.ok) throw await galatDariRespons(respons, false);
+  const body = (await respons.json()) as { data: T };
+  return body.data;
+}
 
-  if (!respons.ok) {
-    const err = (body as { error?: { kode?: unknown; pesan?: unknown; detail?: unknown } } | null)
-      ?.error;
-    const galat = new GalatServer(
-      respons.status,
-      typeof err?.kode === 'string' ? err.kode : `HTTP_${respons.status}`,
-      typeof err?.pesan === 'string' ? err.pesan : `Server mengembalikan status ${respons.status}.`,
-      err?.detail && typeof err.detail === 'object'
-        ? (err.detail as Record<string, unknown>)
-        : null,
-    );
-    if ((galat.sesiBerakhir || galat.perluTindakanAkun) && !opsi.tanpaToken) {
-      penanganSesi?.(galat);
-    }
-    throw galat;
+/** GET berkas biner (foto regu) sebagai Blob, dengan header otorisasi yang sama. */
+async function mintaBlob(path: string): Promise<Blob> {
+  let respons: Response;
+  const kontrol = new AbortController();
+  const pengatur = setTimeout(() => kontrol.abort(), BATAS_WAKTU_MS);
+  try {
+    respons = await fetch(`${BASIS}/mobile/${path}`, {
+      headers: headerDasar(false),
+      signal: kontrol.signal,
+    });
+  } catch {
+    throw new GalatJaringan();
+  } finally {
+    clearTimeout(pengatur);
   }
-
-  return (body as { data: T }).data;
+  if (!respons.ok) throw await galatDariRespons(respons, false);
+  return respons.blob();
 }
 
 /** Nama perangkat ringkas dari user agent, untuk kolom nama_perangkat di server. */
@@ -215,7 +262,10 @@ export const api = {
   absenPulang(id: string, jadwalId: string): Promise<unknown> {
     return minta('absensi/pulang', {
       metode: 'POST',
-      body: { id, jadwal_id: jadwalId, waktu_perangkat: isoWib(new Date()) },
+      // mode_regu (desain 2026-12-08): PWA versi ini memakai alur regu seperti
+      // aplikasi Android baru — absen pulang digerbang penyelesaian regu di server
+      // (ditolak dengan pesan manusiawi selama regu belum selesai).
+      body: { id, jadwal_id: jadwalId, waktu_perangkat: isoWib(new Date()), mode_regu: true },
     });
   },
 
@@ -250,5 +300,26 @@ export const api = {
   /** Ringkasan regu untuk satu tugas (K-36) — online saja. */
   regu(tugasId: string): Promise<ReguResponsData> {
     return minta<ReguResponsData>(`tugas/${tugasId}/regu`);
+  },
+
+  /**
+   * Serahkan Regu (desain 2026-12-08): menyerahkan tugas SELURUH anggota regu
+   * sekaligus. Hanya bisa bila semua rumah tercatat & tanpa konflik; server
+   * menolak dengan pesan manusiawi selain itu. Mengembalikan ringkasan terbaru.
+   */
+  serahkanRegu(tugasId: string): Promise<ReguResponsData> {
+    return minta<ReguResponsData>(`tugas/${tugasId}/regu/serahkan`, { metode: 'POST' });
+  },
+
+  /** Unggah foto dokumentasi regu (opsional, setelah serahkan) — multipart `foto`. */
+  unggahFotoRegu(tugasId: string, foto: Blob): Promise<{ serahan_id: string; ada_foto: boolean }> {
+    const form = new FormData();
+    form.append('foto', foto, 'foto-regu.jpg');
+    return mintaForm<{ serahan_id: string; ada_foto: boolean }>(`tugas/${tugasId}/regu/foto`, form);
+  },
+
+  /** Ambil foto dokumentasi regu sebagai Blob (404 FOTO_TIDAK_ADA bila belum ada). */
+  ambilFotoRegu(tugasId: string): Promise<Blob> {
+    return mintaBlob(`tugas/${tugasId}/regu/foto`);
   },
 };

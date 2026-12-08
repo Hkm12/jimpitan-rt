@@ -9,6 +9,7 @@ import {
 } from '@/lib/regu';
 import { LABEL_STATUS_TUGAS } from '@/lib/konteks';
 import type { ReguResponsData } from '@/lib/types';
+import { BagianSerahkanRegu } from '@/components/BagianSerahkanRegu';
 import { gayaInput, Kartu, Lencana, PesanGalat } from '@/components/ui';
 
 const FILTERS: FilterRumahRegu[] = ['semua', 'belum', 'sudah'];
@@ -138,7 +139,39 @@ export function ReguScreen({
                 </dd>
               </div>
             </dl>
+            {/* Sisa rumah selalu terlihat (desain 2026-12-08) — cermin ProgresRumahRegu Android. */}
+            <div className="mt-3 border-t border-slate-200 pt-3">
+              <p className="text-base font-bold text-slate-900">
+                {data.ringkasan.belum_ditarik > 0
+                  ? `Sisa ${data.ringkasan.belum_ditarik} rumah lagi`
+                  : 'Semua rumah sudah tercatat'}
+              </p>
+              <div
+                className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-200"
+                role="progressbar"
+                aria-valuenow={
+                  data.ringkasan.jumlah_rumah > 0
+                    ? Math.round((data.ringkasan.sudah_ditarik / data.ringkasan.jumlah_rumah) * 100)
+                    : 0
+                }
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className="h-full rounded-full bg-brand-600"
+                  style={{
+                    width: `${
+                      data.ringkasan.jumlah_rumah > 0
+                        ? (data.ringkasan.sudah_ditarik / data.ringkasan.jumlah_rumah) * 100
+                        : 0
+                    }%`,
+                  }}
+                />
+              </div>
+            </div>
           </Kartu>
+
+          <BagianSerahkanRegu data={data} tugasId={tugasId} onBerubah={() => void muat()} />
 
           <section aria-label="Anggota regu">
             <h2 className="mb-2 text-lg font-bold text-slate-900">Anggota regu</h2>

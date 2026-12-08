@@ -11,7 +11,14 @@
  *   tunda/tanpa hasil → tetap antre, coba lagi nanti
  */
 import { isoWib } from './format';
-import type { EntriOutbox, HasilPushItem, ItemPush } from './types';
+import type {
+  DataBatalkanPush,
+  DataPencatatanPush,
+  EntriOutbox,
+  HasilPushItem,
+  ItemPush,
+  PencatatanSayaPull,
+} from './types';
 
 export interface DrafPencatatan {
   id: string;
@@ -50,6 +57,59 @@ export function buatItemPush(draf: DrafPencatatan): ItemPush {
 export function bersihkanCatatan(catatan: string | null | undefined): string | null {
   const t = (catatan ?? '').trim();
   return t === '' ? null : t;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pembatalan oleh petugas sendiri (desain 2026-12-08, paritas Android) */
+/* ------------------------------------------------------------------ */
+
+/** Apakah item push ini item pembatalan (`aksi: 'batalkan'`)? */
+export function adalahItemBatalkan(item: ItemPush): boolean {
+  return (item.data as DataBatalkanPush).aksi === 'batalkan';
+}
+
+/** Data pencatatan sebuah item push; null bila item itu item pembatalan. */
+export function dataPencatatan(item: ItemPush): DataPencatatanPush | null {
+  return adalahItemBatalkan(item) ? null : (item.data as DataPencatatanPush);
+}
+
+/** Item push pembatalan — PERSIS kontrak `ProsesPushAction` untuk aksi batalkan. */
+export function buatItemBatalkan(id: string, versi: number, tugasId: string): ItemPush {
+  return { jenis: 'pencatatan', id, versi, data: { tugas_id: tugasId, aksi: 'batalkan' } };
+}
+
+/**
+ * Entri outbox pembatalan untuk pencatatan yang SUDAH ada di server: versi naik
+ * satu dari versi server agar server menerimanya sebagai perubahan terbaru.
+ */
+export function buatEntriBatalkan(pencatatan: PencatatanSayaPull, sekarang: Date): EntriOutbox {
+  const iso = sekarang.toISOString();
+  return {
+    id: pencatatan.id,
+    item: buatItemBatalkan(pencatatan.id, pencatatan.versi + 1, pencatatan.tugas_id ?? ''),
+    statusSync: 'tertunda',
+    kodeSync: null,
+    pesanSync: null,
+    percobaan: 0,
+    dibuatAt: iso,
+    diubahAt: iso,
+  };
+}
+
+/**
+ * Ubah entri pencatatan yang belum tuntas menjadi entri pembatalan (dipakai bila
+ * catatan sudah pernah sampai ke server — mis. berstatus konflik/ditolak atau
+ * sudah terkonfirmasi ada di data pull). Versi naik satu.
+ */
+export function ubahJadiBatalkan(entri: EntriOutbox, sekarang: Date): EntriOutbox {
+  return {
+    ...entri,
+    item: buatItemBatalkan(entri.id, entri.item.versi + 1, entri.item.data.tugas_id),
+    statusSync: 'tertunda',
+    kodeSync: null,
+    pesanSync: null,
+    diubahAt: sekarang.toISOString(),
+  };
 }
 
 /** Entri outbox baru berstatus tertunda dari sebuah draf. */
@@ -136,6 +196,13 @@ export function terapkanHasilPush(
         });
         break;
       case 'ditolak':
+        // Pembatalan yang ditolak karena catatan memang tidak ada di server:
+        // tujuan petugas (catatan hilang) sudah tercapai — entri selesai.
+        if (adalahItemBatalkan(entri.item) && h.kode === 'PENCATATAN_TIDAK_DITEMUKAN') {
+          ringkasan.duplikat++;
+          selesaiIds.push(entri.id);
+          break;
+        }
         ringkasan.ditolak++;
         tersisa.push({
           ...entri,

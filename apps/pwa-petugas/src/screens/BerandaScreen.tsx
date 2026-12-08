@@ -22,11 +22,13 @@ import { Kartu, Lencana, PesanGalat, Tombol } from '@/components/ui';
 export function BerandaScreen({
   onPindai,
   onRekapSaya,
+  onCaraPakai,
   onBukaRegu,
   onBukaStatusSinkron,
 }: {
   onPindai: () => void;
   onRekapSaya: () => void;
+  onCaraPakai: () => void;
   onBukaRegu: (tugasId: string) => void;
   onBukaStatusSinkron: () => void;
 }) {
@@ -179,6 +181,10 @@ export function BerandaScreen({
 
       <Tombol varian="biasa" onClick={onRekapSaya}>
         Rekap Saya (absensi &amp; denda)
+      </Tombol>
+
+      <Tombol varian="biasa" onClick={onCaraPakai}>
+        Cara Pakai Aplikasi
       </Tombol>
 
       <KartuSinkron onBukaStatus={onBukaStatusSinkron} />

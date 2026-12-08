@@ -5,6 +5,7 @@
  * berputar saat menyinkron, lencana jumlah antrean, penanda gagal.
  */
 import { rupiah } from './format';
+import { adalahItemBatalkan, dataPencatatan } from './outbox';
 import type { EntriOutbox } from './types';
 
 /** Keadaan tampilan indikator sinkron. */
@@ -64,9 +65,12 @@ export function rincianAntrean(outbox: EntriOutbox[]): RincianAntrean {
 
 /**
  * Judul satu entri antrean — cermin `_judul` pada StatusSinkronScreen Android:
- * `Pencatatan {status} — Rp {nominal}`.
+ * `Pencatatan {status} — Rp {nominal}`. Entri pembatalan (desain 2026-12-08)
+ * berjudul "Pembatalan pencatatan".
  */
 export function judulEntriOutbox(entri: EntriOutbox): string {
-  const data = entri.item.data;
+  if (adalahItemBatalkan(entri.item)) return 'Pembatalan pencatatan';
+  const data = dataPencatatan(entri.item);
+  if (!data) return 'Pencatatan';
   return `Pencatatan ${data.status} — ${rupiah(data.nominal_diterima)}`;
 }

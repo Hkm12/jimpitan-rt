@@ -11,7 +11,8 @@ import {
   STATUS_PENCATATAN,
 } from '@/lib/aturan';
 import { rupiah } from '@/lib/format';
-import { buatEntri, ubahEntri, type DrafPencatatan } from '@/lib/outbox';
+import { bunyikanSukses } from '@/lib/bunyi';
+import { buatEntri, dataPencatatan, ubahEntri, type DrafPencatatan } from '@/lib/outbox';
 import { buatUuid, dataLokal } from '@/lib/store';
 import { sinkronSekarang } from '@/lib/sync';
 import type {
@@ -26,6 +27,9 @@ import { DialogKonfirmasi, gayaInput, Kartu, Kolom, PesanGalat, Tombol } from '@
 export type UbahPencatatan =
   | { sumber: 'outbox'; entri: EntriOutbox }
   | { sumber: 'server'; pencatatan: PencatatanSayaPull };
+
+/** Preset nominal kelipatan Rp2.000 (aturan Ilham 2026-12-08). */
+const PRESET_NOMINAL = [2000, 4000, 6000, 8000, 10000];
 
 export interface PermintaanForm {
   rumah: RumahPull;
@@ -55,30 +59,33 @@ export function FormPencatatanScreen({
   onBatal: () => void;
 }) {
   const { rumah, ubah } = permintaan;
+  // Entri outbox yang dibuka untuk diubah selalu item pencatatan (bukan item
+  // pembatalan) — dataPencatatan mengekstrak datanya dengan aman.
+  const dataUbahOutbox = ubah?.sumber === 'outbox' ? dataPencatatan(ubah.entri.item) : null;
   const metode = ubah
     ? ubah.sumber === 'outbox'
-      ? ubah.entri.item.data.metode_input
+      ? (dataUbahOutbox?.metode_input ?? permintaan.metode)
       : ubah.pencatatan.metode_input
     : permintaan.metode;
 
   const tagihan = ubah
     ? ubah.sumber === 'outbox'
-      ? ubah.entri.item.data.nominal_tagihan
+      ? (dataUbahOutbox?.nominal_tagihan ?? rumah.nominal_default)
       : ubah.pencatatan.nominal_tagihan
     : rumah.nominal_default;
 
   const awalDiterima = ubah
     ? ubah.sumber === 'outbox'
-      ? ubah.entri.item.data.nominal_diterima
+      ? (dataUbahOutbox?.nominal_diterima ?? tagihan)
       : ubah.pencatatan.nominal_diterima
     : tagihan;
   const awalStatus = ubah
     ? ubah.sumber === 'outbox'
-      ? ubah.entri.item.data.status
+      ? (dataUbahOutbox?.status ?? sarankanStatus(tagihan, awalDiterima))
       : ubah.pencatatan.status
     : sarankanStatus(tagihan, awalDiterima);
   const awalCatatan = ubah
-    ? ((ubah.sumber === 'outbox' ? ubah.entri.item.data.catatan : ubah.pencatatan.catatan) ?? '')
+    ? ((ubah.sumber === 'outbox' ? dataUbahOutbox?.catatan : ubah.pencatatan.catatan) ?? '')
     : '';
 
   const [nominalMentah, setNominalMentah] = useState(String(awalDiterima));
@@ -126,10 +133,12 @@ export function FormPencatatanScreen({
           {
             ...drafDasar,
             id: ubah.entri.id,
-            tugasId: ubah.entri.item.data.tugas_id,
-            qrToken: ubah.entri.item.data.qr_token,
-            metodeInput: ubah.entri.item.data.metode_input,
-            dicatatAt: new Date(ubah.entri.item.data.dicatat_at_perangkat),
+            tugasId: dataUbahOutbox?.tugas_id ?? permintaan.tugasId,
+            qrToken: dataUbahOutbox?.qr_token ?? null,
+            metodeInput: dataUbahOutbox?.metode_input ?? metode,
+            dicatatAt: dataUbahOutbox
+              ? new Date(dataUbahOutbox.dicatat_at_perangkat)
+              : sekarang,
             versi: ubah.entri.item.versi,
           },
           sekarang,
@@ -167,6 +176,8 @@ export function FormPencatatanScreen({
         await dataLokal.simpanOutbox([...dataLokal.outbox, entriBaru]);
       }
 
+      // Momen kunci (desain 2026-12-08): bunyi sukses hanya saat catatan tersimpan.
+      bunyikanSukses();
       void sinkronSekarang();
       onSelesai(
         navigator.onLine
@@ -235,6 +246,50 @@ export function FormPencatatanScreen({
           />
           <span className="mt-1 block text-sm text-slate-500">{rupiah(diterima)}</span>
         </Kolom>
+
+        {/* Preset nominal (aturan Ilham 2026-12-08): kelipatan Rp2.000 + Kosong.
+            Kolom nominal di atas tetap bisa diisi bebas. */}
+        <div className="flex flex-wrap gap-2" aria-label="Preset nominal">
+          {PRESET_NOMINAL.map((n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => gantiNominal(String(n))}
+              aria-pressed={diterima === n}
+              className={`min-h-[44px] rounded-full px-4 text-sm font-semibold ring-1 ${
+                diterima === n
+                  ? 'bg-brand-600 text-white ring-brand-600'
+                  : 'bg-white text-slate-700 ring-slate-300 active:bg-brand-50'
+              }`}
+            >
+              {rupiah(n)}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => gantiNominal(String(tagihan))}
+            aria-pressed={diterima === tagihan && tagihan > 0}
+            className={`min-h-[44px] rounded-full px-4 text-sm font-semibold ring-1 ${
+              diterima === tagihan && tagihan > 0
+                ? 'bg-brand-600 text-white ring-brand-600'
+                : 'bg-white text-slate-700 ring-slate-300 active:bg-brand-50'
+            }`}
+          >
+            Sesuai tagihan
+          </button>
+          <button
+            type="button"
+            onClick={() => gantiNominal('0')}
+            aria-pressed={diterima === 0}
+            className={`min-h-[44px] rounded-full px-4 text-sm font-semibold ring-1 ${
+              diterima === 0
+                ? 'bg-brand-600 text-white ring-brand-600'
+                : 'bg-white text-slate-700 ring-slate-300 active:bg-brand-50'
+            }`}
+          >
+            Kosong (Rp 0)
+          </button>
+        </div>
 
         <div>
           <span className="mb-1.5 block text-sm font-semibold text-slate-700">Status</span>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api, GalatJaringan, GalatServer } from '@/lib/api';
+import { bunyikanSukses } from '@/lib/bunyi';
 import { rupiah } from '@/lib/format';
 import { hitungRekapLokal, semuaKonteks, LABEL_STATUS_TUGAS, type RekapLokal } from '@/lib/konteks';
 import { dataLokal, useVersiData } from '@/lib/store';
@@ -88,6 +89,8 @@ export function RekapScreen({
         catatan: catatan.trim() === '' ? null : catatan.trim(),
       });
       void sinkronSekarang();
+      // Momen kunci (desain 2026-12-08): bunyi sukses saat serahan berhasil.
+      bunyikanSukses();
       onSelesai('Tugas berhasil diserahkan ke Admin untuk diverifikasi.');
     } catch (e) {
       if (e instanceof GalatJaringan) setGalat('Penyerahan memerlukan koneksi internet.');

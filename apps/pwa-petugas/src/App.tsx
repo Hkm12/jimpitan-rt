@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { api, GalatServer, tetapkanPenanganSesi } from '@/lib/api';
 import { hariIniWib } from '@/lib/format';
 import { konteksRelevan, konteksUntukMencatat, petaLunas, statusCatatRumah, tugasTerbuka } from '@/lib/konteks';
+import { dataPencatatan } from '@/lib/outbox';
 import { bacaSesi, dataLokal, hapusToken, simpanProfil, useVersiData } from '@/lib/store';
 import { pasangPemicuSinkron, sinkronSekarang } from '@/lib/sync';
 import type { PencatatanSayaPull, ProfilPengguna, RumahPull } from '@/lib/types';
@@ -19,6 +20,7 @@ import { RekapScreen } from '@/screens/RekapScreen';
 import { RekapTabScreen } from '@/screens/RekapTabScreen';
 import { RekapSayaScreen } from '@/screens/RekapSayaScreen';
 import { ReguScreen } from '@/screens/ReguScreen';
+import { CaraPakaiScreen } from '@/screens/CaraPakaiScreen';
 import { StatusSinkronScreen } from '@/screens/StatusSinkronScreen';
 import { GantiPasswordScreen, LoginScreen } from '@/screens/LoginScreen';
 import {
@@ -34,6 +36,7 @@ type LayarTumpuk =
   | { jenis: 'pindai' }
   | { jenis: 'status-sinkron' }
   | { jenis: 'rekap-saya' }
+  | { jenis: 'cara-pakai' }
   | { jenis: 'regu'; tugasId: string }
   | null;
 
@@ -253,9 +256,11 @@ export default function App() {
           ? 'Status Sinkronisasi'
           : layar?.jenis === 'rekap-saya'
             ? 'Rekap Saya'
-            : layar?.jenis === 'regu'
-              ? 'Regu Saya'
-              : JUDUL_TAB[tab];
+            : layar?.jenis === 'cara-pakai'
+              ? 'Cara Pakai'
+              : layar?.jenis === 'regu'
+                ? 'Regu Saya'
+                : JUDUL_TAB[tab];
 
   const isiLayar = useMemo((): ReactNode => {
     if (!profil) return null;
@@ -299,6 +304,8 @@ export default function App() {
           return <StatusSinkronScreen onKembali={() => setLayar(null)} />;
         case 'rekap-saya':
           return <RekapSayaScreen onKembali={() => setLayar(null)} />;
+        case 'cara-pakai':
+          return <CaraPakaiScreen onKembali={() => setLayar(null)} />;
         case 'regu':
           return <ReguScreen tugasId={layar.tugasId} onKembali={() => setLayar(null)} />;
       }
@@ -309,6 +316,7 @@ export default function App() {
           <BerandaScreen
             onPindai={() => setLayar({ jenis: 'pindai' })}
             onRekapSaya={() => setLayar({ jenis: 'rekap-saya' })}
+            onCaraPakai={() => setLayar({ jenis: 'cara-pakai' })}
             onBukaRegu={(id) => setLayar({ jenis: 'regu', tugasId: id })}
             onBukaStatusSinkron={() => setLayar({ jenis: 'status-sinkron' })}
           />
@@ -319,13 +327,15 @@ export default function App() {
         return (
           <RiwayatScreen
             onUbah={(rumah, entri) => {
+              const dataEntri = dataPencatatan(entri.item);
+              if (!dataEntri) return;
               const pull = dataLokal.pull;
-              const tugas = pull?.tugas.find((t) => t.id === entri.item.data.tugas_id);
+              const tugas = pull?.tugas.find((t) => t.id === dataEntri.tugas_id);
               setForm({
                 rumah,
-                metode: entri.item.data.metode_input === 'scan_qr' ? 'scan_qr' : 'manual',
-                isiQr: entri.item.data.qr_token,
-                tugasId: entri.item.data.tugas_id,
+                metode: dataEntri.metode_input === 'scan_qr' ? 'scan_qr' : 'manual',
+                isiQr: dataEntri.qr_token,
+                tugasId: dataEntri.tugas_id,
                 peringatan: tugas ? [] : ['Tugas asal entri ini tidak ditemukan di data terakhir.'],
                 ubah: { sumber: 'outbox', entri },
               });
@@ -403,6 +413,11 @@ export default function App() {
                     nilai: 'rekap-saya',
                     label: 'Rekap Saya (absensi & denda)',
                     aksi: () => setLayar({ jenis: 'rekap-saya' }),
+                  },
+                  {
+                    nilai: 'cara-pakai',
+                    label: 'Cara Pakai Aplikasi',
+                    aksi: () => setLayar({ jenis: 'cara-pakai' }),
                   },
                   {
                     nilai: 'sinkron',

@@ -4,6 +4,7 @@
  * atas snapshot pull agar mudah diuji.
  */
 import { geserTanggal } from './format';
+import { adalahItemBatalkan, dataPencatatan } from './outbox';
 import type {
   AbsensiPull,
   EntriOutbox,
@@ -160,13 +161,21 @@ export function statusCatatRumah(
   periodeId: string,
   rumahId: string,
 ): StatusCatatRumah {
+  // Pencatatan yang sedang dibatalkan petugas (item void antre di outbox) tidak
+  // lagi dianggap tercatat — rumah bebas dicatat ulang begitu void terkirim,
+  // sama seperti aplikasi Android yang menandai lokalnya dibatalkan seketika.
+  const idVoid = new Set(
+    outbox.filter((e) => adalahItemBatalkan(e.item)).map((e) => e.id),
+  );
+
   const sayaServer =
     pull.pencatatan.find(
       (p): p is PencatatanSayaPull =>
         p.milik_saya === true &&
         p.periode_id === periodeId &&
         p.rumah_id === rumahId &&
-        p.status_data !== 'dibatalkan',
+        p.status_data !== 'dibatalkan' &&
+        !idVoid.has(p.id),
     ) ?? null;
 
   const lain =
@@ -181,8 +190,9 @@ export function statusCatatRumah(
   const tugasPerId = new Map(pull.tugas.map((t) => [t.id, t]));
   const sayaOutbox =
     outbox.find((e) => {
-      if (e.item.data.rumah_id !== rumahId) return false;
-      const tugas = tugasPerId.get(e.item.data.tugas_id);
+      const data = dataPencatatan(e.item);
+      if (!data || data.rumah_id !== rumahId) return false;
+      const tugas = tugasPerId.get(data.tugas_id);
       return tugas?.periode_id === periodeId;
     }) ?? null;
 

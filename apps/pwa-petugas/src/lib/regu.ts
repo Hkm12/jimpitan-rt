@@ -2,7 +2,7 @@
  * Logika murni layar Regu Saya — port `saringRumahRegu` dan label status
  * dari aplikasi Android (fitur regu, K-36).
  */
-import type { RumahReguData } from './types';
+import type { ReguResponsData, RumahReguData } from './types';
 
 export const LABEL_STATUS_REGU: Record<string, string> = {
   berlangsung: 'Berlangsung',
@@ -41,4 +41,25 @@ export function saringRumahRegu(
       filter === 'semua' ? true : filter === 'belum' ? !r.sudah_ditarik : r.sudah_ditarik;
     return lolosFilter && cocokCari(r, cari);
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Serahkan Regu (desain 2026-12-08) — cermin `BagianSerahkanRegu` Android */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Keadaan bagian Serahkan Regu:
+ * - `sudah`       : regu sudah diserahkan bersama (ada catatan serahan).
+ * - `semua_serah` : semua anggota menyerahkan sendiri-sendiri (alur lama).
+ * - `bisa`        : semua rumah tercatat & tanpa konflik — tombol aktif.
+ * - `menunggu`    : belum selesai (masih ada rumah / ada konflik).
+ */
+export type KeadaanSerahkan = 'sudah' | 'semua_serah' | 'bisa' | 'menunggu';
+
+export function keadaanSerahkan(data: ReguResponsData): KeadaanSerahkan {
+  if (data.serahan) return 'sudah';
+  const s = data.ringkasan;
+  if (s.anggota_total > 0 && s.anggota_sudah_serah >= s.anggota_total) return 'semua_serah';
+  if (s.bisa_serahkan) return 'bisa';
+  return 'menunggu';
 }

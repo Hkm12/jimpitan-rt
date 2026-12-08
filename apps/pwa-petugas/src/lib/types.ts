@@ -121,6 +121,8 @@ export interface PencatatanSayaPull {
   dicatat_at_perangkat: string | null;
   versi: number;
   status_data: string; // aktif | konflik | dibatalkan
+  /** Siapa yang membatalkan: 'petugas' | 'admin' | null (dari PencatatanMobileResource). */
+  dibatalkan_via: string | null;
   alasan_batal: string | null;
 }
 
@@ -199,7 +201,17 @@ export interface ItemPush {
   jenis: 'pencatatan';
   id: string;
   versi: number;
-  data: DataPencatatanPush;
+  data: DataPencatatanPush | DataBatalkanPush;
+}
+
+/**
+ * Data item push pembatalan oleh petugas sendiri (desain 2026-12-08) — PERSIS
+ * validasi `ProsesPushAction` untuk `aksi: 'batalkan'`: hanya `tugas_id` + `aksi`;
+ * catatan lengkapnya sudah ada di server.
+ */
+export interface DataBatalkanPush {
+  tugas_id: string;
+  aksi: 'batalkan';
 }
 
 export type StatusSyncEntri = 'tertunda' | 'konflik' | 'ditolak';
@@ -385,6 +397,10 @@ export interface RingkasanAngkaReguData {
   jumlah_rumah: number;
   sudah_ditarik: number;
   belum_ditarik: number;
+  /** Semua rumah tercatat (dibayar atau KOSONG) dan tanpa konflik — aditif 2026-12-08. */
+  selesai: boolean;
+  /** Tombol Serahkan Regu boleh ditekan sekarang — aditif 2026-12-08. */
+  bisa_serahkan: boolean;
   total_tagihan: number;
   total_diterima: number;
   per_status: Record<string, number>;
@@ -405,6 +421,20 @@ export interface SetoranReguData {
   created_at: string | null;
 }
 
+/** Catatan penyerahan bersama regu (desain 2026-12-08) — field `serahan` ringkasan regu. */
+export interface SerahanReguData {
+  id: string;
+  diserahkan_oleh: {
+    id: string;
+    kode_petugas: string | null;
+    nama: string | null;
+  };
+  jumlah_tugas: number;
+  total_tercatat: number;
+  ada_foto: boolean;
+  dibuat_at: string | null;
+}
+
 /** Respons `GET /mobile/tugas/{id}/regu` (PenentuRegu::ringkasan + tugas_saya_id). */
 export interface ReguResponsData {
   regu: {
@@ -418,6 +448,8 @@ export interface ReguResponsData {
   anggota: AnggotaReguData[];
   rumah: RumahReguData[];
   setoran: SetoranReguData[];
+  /** Penyerahan bersama terakhir regu ini; null bila belum pernah diserahkan bersama. */
+  serahan: SerahanReguData | null;
   tugas_saya_id: string | null;
   waktu_server: string | null;
 }
