@@ -18,6 +18,8 @@ import type {
   ReguResponsData,
   RekapRespons,
   RekapSayaData,
+  ZonaSayaResponsData,
+  ZonaSayaRumahResponsData,
 } from './types';
 
 export class GalatJaringan extends Error {
@@ -321,5 +323,18 @@ export const api = {
   /** Ambil foto dokumentasi regu sebagai Blob (404 FOTO_TIDAK_ADA bila belum ada). */
   ambilFotoRegu(tugasId: string): Promise<Blob> {
     return mintaBlob(`tugas/${tugasId}/regu/foto`);
+  },
+
+  /**
+   * Zona Saya (desain 2026-12-08): posisi bulanan RESMI (hanya terverifikasi)
+   * semua rumah di zona regu sendiri — online saja, diambil saat dibuka.
+   */
+  zonaSaya(): Promise<ZonaSayaResponsData> {
+    return minta<ZonaSayaResponsData>('zona-saya');
+  },
+
+  /** Rincian satu rumah Zona Saya + riwayat mingguan bulan berjalan (terverifikasi). */
+  zonaSayaRumah(rumahId: string): Promise<ZonaSayaRumahResponsData> {
+    return minta<ZonaSayaRumahResponsData>(`zona-saya/rumah/${rumahId}`);
   },
 };

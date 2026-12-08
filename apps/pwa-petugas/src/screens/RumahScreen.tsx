@@ -5,9 +5,48 @@ import { dataLokal, useVersiData } from '@/lib/store';
 import type { RumahPull } from '@/lib/types';
 import { LencanaLunas } from '@/components/BannerLunas';
 import { gayaInput, Kartu, Lencana } from '@/components/ui';
+import { ZonaSayaView } from '@/screens/ZonaSayaView';
 
-/** Daftar rumah dari data pull (tersedia offline), dengan badge lunas & status tercatat. */
+/**
+ * Tab Rumah dengan dua tampilan (desain 2026-12-08): "Tugas malam ini" —
+ * daftar rumah dari data pull (tersedia offline) dengan badge lunas & status
+ * tercatat; "Zona Saya" — posisi bulanan RESMI zona regu sendiri dari server.
+ */
 export function RumahScreen({
+  onCatat,
+}: {
+  onCatat: (rumah: RumahPull, metode: 'scan_qr' | 'manual', isiQr: string | null) => void;
+}) {
+  const [tampilan, setTampilan] = useState<'tugas' | 'zona'>('tugas');
+  return (
+    <div className="layar-masuk space-y-3">
+      <div className="flex gap-2" role="tablist" aria-label="Tampilan rumah">
+        {(
+          [
+            ['tugas', 'Tugas malam ini'],
+            ['zona', 'Zona Saya'],
+          ] as const
+        ).map(([nilai, label]) => (
+          <button
+            key={nilai}
+            type="button"
+            role="tab"
+            aria-selected={tampilan === nilai}
+            onClick={() => setTampilan(nilai)}
+            className={`min-h-[44px] flex-1 rounded-full px-3 text-sm font-semibold ring-1 ${
+              tampilan === nilai ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-700 ring-slate-300'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tampilan === 'zona' ? <ZonaSayaView /> : <DaftarTugasRumah onCatat={onCatat} />}
+    </div>
+  );
+}
+
+function DaftarTugasRumah({
   onCatat,
 }: {
   onCatat: (rumah: RumahPull, metode: 'scan_qr' | 'manual', isiQr: string | null) => void;

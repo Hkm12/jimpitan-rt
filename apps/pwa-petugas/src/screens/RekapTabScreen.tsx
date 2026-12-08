@@ -5,8 +5,9 @@ import { Kartu, Lencana } from '@/components/ui';
 
 /**
  * Tab Rekap — port `RekapTugasScreen` Android (AP-08): daftar tugas sendiri
- * dari data pull beserta statusnya; mengetuk satu tugas membuka detail
- * rekap & penyerahan (layar tumpuk `RekapScreen`).
+ * dari data pull beserta statusnya; mengetuk satu tugas membuka REKAP
+ * GABUNGAN malam itu (layar tumpuk `ReguScreen` — rekap regu + bagian
+ * "Tugas saya"). Layar Rekap Tugas pribadi tersendiri sudah dilebur (2026-12-08).
  */
 export function RekapTabScreen({ onBukaRekap }: { onBukaRekap: (tugasId: string) => void }) {
   useVersiData();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keadaanSerahkan, saringRumahRegu } from './regu';
+import { anggotaTerurut, keadaanSerahkan, rumahBelumDitarik, rumahOleh, saringRumahRegu } from './regu';
 import type { ReguResponsData, RumahReguData } from './types';
 
 function rumah(ubah: Partial<RumahReguData> = {}): RumahReguData {
@@ -138,5 +138,41 @@ describe('keadaanSerahkan', () => {
     });
     d.ringkasan = { ...d.ringkasan, anggota_sudah_serah: 3, bisa_serahkan: false };
     expect(keadaanSerahkan(d)).toBe('sudah');
+  });
+});
+
+describe('rekap gabungan — pengurutan & pengelompokan', () => {
+  function anggota(tugasId: string, petugasId: string, nama: string) {
+    return {
+      tugas_id: tugasId,
+      petugas: { id: petugasId, kode_petugas: 'P', nama },
+      status_tugas: 'berlangsung',
+      absensi: {
+        status: 'masuk',
+        waktu_masuk: '2026-12-05T12:00:00+07:00',
+        waktu_pulang: null,
+        dihitung_hadir: true,
+        konfirmasi_manual: false,
+      },
+      jumlah_rumah: 0,
+      total_diterima: 0,
+      jumlah_konflik: 0,
+      uang_diserahkan: null,
+      diserahkan_at: null,
+    };
+  }
+
+  it('anggotaTerurut menaruh blok sendiri paling atas walau server menaruhnya terakhir', () => {
+    const d = responsRegu({
+      anggota: [anggota('tugas-2', 'ptg-2', 'Joko'), anggota('tugas-1', 'ptg-1', 'Hakim')],
+    });
+    expect(anggotaTerurut(d).map((a) => a.petugas.nama)).toEqual(['Hakim', 'Joko']);
+  });
+
+  it('rumahOleh mengelompokkan per pencatat; rumahBelumDitarik terpisah', () => {
+    const d = responsRegu({ rumah: daftar });
+    expect(rumahOleh(d, 'ptg-1').map((r) => r.kode_rumah)).toEqual(['A2']);
+    expect(rumahOleh(d, 'ptg-2').map((r) => r.kode_rumah)).toEqual(['B1']);
+    expect(rumahBelumDitarik(d).map((r) => r.kode_rumah)).toEqual(['A1']);
   });
 });

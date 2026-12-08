@@ -1,22 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, GalatJaringan, GalatServer } from '@/lib/api';
 import { labelJam, labelTanggal, rupiah } from '@/lib/format';
-import {
-  LABEL_FILTER_RUMAH_REGU,
-  LABEL_STATUS_REGU,
-  saringRumahRegu,
-  type FilterRumahRegu,
-} from '@/lib/regu';
-import { LABEL_STATUS_TUGAS } from '@/lib/konteks';
+import { LABEL_STATUS_REGU, anggotaTerurut, rumahBelumDitarik, rumahOleh } from '@/lib/regu';
+import { LABEL_STATUS_TUGAS, hitungRekapLokal } from '@/lib/konteks';
+import { dataLokal, useVersiData } from '@/lib/store';
 import type { ReguResponsData } from '@/lib/types';
 import { BagianSerahkanRegu } from '@/components/BagianSerahkanRegu';
-import { gayaInput, Kartu, Lencana, PesanGalat } from '@/components/ui';
-
-const FILTERS: FilterRumahRegu[] = ['semua', 'belum', 'sudah'];
+import { Kartu, Lencana, PesanGalat } from '@/components/ui';
 
 /**
- * Regu Saya (K-36) — port `ReguScreen` Android: anggota regu dan totalnya,
- * rumah sudah/belum ditarik beserta pencatatnya, dan total regu.
+ * Rekap Regu gabungan (K-36 + desain 2026-12-08) — port `ReguScreen` Android:
+ * SATU layar rekap malam ini: kepala regu (total kelompok, sisa rumah, status
+ * serahan), blok per petugas (jam absen, kehadiran terhitung, rumah yang ia
+ * tarik, subtotal kecilnya), rumah belum ditarik, dan bagian "Tugas saya" di
+ * kaki (bekas layar Rekap Tugas tersendiri, kini dilebur).
  * Data dari `GET /mobile/tugas/{id}/regu`, disegarkan berkala ±15 detik
  * selama layar terbuka (A-108). Online saja; tanpa cache lokal.
  */
@@ -27,11 +24,10 @@ export function ReguScreen({
   tugasId: string;
   onKembali: () => void;
 }) {
+  const versiData = useVersiData();
   const [data, setData] = useState<ReguResponsData | null>(null);
   const [memuat, setMemuat] = useState(true);
   const [galat, setGalat] = useState<string | null>(null);
-  const [filter, setFilter] = useState<FilterRumahRegu>('semua');
-  const [cari, setCari] = useState('');
 
   const muat = useCallback(async () => {
     try {
@@ -62,10 +58,15 @@ export function ReguScreen({
     return () => clearInterval(id);
   }, [muat]);
 
-  const rumahTersaring = useMemo(
-    () => (data ? saringRumahRegu(data.rumah, filter, cari) : []),
-    [data, filter, cari],
+  // Bagian "Tugas saya": rekap pribadi dari data lokal perangkat (pull + outbox),
+  // sama seperti aplikasi Android — tetap tampil walau angka regu dari server.
+  const rekapSaya = useMemo(
+    () => (dataLokal.pull ? hitungRekapLokal(dataLokal.pull, dataLokal.outbox, tugasId) : null),
+    // versiData berubah setiap data lokal berubah (useVersiData) → hitung ulang.
+    [tugasId, versiData],
   );
+
+  const belum = data ? rumahBelumDitarik(data) : [];
 
   return (
     <div className="layar-masuk space-y-4">
@@ -176,84 +177,90 @@ export function ReguScreen({
           <section aria-label="Anggota regu">
             <h2 className="mb-2 text-lg font-bold text-slate-900">Anggota regu</h2>
             <div className="space-y-2">
-              {data.anggota.map((a) => (
-                <Kartu key={a.tugas_id} className="py-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="flex-1 font-bold text-slate-900">
-                      {a.petugas.nama}
-                      <span className="ml-1.5 text-sm font-medium text-slate-500">{a.petugas.kode_petugas}</span>
-                      {a.tugas_id === data.tugas_saya_id ? (
-                        <span className="ml-1.5 text-sm font-semibold text-brand-700">(Anda)</span>
-                      ) : null}
+              {anggotaTerurut(data).map((a) => {
+                const rumahSaya = rumahOleh(data, a.petugas.id);
+                return (
+                  <Kartu key={a.tugas_id} className="py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="flex-1 font-bold text-slate-900">
+                        {a.petugas.nama}
+                        <span className="ml-1.5 text-sm font-medium text-slate-500">{a.petugas.kode_petugas}</span>
+                        {a.tugas_id === data.tugas_saya_id ? (
+                          <span className="ml-1.5 text-sm font-semibold text-brand-700">(Anda)</span>
+                        ) : null}
+                      </p>
+                      <span className="angka font-bold text-slate-900">{rupiah(a.total_diterima)}</span>
+                    </div>
+                    <p className="mt-1 text-sm text-slate-600">
+                      {a.jumlah_rumah} rumah
+                      {a.jumlah_konflik > 0 ? ` · ${a.jumlah_konflik} konflik` : ''}
+                      {a.uang_diserahkan != null ? ` · Diserahkan ${rupiah(a.uang_diserahkan)}` : ''}
                     </p>
-                    <Lencana warna={a.status_tugas === 'ditolak' ? 'merah' : a.status_tugas === 'berlangsung' ? 'biru' : 'slate'}>
-                      {LABEL_STATUS_TUGAS[a.status_tugas] ?? a.status_tugas}
-                    </Lencana>
-                  </div>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {a.absensi == null
-                      ? 'Belum absen'
-                      : [
-                          a.absensi.waktu_masuk ? `Masuk ${labelJam(a.absensi.waktu_masuk)}` : 'Sudah absen',
-                          a.absensi.waktu_pulang ? `Pulang ${labelJam(a.absensi.waktu_pulang)}` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                    {' · '}
-                    {a.jumlah_rumah} rumah · {rupiah(a.total_diterima)}
-                    {a.jumlah_konflik > 0 ? ` · ${a.jumlah_konflik} konflik` : ''}
-                    {a.uang_diserahkan != null ? ` · Diserahkan ${rupiah(a.uang_diserahkan)}` : ''}
-                  </p>
-                </Kartu>
-              ))}
+                    {a.absensi == null ? (
+                      <p className="mt-1.5">
+                        <Lencana warna="slate">Belum absen</Lencana>
+                      </p>
+                    ) : (
+                      <>
+                        <p className="mt-1 text-sm text-slate-600">
+                          {[
+                            a.absensi.waktu_masuk ? `Masuk ${labelJam(a.absensi.waktu_masuk)}` : 'Sudah absen',
+                            a.absensi.waktu_pulang ? `Pulang ${labelJam(a.absensi.waktu_pulang)}` : 'Belum pulang',
+                          ].join(' · ')}
+                        </p>
+                        <p className="mt-1.5 flex flex-wrap gap-1.5">
+                          {a.absensi.dihitung_hadir != null ? (
+                            <Lencana warna={a.absensi.dihitung_hadir ? 'teal' : 'merah'}>
+                              {a.absensi.dihitung_hadir ? 'Dihitung hadir' : 'Tidak terhitung hadir'}
+                            </Lencana>
+                          ) : null}
+                          {a.absensi.konfirmasi_manual ? (
+                            <Lencana warna="biru">Konfirmasi bendahara</Lencana>
+                          ) : null}
+                          <Lencana
+                            warna={
+                              a.status_tugas === 'ditolak'
+                                ? 'merah'
+                                : a.status_tugas === 'berlangsung'
+                                  ? 'biru'
+                                  : 'slate'
+                            }
+                          >
+                            {LABEL_STATUS_TUGAS[a.status_tugas] ?? a.status_tugas}
+                          </Lencana>
+                        </p>
+                      </>
+                    )}
+                    {rumahSaya.length > 0 ? (
+                      <ul className="mt-2 space-y-1 border-t border-slate-100 pt-2">
+                        {rumahSaya.map((r) => (
+                          <li key={r.rumah_id} className="flex justify-between text-sm text-slate-700">
+                            <span>
+                              {r.kode_rumah} · {r.pencatatan?.status}
+                              {r.ada_konflik ? ' · konflik' : ''}
+                            </span>
+                            <span className="angka font-medium">{rupiah(r.pencatatan?.nominal_diterima ?? 0)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : a.jumlah_rumah === 0 ? (
+                      <p className="mt-2 text-sm text-slate-500">Belum menarik rumah.</p>
+                    ) : null}
+                  </Kartu>
+                );
+              })}
             </div>
           </section>
 
-          <section aria-label="Rumah regu">
-            <h2 className="mb-2 text-lg font-bold text-slate-900">Rumah</h2>
-            <input
-              className={gayaInput}
-              value={cari}
-              onChange={(e) => setCari(e.target.value)}
-              placeholder="Cari kode rumah, alamat, nama KK, pencatat…"
-              aria-label="Cari rumah regu"
-            />
-            <div className="mt-2 flex gap-2" role="tablist" aria-label="Filter rumah">
-              {FILTERS.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === f}
-                  onClick={() => setFilter(f)}
-                  className={`min-h-[44px] flex-1 rounded-full px-3 text-sm font-semibold ring-1 ${
-                    filter === f
-                      ? 'bg-brand-600 text-white ring-brand-600'
-                      : 'bg-white text-slate-700 ring-slate-300'
-                  }`}
-                >
-                  {LABEL_FILTER_RUMAH_REGU[f]}
-                  {f === 'semua'
-                    ? ` (${data.rumah.length})`
-                    : f === 'belum'
-                      ? ` (${data.ringkasan.belum_ditarik})`
-                      : ` (${data.ringkasan.sudah_ditarik})`}
-                </button>
-              ))}
-            </div>
-            <div className="mt-3 space-y-2">
-              {rumahTersaring.length === 0 ? (
-                <p className="rounded-xl bg-slate-50 px-4 py-3 text-base text-slate-700 ring-1 ring-slate-200">
-                  Tidak ada rumah yang cocok dengan filter ini.
-                </p>
-              ) : (
-                rumahTersaring.map((r) => (
+          {belum.length > 0 ? (
+            <section aria-label="Rumah belum ditarik">
+              <h2 className="mb-2 text-lg font-bold text-slate-900">Belum ditarik ({belum.length})</h2>
+              <div className="space-y-2">
+                {belum.map((r) => (
                   <Kartu key={r.rumah_id} className="py-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-bold text-slate-900">{r.kode_rumah}</p>
-                      <Lencana warna={r.sudah_ditarik ? 'hijau' : 'slate'}>
-                        {r.sudah_ditarik ? 'Sudah ditarik' : 'Belum ditarik'}
-                      </Lencana>
+                      <Lencana warna="slate">Belum ditarik</Lencana>
                       {r.ada_konflik ? <Lencana warna="merah">Konflik</Lencana> : null}
                     </div>
                     {[r.alamat, r.nama_kepala_keluarga].filter(Boolean).length > 0 ? (
@@ -261,17 +268,67 @@ export function ReguScreen({
                         {[r.alamat, r.nama_kepala_keluarga].filter(Boolean).join(' · ')}
                       </p>
                     ) : null}
-                    {r.pencatatan ? (
-                      <p className="mt-1 text-sm font-medium text-slate-700">
-                        {r.pencatatan.status} · {rupiah(r.pencatatan.nominal_diterima)} · oleh{' '}
-                        {r.pencatatan.petugas.nama}
-                        {r.pencatatan.metode_input === 'manual' ? ' · input manual' : ''}
-                      </p>
-                    ) : null}
                   </Kartu>
-                ))
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <section aria-label="Tugas saya">
+            <h2 className="mb-2 text-lg font-bold text-slate-900">Tugas saya</h2>
+            <Kartu>
+              {rekapSaya ? (
+                <dl className="space-y-2 text-base">
+                  <div className="flex justify-between">
+                    <dt className="text-slate-600">Rumah tercatat</dt>
+                    <dd className="angka font-bold">{rekapSaya.jumlahRumah} rumah</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-slate-600">Terkumpul</dt>
+                    <dd className="angka">{rekapSaya.perStatus['terkumpul'] ?? 0}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-slate-600">Sebagian</dt>
+                    <dd className="angka">{rekapSaya.perStatus['sebagian'] ?? 0}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-slate-600">Belum bayar</dt>
+                    <dd className="angka">{rekapSaya.perStatus['belum_bayar'] ?? 0}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-slate-600">Tidak ada penghuni</dt>
+                    <dd className="angka">{rekapSaya.perStatus['tidak_ada_penghuni'] ?? 0}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-slate-600">Input manual</dt>
+                    <dd className="angka">{rekapSaya.jumlahInputManual}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-slate-600">Konflik</dt>
+                    <dd className="angka">{rekapSaya.jumlahKonflik}</dd>
+                  </div>
+                  {rekapSaya.jumlahTertunda > 0 ? (
+                    <div className="flex justify-between text-amber-700">
+                      <dt>Belum terkirim ke server</dt>
+                      <dd className="angka font-bold">{rekapSaya.jumlahTertunda}</dd>
+                    </div>
+                  ) : null}
+                  <div className="flex justify-between border-t border-slate-200 pt-2">
+                    <dt className="font-semibold text-slate-800">Total tagihan</dt>
+                    <dd className="angka font-bold">{rupiah(rekapSaya.totalTagihan)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="font-semibold text-slate-800">Total diterima</dt>
+                    <dd className="angka font-extrabold text-brand-700">{rupiah(rekapSaya.totalDiterima)}</dd>
+                  </div>
+                </dl>
+              ) : (
+                <p className="text-base text-slate-600">Data lokal belum tersedia. Lakukan sinkronisasi.</p>
               )}
-            </div>
+              <p className="mt-3 text-sm text-slate-500">
+                Blok Anda selalu di atas. Angka per petugas hanya rincian — angka resmi regu adalah total kelompok.
+              </p>
+            </Kartu>
           </section>
 
           {data.setoran.length > 0 ? (

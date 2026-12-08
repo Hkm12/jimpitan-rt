@@ -16,7 +16,6 @@ const ScanScreen = lazy(() =>
   import('@/screens/ScanScreen').then((m) => ({ default: m.ScanScreen })),
 );
 import { RiwayatScreen } from '@/screens/RiwayatScreen';
-import { RekapScreen } from '@/screens/RekapScreen';
 import { RekapTabScreen } from '@/screens/RekapTabScreen';
 import { RekapSayaScreen } from '@/screens/RekapSayaScreen';
 import { ReguScreen } from '@/screens/ReguScreen';
@@ -90,7 +89,6 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('beranda');
   const [layar, setLayar] = useState<LayarTumpuk>(null);
   const [form, setForm] = useState<PermintaanForm | null>(null);
-  const [rekapId, setRekapId] = useState<string | null>(null);
   const [gantiPw, setGantiPw] = useState(false);
   const [menuBuka, setMenuBuka] = useState(false);
   const [konfirmasiKeluar, setKonfirmasiKeluar] = useState(false);
@@ -242,41 +240,25 @@ export default function App() {
     setKonfirmasiKeluar(false);
     setLayar(null);
     setForm(null);
-    setRekapId(null);
     setProfil(null);
   }, []);
 
   const judulLayar = form
     ? 'Form Pencatatan'
-    : rekapId
-      ? 'Rekap Tugas'
-      : layar?.jenis === 'pindai'
-        ? 'Scan QR Rumah'
-        : layar?.jenis === 'status-sinkron'
-          ? 'Status Sinkronisasi'
-          : layar?.jenis === 'rekap-saya'
-            ? 'Rekap Saya'
-            : layar?.jenis === 'cara-pakai'
-              ? 'Cara Pakai'
-              : layar?.jenis === 'regu'
-                ? 'Regu Saya'
-                : JUDUL_TAB[tab];
+    : layar?.jenis === 'pindai'
+      ? 'Scan QR Rumah'
+      : layar?.jenis === 'status-sinkron'
+        ? 'Status Sinkronisasi'
+        : layar?.jenis === 'rekap-saya'
+          ? 'Rekap Saya'
+          : layar?.jenis === 'cara-pakai'
+            ? 'Cara Pakai'
+            : layar?.jenis === 'regu'
+              ? 'Rekap Regu'
+              : JUDUL_TAB[tab];
 
   const isiLayar = useMemo((): ReactNode => {
     if (!profil) return null;
-    if (rekapId) {
-      return (
-        <RekapScreen
-          tugasId={rekapId}
-          onKembali={() => setRekapId(null)}
-          onSelesai={(pesan) => {
-            setRekapId(null);
-            setTab('beranda');
-            tampilkan(pesan);
-          }}
-        />
-      );
-    }
     if (form) {
       const lunas = dataLokal.pull ? (petaLunas(dataLokal.pull).get(form.rumah.id) ?? null) : null;
       return (
@@ -343,9 +325,9 @@ export default function App() {
           />
         );
       case 'rekap':
-        return <RekapTabScreen onBukaRekap={(id) => setRekapId(id)} />;
+        return <RekapTabScreen onBukaRekap={(id) => setLayar({ jenis: 'regu', tugasId: id })} />;
     }
-  }, [profil, tab, form, rekapId, layar, mintaCatat, tampilkan]);
+  }, [profil, tab, form, layar, mintaCatat, tampilkan]);
 
   if (!siap) {
     return (
@@ -454,7 +436,7 @@ export default function App() {
       >
         <div className="mx-auto grid w-full max-w-md grid-cols-4">
           {DAFTAR_TAB.map((t) => {
-            const aktif = tab === t && !form && !rekapId && !layar;
+            const aktif = tab === t && !form && !layar;
             return (
               <button
                 key={t}
@@ -462,7 +444,6 @@ export default function App() {
                 aria-current={aktif ? 'page' : undefined}
                 onClick={() => {
                   setForm(null);
-                  setRekapId(null);
                   setLayar(null);
                   setTab(t);
                 }}

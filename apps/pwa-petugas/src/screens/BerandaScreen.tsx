@@ -16,7 +16,7 @@ import { Kartu, Lencana, PesanGalat, Tombol } from '@/components/ui';
 /**
  * Beranda petugas (AP-02) — tata letak sama dengan aplikasi Android:
  * tanggal & periode, peringatan denda, tombol besar Scan QR Rumah, kartu
- * jadwal (absensi + Regu Saya), kartu progres periode, tombol Rekap Saya,
+ * jadwal (absensi + Rekap Regu), kartu progres periode, tombol Rekap Saya,
  * dan kartu sinkron. Data dari snapshot pull lokal.
  */
 export function BerandaScreen({
@@ -192,7 +192,7 @@ export function BerandaScreen({
   );
 }
 
-/** Kartu jadwal + status absensi + tombol absen & Regu Saya — port `KartuJadwal` Android. */
+/** Kartu jadwal + status absensi + tombol absen & Rekap Regu — port `KartuJadwal` Android. */
 function KartuJadwal({
   konteks: k,
   hariIni,
@@ -251,7 +251,7 @@ function KartuJadwal({
         ) : null}
         {k.tugas ? (
           <Tombol varian="biasa" onClick={() => onBukaRegu(k.tugas!.id)}>
-            Regu Saya
+            Rekap Regu
           </Tombol>
         ) : null}
       </div>

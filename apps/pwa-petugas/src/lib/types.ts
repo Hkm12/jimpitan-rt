@@ -344,7 +344,7 @@ export interface DendaResponsData {
 }
 
 /* ------------------------------------------------------------------ */
-/* Regu Saya — GET /mobile/tugas/{id}/regu                             */
+/* Rekap Regu — GET /mobile/tugas/{id}/regu                             */
 /* ------------------------------------------------------------------ */
 
 export interface PetugasReguData {
@@ -357,6 +357,10 @@ export interface AbsensiAnggotaData {
   status: string;
   waktu_masuk: string | null;
   waktu_pulang: string | null;
+  /** Kehadiran terhitung sah menurut aturan server (rekap gabungan 2026-12-08); null bila server lama. */
+  dihitung_hadir: boolean | null;
+  /** Kehadiran dikonfirmasi manual oleh bendahara/Admin. */
+  konfirmasi_manual: boolean;
 }
 
 export interface AnggotaReguData {
@@ -452,4 +456,59 @@ export interface ReguResponsData {
   serahan: SerahanReguData | null;
   tugas_saya_id: string | null;
   waktu_server: string | null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Zona Saya (desain 2026-12-08) — posisi bulanan RESMI (terverifikasi)  */
+/* ------------------------------------------------------------------ */
+
+/** Satu rumah pada respons Zona Saya (bentuk PosisiBulanan server). */
+export interface RumahZonaSayaData {
+  rumah: {
+    id: string;
+    kode_rumah: string;
+    alamat: string | null;
+    nomor_rumah: string | null;
+    nama_kepala_keluarga: string | null;
+  };
+  target: number;
+  saldo_awal: number;
+  terbayar_bulan_ini: number;
+  total: number;
+  kurang: number;
+  lunas: boolean;
+  /** belum_lunas | mencapai_target | lunas_terverifikasi */
+  status: string;
+  saldo_bulan_depan: number;
+}
+
+/** Respons `GET /mobile/zona-saya`. */
+export interface ZonaSayaResponsData {
+  zona: { id: string; nama: string; urutan: number } | null;
+  tahun: number;
+  bulan: number;
+  target: number;
+  /** Tanggal penarikan terverifikasi terakhir yang masuk hitungan (Y-m-d). */
+  data_resmi_sampai: string | null;
+  ringkasan: { total_rumah: number; jumlah_lunas: number; total_terkumpul: number };
+  rumah: RumahZonaSayaData[];
+}
+
+/** Satu baris riwayat pembayaran mingguan pada rincian rumah Zona Saya. */
+export interface RiwayatZonaData {
+  id: string;
+  periode: { id: string; kode: string; tanggal_mulai: string; tanggal_selesai: string } | null;
+  tanggal_tugas: string | null;
+  status: string;
+  nominal_tagihan: number;
+  nominal_diterima: number;
+  petugas: { id: string; kode_petugas: string; nama: string } | null;
+}
+
+/** Respons `GET /mobile/zona-saya/rumah/{id}`. */
+export interface ZonaSayaRumahResponsData extends RumahZonaSayaData {
+  tahun: number;
+  bulan: number;
+  data_resmi_sampai: string | null;
+  riwayat: RiwayatZonaData[];
 }

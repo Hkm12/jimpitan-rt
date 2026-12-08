@@ -1,8 +1,8 @@
 /**
- * Logika murni layar Regu Saya — port `saringRumahRegu` dan label status
+ * Logika murni layar Rekap Regu — port `saringRumahRegu` dan label status
  * dari aplikasi Android (fitur regu, K-36).
  */
-import type { ReguResponsData, RumahReguData } from './types';
+import type { AnggotaReguData, ReguResponsData, RumahReguData } from './types';
 
 export const LABEL_STATUS_REGU: Record<string, string> = {
   berlangsung: 'Berlangsung',
@@ -62,4 +62,25 @@ export function keadaanSerahkan(data: ReguResponsData): KeadaanSerahkan {
   if (s.anggota_total > 0 && s.anggota_sudah_serah >= s.anggota_total) return 'semua_serah';
   if (s.bisa_serahkan) return 'bisa';
   return 'menunggu';
+}
+
+/* ------------------------------------------------------------------ */
+/* Rekap gabungan (desain 2026-12-08) — cermin RingkasanRegu Android     */
+/* ------------------------------------------------------------------ */
+
+/** Anggota terurut untuk rekap gabungan: blok milik sendiri ("Anda") selalu paling atas. */
+export function anggotaTerurut(data: ReguResponsData): AnggotaReguData[] {
+  const saya = data.anggota.find((a) => a.tugas_id === data.tugas_saya_id);
+  if (!saya) return data.anggota;
+  return [saya, ...data.anggota.filter((a) => a.tugas_id !== data.tugas_saya_id)];
+}
+
+/** Rumah yang pencatatannya dilakukan petugas tertentu (dasar blok per petugas). */
+export function rumahOleh(data: ReguResponsData, petugasId: string): RumahReguData[] {
+  return data.rumah.filter((r) => r.pencatatan?.petugas.id === petugasId);
+}
+
+/** Rumah wilayah regu yang belum tercatat siapa pun. */
+export function rumahBelumDitarik(data: ReguResponsData): RumahReguData[] {
+  return data.rumah.filter((r) => !r.sudah_ditarik);
 }

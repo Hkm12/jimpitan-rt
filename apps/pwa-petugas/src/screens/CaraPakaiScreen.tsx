@@ -30,7 +30,7 @@ const LANGKAH: { judul: string; isi: string }[] = [
     judul: '4. Serahkan bersama regu',
     isi:
       'Setelah semua rumah selesai ditarik dan semua anggota sudah absen pulang, SATU anggota menekan ' +
-      '"Serahkan Regu" di layar Regu Saya — tugas seluruh anggota terkirim sekaligus. Uang diserahkan ' +
+      '"Serahkan Regu" di layar Rekap Regu — tugas seluruh anggota terkirim sekaligus. Uang diserahkan ' +
       'bersama saat kumpul di rumah bendahara. Boleh sekalian foto bersama regu sebagai dokumentasi ' +
       '(opsional, bisa dilewati).',
   },
