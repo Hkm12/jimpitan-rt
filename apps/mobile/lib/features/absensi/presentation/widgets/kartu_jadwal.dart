@@ -145,7 +145,7 @@ class _KartuJadwalState extends ConsumerState<KartuJadwal> {
                       Navigator.of(context)
                           .push(MaterialPageRoute<void>(builder: (_) => ReguScreen(tugasId: k.tugas!.id))),
                   icon: const Icon(Icons.groups),
-                  label: const Text('Regu Saya'),
+                  label: const Text('Rekap Regu'),
                 ),
               ),
             ],

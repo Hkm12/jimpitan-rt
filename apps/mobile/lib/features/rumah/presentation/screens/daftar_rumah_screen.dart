@@ -6,10 +6,14 @@ import '../../../../core/utils/format.dart';
 import '../../../pencatatan/domain/aturan_pencatatan.dart';
 import '../../../pencatatan/presentation/alur_pencatatan.dart';
 import '../../domain/rumah_dengan_status.dart';
+import '../../../zona_saya/presentation/widgets/zona_saya_view.dart';
 import '../providers/rumah_provider.dart';
 
-/// AP-06: daftar rumah aktif dengan pencarian, filter zona, dan penanda sudah/belum dicatat.
-/// Mengetuk rumah membuka input manual (tanpa QR, catatan wajib).
+/// AP-06 + Zona Saya (desain 2026-12-08): tab Rumah punya dua tampilan —
+/// "Tugas malam ini": daftar rumah aktif dengan pencarian, filter zona, dan penanda
+/// sudah/belum dicatat (mengetuk rumah membuka input manual, tanpa QR, catatan wajib);
+/// "Zona Saya": semua rumah zona regu sendiri dengan posisi bulanan RESMI
+/// (sudah diverifikasi) dari server.
 class DaftarRumahScreen extends ConsumerStatefulWidget {
   const DaftarRumahScreen({super.key});
 
@@ -21,6 +25,7 @@ class _DaftarRumahScreenState extends ConsumerState<DaftarRumahScreen> {
   final _cari = TextEditingController();
   String? _zonaId;
   bool _hanyaBelum = false;
+  bool _zonaSaya = false;
 
   @override
   void dispose() {
@@ -30,6 +35,28 @@ class _DaftarRumahScreenState extends ConsumerState<DaftarRumahScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: false, icon: Icon(Icons.nightlight_outlined), label: Text('Tugas malam ini')),
+                ButtonSegment(value: true, icon: Icon(Icons.map_outlined), label: Text('Zona Saya')),
+              ],
+              selected: {_zonaSaya},
+              onSelectionChanged: (pilihan) => setState(() => _zonaSaya = pilihan.first),
+            ),
+          ),
+        ),
+        Expanded(child: _zonaSaya ? const ZonaSayaView() : _tampilanTugas()),
+      ],
+    );
+  }
+
+  Widget _tampilanTugas() {
     final daftar = ref.watch(daftarRumahProvider);
     final zona = ref.watch(daftarZonaProvider).value ?? const [];
     return Column(

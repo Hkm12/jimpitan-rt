@@ -48,17 +48,33 @@ class PetugasRegu {
 }
 
 class AbsensiAnggota {
-  const AbsensiAnggota({required this.status, this.waktuMasuk, this.waktuPulang});
+  const AbsensiAnggota({
+    required this.status,
+    this.waktuMasuk,
+    this.waktuPulang,
+    this.dihitungHadir,
+    this.konfirmasiManual = false,
+  });
 
   factory AbsensiAnggota.dariJson(Map<String, dynamic> j) => AbsensiAnggota(
     status: j['status'] as String? ?? '',
     waktuMasuk: parseWaktu(j['waktu_masuk']),
     waktuPulang: parseWaktu(j['waktu_pulang']),
+    // Field aditif rekap gabungan 2026-12-08; respons lama tidak memilikinya → null/false aman.
+    dihitungHadir: j['dihitung_hadir'] as bool?,
+    konfirmasiManual: j['konfirmasi_manual'] == true,
   );
 
   final String status;
   final DateTime? waktuMasuk;
   final DateTime? waktuPulang;
+
+  /// Kehadiran terhitung sah menurut aturan server (ada penarikan / konfirmasi manual /
+  /// masih masa tenggang). Null bila server belum mengirim field ini.
+  final bool? dihitungHadir;
+
+  /// Kehadiran dikonfirmasi manual oleh bendahara/Admin (kasus hadir tanpa penarikan).
+  final bool konfirmasiManual;
 }
 
 class AnggotaRegu {
@@ -398,6 +414,26 @@ class RingkasanRegu {
 
   AnggotaRegu? get anggotaSaya => anggota.where((a) => a.tugasId == tugasSayaId).firstOrNull;
 
+  /// Anggota terurut untuk rekap gabungan: blok milik sendiri ("Anda") selalu paling atas,
+  /// sisanya mengikuti urutan server (kode petugas).
+  List<AnggotaRegu> get anggotaTerurut {
+    final saya = anggotaSaya;
+    if (saya == null) return anggota;
+    return [saya, ...anggota.where((a) => a.tugasId != tugasSayaId)];
+  }
+
+  /// Rumah yang pencatatannya dilakukan petugas tertentu (dasar blok per petugas di rekap).
+  List<RumahRegu> rumahOleh(String petugasId) => [
+    for (final r in rumah)
+      if (r.pencatatan?.petugas.id == petugasId) r,
+  ];
+
+  /// Rumah wilayah regu yang belum tercatat siapa pun.
+  List<RumahRegu> get rumahBelumDitarik => [
+    for (final r in rumah)
+      if (!r.sudahDitarik) r,
+  ];
+
   RingkasanRegu salin({RingkasanAngkaRegu? ringkasan, List<AnggotaRegu>? anggota, List<RumahRegu>? rumah}) =>
       RingkasanRegu(
         nama: nama,
@@ -517,7 +553,12 @@ class RingkasanRegu {
     final anggotaBaru = [
       for (final a in anggota)
         a.tugasId == tugasSayaId
-            ? a.salin(jumlahRumah: jumlahSaya, totalDiterima: totalSaya, jumlahKonflik: konflikSaya, adaTertunda: tertunda)
+            ? a.salin(
+                jumlahRumah: jumlahSaya,
+                totalDiterima: totalSaya,
+                jumlahKonflik: konflikSaya,
+                adaTertunda: tertunda,
+              )
             : a,
     ];
     final konflikGabungan = ringkasan.jumlahKonflik - saya.jumlahKonflik + konflikSaya;

@@ -80,4 +80,13 @@ abstract interface class JimpitanApi {
   /// `GET /rekap-saya?dari=&sampai=` → rekap absensi & tunggakan denda milik sendiri (K-39):
   /// `{dari, sampai, kehadiran, denda, riwayat[], waktu_server}`.
   Future<Map<String, dynamic>> rekapSaya({String? dari, String? sampai});
+
+  /// `GET /zona-saya` (desain 2026-12-08) → posisi bulanan RESMI (hanya terverifikasi)
+  /// semua rumah di zona regu sendiri: `{zona, tahun, bulan, target, data_resmi_sampai,
+  /// ringkasan, rumah[]}`.
+  Future<Map<String, dynamic>> zonaSaya();
+
+  /// `GET /zona-saya/rumah/{id}` → rincian posisi satu rumah zona sendiri + riwayat
+  /// pembayaran per minggu bulan berjalan (hanya terverifikasi). Rumah zona lain → 404.
+  Future<Map<String, dynamic>> zonaSayaRumah(String rumahId);
 }

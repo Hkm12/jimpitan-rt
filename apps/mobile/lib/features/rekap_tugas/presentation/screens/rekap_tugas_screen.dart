@@ -5,9 +5,11 @@ import '../../../../core/sync/status_sync.dart';
 import '../../../../core/ui/komponen.dart';
 import '../../../../core/utils/format.dart';
 import '../providers/rekap_provider.dart';
-import 'detail_rekap_screen.dart';
+import '../../../regu/presentation/screens/regu_screen.dart';
 
 /// AP-08: daftar tugas sendiri (periode 35 hari terakhir) beserta statusnya.
+/// Mengetuk satu tugas membuka REKAP GABUNGAN malam itu (rekap regu + bagian
+/// "Tugas saya") — layar Rekap Tugas pribadi tersendiri sudah dilebur (2026-12-08).
 class RekapTugasScreen extends ConsumerWidget {
   const RekapTugasScreen({super.key});
 
@@ -47,7 +49,7 @@ class RekapTugasScreen extends ConsumerWidget {
               ),
               trailing: const Icon(Icons.chevron_right, size: 30),
               onTap: () =>
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DetailRekapScreen(tugasId: t.id))),
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReguScreen(tugasId: t.id))),
             ),
           );
         },

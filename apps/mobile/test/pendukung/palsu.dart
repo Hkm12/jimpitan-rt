@@ -158,6 +158,23 @@ class ApiPalsu implements JimpitanApi {
     return saatRekapSaya!();
   }
 
+  Future<Map<String, dynamic>> Function()? saatZonaSaya;
+  Future<Map<String, dynamic>> Function(String rumahId)? saatZonaSayaRumah;
+
+  @override
+  Future<Map<String, dynamic>> zonaSaya() async {
+    panggilan.add('zona-saya');
+    if (saatZonaSaya == null) throw const GalatJaringan();
+    return saatZonaSaya!();
+  }
+
+  @override
+  Future<Map<String, dynamic>> zonaSayaRumah(String rumahId) async {
+    panggilan.add('zona-saya.rumah');
+    if (saatZonaSayaRumah == null) throw const GalatJaringan();
+    return saatZonaSayaRumah!(rumahId);
+  }
+
   @override
   Future<Map<String, dynamic>> serahkanTugas(
     String tugasId, {

@@ -138,87 +138,107 @@ class ProgresRumahRegu extends StatelessWidget {
   }
 }
 
-/// Daftar anggota regu: nama, jumlah rumah, total, status absen/serah.
-class DaftarAnggotaRegu extends StatelessWidget {
-  const DaftarAnggotaRegu(this.regu, {super.key});
+/// Blok per petugas pada rekap gabungan (desain 2026-12-08): nama (+ "Anda"), jam masuk–
+/// pulang, status kehadiran terhitung, jumlah rumah, daftar rumah yang ia tarik beserta
+/// nominalnya, dan subtotal kecil miliknya (untuk pencocokan uang per orang di bendahara).
+class BlokAnggotaRekap extends StatelessWidget {
+  const BlokAnggotaRekap({super.key, required this.anggota, required this.rumah, required this.saya});
 
-  final RingkasanRegu regu;
-
-  @override
-  Widget build(BuildContext context) {
-    if (regu.anggota.isEmpty) return const Spanduk('Regu ini belum memiliki anggota.');
-    return Card(
-      child: Column(
-        children: [
-          for (final (i, a) in regu.anggota.indexed) ...[
-            if (i > 0) const Divider(height: 1),
-            _BarisAnggota(a, saya: a.tugasId == regu.tugasSayaId),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _BarisAnggota extends StatelessWidget {
-  const _BarisAnggota(this.a, {required this.saya});
-
-  final AnggotaRegu a;
+  final AnggotaRegu anggota;
+  final List<RumahRegu> rumah;
   final bool saya;
 
   @override
   Widget build(BuildContext context) {
     final skema = Theme.of(context).colorScheme;
     final teks = Theme.of(context).textTheme;
-    final absen = a.absensi == null
-        ? ('Belum absen', skema.outline)
-        : a.sudahPulang
-        ? ('Pulang ${Format.jamWib(a.absensi!.waktuPulang!)}', skema.primary)
-        : (
-            'Masuk ${a.absensi!.waktuMasuk == null ? '' : Format.jamWib(a.absensi!.waktuMasuk!)}'.trim(),
-            skema.secondary,
-          );
+    final a = anggota;
+    final absensi = a.absensi;
     final serah = switch (a.statusTugas) {
       StatusTugas.diserahkan => ('Sudah serah', skema.tertiary),
       StatusTugas.diverifikasi => ('Diverifikasi', skema.primary),
       StatusTugas.ditolak => ('Ditolak', skema.error),
       _ => ('Belum serah', skema.outline),
     };
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${a.petugas.nama}${saya ? ' (Anda)' : ''}',
-                  style: teks.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${a.petugas.nama}${saya ? ' (Anda)' : ''}',
+                    style: teks.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  ),
                 ),
+                Text(Format.rupiah(a.totalDiterima), style: teks.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              ],
+            ),
+            Text(
+              [
+                if (a.petugas.kode.isNotEmpty) a.petugas.kode,
+                '${a.jumlahRumah} rumah',
+                if (a.jumlahKonflik > 0) '${a.jumlahKonflik} konflik',
+                if (a.uangDiserahkan != null) 'diserahkan ${Format.rupiah(a.uangDiserahkan!)}',
+              ].join(' · '),
+            ),
+            const SizedBox(height: 6),
+            if (absensi == null)
+              Lencana('Belum absen', warna: skema.outline, ikon: Icons.badge_outlined)
+            else ...[
+              Text(
+                [
+                  if (absensi.waktuMasuk != null) 'Masuk ${Format.jamWib(absensi.waktuMasuk!)}',
+                  if (absensi.waktuPulang != null) 'Pulang ${Format.jamWib(absensi.waktuPulang!)}' else 'Belum pulang',
+                ].join(' · '),
+                style: teks.bodyMedium,
               ),
-              Text(Format.rupiah(a.totalDiterima), style: teks.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  if (absensi.dihitungHadir != null)
+                    Lencana(
+                      absensi.dihitungHadir! ? 'Dihitung hadir' : 'Tidak terhitung hadir',
+                      warna: absensi.dihitungHadir! ? skema.primary : skema.error,
+                      ikon: Icons.fact_check_outlined,
+                    ),
+                  if (absensi.konfirmasiManual)
+                    Lencana('Konfirmasi bendahara', warna: skema.tertiary, ikon: Icons.verified_outlined),
+                  Lencana(serah.$1, warna: serah.$2, ikon: Icons.payments_outlined),
+                  if (a.adaTertunda)
+                    Lencana('Ada yang belum terkirim', warna: skema.tertiary, ikon: Icons.cloud_upload),
+                ],
+              ),
             ],
-          ),
-          Text(
-            [
-              if (a.petugas.kode.isNotEmpty) a.petugas.kode,
-              '${a.jumlahRumah} rumah',
-              if (a.jumlahKonflik > 0) '${a.jumlahKonflik} konflik',
-              if (a.uangDiserahkan != null) 'diserahkan ${Format.rupiah(a.uangDiserahkan!)}',
-            ].join(' · '),
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              Lencana(absen.$1, warna: absen.$2, ikon: Icons.badge_outlined),
-              Lencana(serah.$1, warna: serah.$2, ikon: Icons.payments_outlined),
-              if (a.adaTertunda) Lencana('Ada yang belum terkirim', warna: skema.tertiary, ikon: Icons.cloud_upload),
-            ],
-          ),
-        ],
+            if (rumah.isNotEmpty) ...[
+              const Divider(height: 20),
+              for (final r in rumah)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${r.kodeRumah} · ${r.pencatatan!.labelStatus}${r.adaKonflik ? ' · konflik' : ''}',
+                          style: teks.bodyMedium,
+                        ),
+                      ),
+                      Text(Format.rupiah(r.pencatatan!.nominalDiterima), style: teks.bodyMedium),
+                    ],
+                  ),
+                ),
+            ] else if (a.jumlahRumah == 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('Belum menarik rumah.', style: TextStyle(color: skema.outline)),
+              ),
+          ],
+        ),
       ),
     );
   }
