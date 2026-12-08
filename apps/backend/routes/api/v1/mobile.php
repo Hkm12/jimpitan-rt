@@ -8,6 +8,7 @@ use App\Modules\Denda\Http\Controllers\MobileRekapSayaController;
 use App\Modules\Jadwal\Http\Controllers\MobileTugasController;
 use App\Modules\Notifikasi\Http\Controllers\MobileNotifikasiController;
 use App\Modules\Regu\Http\Controllers\MobileReguController;
+use App\Modules\Regu\Http\Controllers\MobileZonaSayaController;
 use App\Modules\Sinkronisasi\Http\Controllers\SinkronisasiController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,4 +57,9 @@ Route::middleware(['auth:sanctum', 'peran:petugas', 'perangkat.aktif', 'akun.sia
     Route::post('tugas/{tugas}/regu/serahkan', [MobileReguController::class, 'serahkan'])->name('tugas.regu.serahkan');
     Route::post('tugas/{tugas}/regu/foto', [MobileReguController::class, 'unggahFoto'])->name('tugas.regu.foto.unggah');
     Route::get('tugas/{tugas}/regu/foto', [MobileReguController::class, 'lihatFoto'])->name('tugas.regu.foto.lihat');
+
+    // Zona Saya (desain 2026-12-08): posisi bulanan resmi (terverifikasi) rumah di zona
+    // regu sendiri — hanya-baca, untuk menjawab pertanyaan warga.
+    Route::get('zona-saya', [MobileZonaSayaController::class, 'index'])->name('zona-saya');
+    Route::get('zona-saya/rumah/{rumah}', [MobileZonaSayaController::class, 'show'])->name('zona-saya.rumah');
 });

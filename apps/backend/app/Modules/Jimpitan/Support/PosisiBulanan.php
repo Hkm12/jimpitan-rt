@@ -2,6 +2,7 @@
 
 namespace App\Modules\Jimpitan\Support;
 
+use App\Modules\Jadwal\Enums\StatusTugas;
 use App\Modules\Jimpitan\Enums\StatusData;
 use App\Modules\Jimpitan\Enums\StatusLunasBulanan;
 use App\Modules\Pengaturan\Support\DaftarPengaturan;
@@ -37,13 +38,19 @@ final class PosisiBulanan
      * Total diterima aktif per rumah per bulan kalender ("Y-m" => nominal), dari seluruh riwayat.
      *
      * @param  array<int, string>|null  $rumahIds  null = semua rumah
+     * @param  bool  $hanyaTerverifikasi  true = hanya pencatatan yang tugasnya sudah diverifikasi
+     *                                    Admin/bendahara (dasar "Zona Saya" petugas, desain 2026-12-08:
+     *                                    angka resmi yang boleh disampaikan ke warga).
      * @return array<string, array<string, int>>
      */
-    public static function totalPerBulan(?array $rumahIds = null): array
+    public static function totalPerBulan(?array $rumahIds = null, bool $hanyaTerverifikasi = false): array
     {
         $baris = DB::table('pencatatan_jimpitan as p')
             ->join('periode_jimpitan as pr', 'pr.id', '=', 'p.periode_id')
             ->where('p.status_data', StatusData::Aktif->value)
+            ->when($hanyaTerverifikasi, fn ($q) => $q
+                ->join('tugas_petugas as tp', 'tp.id', '=', 'p.tugas_id')
+                ->where('tp.status', StatusTugas::Diverifikasi->value))
             ->when($rumahIds !== null, fn ($q) => $q->whereIn('p.rumah_id', $rumahIds))
             ->groupBy('p.rumah_id', 'pr.tanggal_mulai')
             ->get(['p.rumah_id', 'pr.tanggal_mulai', DB::raw('sum(p.nominal_diterima) as total')]);
@@ -110,10 +117,10 @@ final class PosisiBulanan
      *
      * @return array{target: int, saldo_awal: int, terbayar_bulan_ini: int, total: int, mencapai_target: bool, saldo_akhir: int}
      */
-    public static function hitung(Rumah $rumah, int $tahun, int $bulan, ?int $target = null): array
+    public static function hitung(Rumah $rumah, int $tahun, int $bulan, ?int $target = null, bool $hanyaTerverifikasi = false): array
     {
         $target ??= self::target();
-        $perBulan = self::totalPerBulan([$rumah->id])[$rumah->id] ?? [];
+        $perBulan = self::totalPerBulan([$rumah->id], $hanyaTerverifikasi)[$rumah->id] ?? [];
 
         return self::lipat($perBulan, $tahun, $bulan, $target);
     }
@@ -124,10 +131,10 @@ final class PosisiBulanan
      * @param  Collection<int, Rumah>  $daftarRumah
      * @return array<string, array{target: int, saldo_awal: int, terbayar_bulan_ini: int, total: int, mencapai_target: bool, saldo_akhir: int}>
      */
-    public static function hitungBanyak(Collection $daftarRumah, int $tahun, int $bulan, ?int $target = null): array
+    public static function hitungBanyak(Collection $daftarRumah, int $tahun, int $bulan, ?int $target = null, bool $hanyaTerverifikasi = false): array
     {
         $target ??= self::target();
-        $semua = self::totalPerBulan($daftarRumah->pluck('id')->all());
+        $semua = self::totalPerBulan($daftarRumah->pluck('id')->all(), $hanyaTerverifikasi);
 
         $hasil = [];
         foreach ($daftarRumah as $rumah) {

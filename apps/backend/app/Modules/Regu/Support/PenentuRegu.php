@@ -3,6 +3,7 @@
 namespace App\Modules\Regu\Support;
 
 use App\Core\Support\WaktuServer;
+use App\Modules\Absensi\Support\Kehadiran;
 use App\Modules\Jadwal\Enums\StatusJadwal;
 use App\Modules\Jadwal\Enums\StatusTugas;
 use App\Modules\Jadwal\Models\JadwalPetugas;
@@ -143,6 +144,10 @@ final class PenentuRegu
                     'status' => $absensi->status->value,
                     'waktu_masuk' => WaktuServer::iso($absensi->waktu_masuk),
                     'waktu_pulang' => WaktuServer::iso($absensi->waktu_pulang),
+                    // Rekap gabungan 2026-12-08 (aditif): status kehadiran tampil per anggota —
+                    // absen masuk saja tidak cukup; harus ada penarikan atau konfirmasi manual.
+                    'dihitung_hadir' => Kehadiran::terhitungHadir($t->jadwal, $absensi, WaktuServer::hariIni()),
+                    'konfirmasi_manual' => $absensi->konfirmasi_manual_at !== null,
                 ],
                 'jumlah_rumah' => $milik->count(),
                 'total_diterima' => (int) $milik->sum('nominal_diterima'),
