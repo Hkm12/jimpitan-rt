@@ -3,7 +3,7 @@ description: "NEXTARA — Aplikasi Android Petugas Karang Taruna Kendal Sari (of
 publish_to: 'none'
 
 # versi_aplikasi dikirim saat login dan dibandingkan dengan pengaturan mobile.versi_minimum di server.
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.13.7
