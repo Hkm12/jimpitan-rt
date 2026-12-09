@@ -2,6 +2,8 @@
  * Logika murni layar Rekap Regu — port `saringRumahRegu` dan label status
  * dari aplikasi Android (fitur regu, K-36).
  */
+import { labelStatus } from './aturan';
+import { labelJam, rupiah } from './format';
 import type { AnggotaReguData, ReguResponsData, RumahReguData } from './types';
 
 export const LABEL_STATUS_REGU: Record<string, string> = {
@@ -83,4 +85,34 @@ export function rumahOleh(data: ReguResponsData, petugasId: string): RumahReguDa
 /** Rumah wilayah regu yang belum tercatat siapa pun. */
 export function rumahBelumDitarik(data: ReguResponsData): RumahReguData[] {
   return data.rumah.filter((r) => !r.sudah_ditarik);
+}
+
+/**
+ * Keterangan baris rumah yang SUDAH ditarik — paritas `BarisRumahRegu`
+ * Android (permintaan Ilham 2026-12-09 malam): siapa penariknya
+ * ("Ditarik oleh [nama]", atau "Anda" untuk catatan penampil sendiri) dan
+ * rincian "nominal · label status · jam pencatatan".
+ *
+ * Penanda "belum terkirim" pada Android berasal dari basis data lokal
+ * perangkat penarik (catatan tertunda di perangkatnya). Data regu PWA
+ * berasal dari server — catatan yang tampil di sini SUDAH diterima server,
+ * sehingga penanda itu tidak dapat ditentukan dari respons regu dan memang
+ * tidak berlaku di sini.
+ */
+export function keteranganRumahDitarik(
+  r: RumahReguData,
+  petugasSayaId: string | null,
+): { penarik: string; rincian: string } | null {
+  const p = r.pencatatan;
+  if (!p) return null;
+  return {
+    penarik: petugasSayaId != null && p.petugas.id === petugasSayaId ? 'Anda' : p.petugas.nama,
+    rincian: [
+      rupiah(p.nominal_diterima),
+      labelStatus(p.status),
+      p.dicatat_at ? labelJam(p.dicatat_at) : null,
+    ]
+      .filter((s): s is string => Boolean(s))
+      .join(' · '),
+  };
 }

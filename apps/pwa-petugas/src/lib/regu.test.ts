@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anggotaTerurut, keadaanSerahkan, rumahBelumDitarik, rumahOleh, saringRumahRegu } from './regu';
+import { anggotaTerurut, keadaanSerahkan, keteranganRumahDitarik, rumahBelumDitarik, rumahOleh, saringRumahRegu } from './regu';
 import type { ReguResponsData, RumahReguData } from './types';
 
 function rumah(ubah: Partial<RumahReguData> = {}): RumahReguData {
@@ -174,5 +174,47 @@ describe('rekap gabungan — pengurutan & pengelompokan', () => {
     expect(rumahOleh(d, 'ptg-1').map((r) => r.kode_rumah)).toEqual(['A2']);
     expect(rumahOleh(d, 'ptg-2').map((r) => r.kode_rumah)).toEqual(['B1']);
     expect(rumahBelumDitarik(d).map((r) => r.kode_rumah)).toEqual(['A1']);
+  });
+});
+
+describe('keteranganRumahDitarik — paritas BarisRumahRegu Android (2026-12-09)', () => {
+  const tercatat = (ubah: Partial<RumahReguData> = {}): RumahReguData =>
+    rumah({
+      sudah_ditarik: true,
+      pencatatan: {
+        id: 'p1',
+        status: 'terkumpul',
+        nominal_tagihan: 2000,
+        nominal_diterima: 2000,
+        metode_input: 'scan_qr',
+        dicatat_at: '2026-12-09T19:45:00+07:00',
+        petugas: { id: 'ptg-1', kode_petugas: 'P001', nama: 'Hakim', ketua_zona: null },
+      },
+      ...ubah,
+    });
+
+  it('rumah tercatat rekan: nama penarik + rincian nominal · label status · jam', () => {
+    expect(keteranganRumahDitarik(tercatat(), 'ptg-2')).toEqual({
+      penarik: 'Hakim',
+      rincian: 'Rp 2.000 · Terkumpul · 19.45',
+    });
+  });
+
+  it('rumah tercatat penampil sendiri disebut "Anda" (mode pantau: selalu nama)', () => {
+    expect(keteranganRumahDitarik(tercatat(), 'ptg-1')?.penarik).toBe('Anda');
+    expect(keteranganRumahDitarik(tercatat(), null)?.penarik).toBe('Hakim');
+  });
+
+  it('tanpa jam pencatatan: rincian hanya nominal · status; status lain memakai labelnya', () => {
+    const r = tercatat();
+    r.pencatatan = { ...r.pencatatan!, status: 'belum_bayar', nominal_diterima: 0, dicatat_at: null };
+    expect(keteranganRumahDitarik(r, null)).toEqual({
+      penarik: 'Hakim',
+      rincian: 'Rp 0 · Belum bayar',
+    });
+  });
+
+  it('rumah belum ditarik → null (baris tidak berubah)', () => {
+    expect(keteranganRumahDitarik(rumah(), 'ptg-1')).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, GalatJaringan, GalatServer } from '@/lib/api';
 import { labelJam, labelTanggal, rupiah } from '@/lib/format';
-import { LABEL_STATUS_REGU, anggotaTerurut, rumahBelumDitarik, rumahOleh } from '@/lib/regu';
+import { LABEL_STATUS_REGU, anggotaTerurut, keteranganRumahDitarik, rumahBelumDitarik, rumahOleh } from '@/lib/regu';
 import { LABEL_STATUS_TUGAS, hitungRekapLokal } from '@/lib/konteks';
 import { dataLokal, useVersiData } from '@/lib/store';
 import type { ReguResponsData } from '@/lib/types';
@@ -84,6 +84,13 @@ export function ReguScreen({
   );
 
   const belum = data ? rumahBelumDitarik(data) : [];
+
+  // Id petugas milik penampil (dari tugas saya di respons regu) — untuk
+  // menyebut "Anda" pada rumah yang ia tarik sendiri, seperti Android.
+  // Mode pantau ketua zona tidak punya tugas di respons ini → selalu nama.
+  const petugasSayaId = data?.tugas_saya_id
+    ? (data.anggota.find((a) => a.tugas_id === data.tugas_saya_id)?.petugas.id ?? null)
+    : null;
 
   return (
     <div className="layar-masuk space-y-4">
@@ -263,16 +270,32 @@ export function ReguScreen({
                       </>
                     )}
                     {rumahSaya.length > 0 ? (
-                      <ul className="mt-2 space-y-1 border-t border-slate-100 pt-2">
-                        {rumahSaya.map((r) => (
-                          <li key={r.rumah_id} className="flex justify-between text-sm text-slate-700">
-                            <span>
-                              {r.kode_rumah} · {r.pencatatan?.status}
-                              {r.ada_konflik ? ' · konflik' : ''}
-                            </span>
-                            <span className="angka font-medium">{rupiah(r.pencatatan?.nominal_diterima ?? 0)}</span>
-                          </li>
-                        ))}
+                      <ul className="mt-2 space-y-2 border-t border-slate-100 pt-2">
+                        {rumahSaya.map((r) => {
+                          // Paritas BarisRumahRegu Android (2026-12-09 malam):
+                          // kode + nama KK, lalu "Ditarik oleh …" dan rincian
+                          // nominal · status · jam pencatatan.
+                          const ket = keteranganRumahDitarik(r, petugasSayaId);
+                          return (
+                            <li key={r.rumah_id} className="text-sm text-slate-700">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-semibold text-slate-900">
+                                  {r.kode_rumah}
+                                  {r.nama_kepala_keluarga ? ` · ${r.nama_kepala_keluarga}` : ''}
+                                </span>
+                                {r.ada_konflik ? <Lencana warna="merah">Konflik</Lencana> : null}
+                              </div>
+                              {ket ? (
+                                <>
+                                  <p className="mt-0.5 font-semibold text-slate-700">
+                                    Ditarik oleh {ket.penarik}
+                                  </p>
+                                  <p className="angka text-slate-600">{ket.rincian}</p>
+                                </>
+                              ) : null}
+                            </li>
+                          );
+                        })}
                       </ul>
                     ) : a.jumlah_rumah === 0 ? (
                       <p className="mt-2 text-sm text-slate-500">Belum menarik rumah.</p>
