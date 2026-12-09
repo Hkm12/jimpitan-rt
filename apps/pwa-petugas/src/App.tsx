@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, GalatServer, tetapkanPenanganSesi } from '@/lib/api';
 import { hariIniWib, labelJam } from '@/lib/format';
-import { konteksRelevan, konteksUntukMencatat, petaLunas, statusCatatRumah, tugasTerbuka } from '@/lib/konteks';
+import { konteksRelevan, konteksUntukMencatat, penolakanZona, petaLunas, statusCatatRumah, tugasTerbuka, zonaEfektifPetugas } from '@/lib/konteks';
 import { dataPencatatan } from '@/lib/outbox';
 import { bacaSesi, dataLokal, hapusToken, simpanProfil, useVersiData } from '@/lib/store';
 import { pasangPemicuSinkron, sinkronSekarang } from '@/lib/sync';
@@ -56,6 +56,12 @@ interface DialogCatat {
   pesan: string;
   /** Judul khusus dialog 'info' (dialog lain memakai judul baku di render). */
   judul?: string;
+  /**
+   * Penolakan zona dari layar pindai: setelah dialog ditutup petugas tetap di
+   * layar pindai dan pemindai dipasang ulang (kamera menyala lagi), karena
+   * penolakan terjadi di momen pindai — bukan sesudah form.
+   */
+  pindaiUlang?: boolean;
 }
 
 /** Dialog informasi satu tombol (pola DialogKonfirmasi tanpa pilihan "lanjut"). */
@@ -135,6 +141,7 @@ export default function App() {
   const [menuBuka, setMenuBuka] = useState(false);
   const [konfirmasiKeluar, setKonfirmasiKeluar] = useState(false);
   const [kunciPemulihan, setKunciPemulihan] = useState(0);
+  const [kunciPindai, setKunciPindai] = useState(0);
   const [dialogCatat, setDialogCatat] = useState<DialogCatat | null>(null);
   const { toast, tampilkan } = useToast();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -204,27 +211,31 @@ export default function App() {
         );
         return;
       }
-      setLayar(null);
-      const periodeId = konteks.tugas.periode_id;
 
-      // Kunci Zona Permanen (2026-12-09): zona penempatan permanen dari profil
-      // sesi adalah gerbang klien; server tetap penentu akhir saat push. Bila
-      // profil belum punya zona, klien TIDAK menolak — server yang memutuskan.
-      const zonaSaya = profil?.petugas?.zona ?? null;
-      if (rumah.zona_id && zonaSaya && rumah.zona_id !== zonaSaya.id) {
-        const zonaRumah = pull.zona.find((z) => z.id === rumah.zona_id);
+      // Kunci Zona Permanen — gerbang di MOMEN pindai/input (koreksi UX
+      // 2026-12-09 malam): rumah luar zona ditolak seketika, SEBELUM layar
+      // pindai ditutup dan sebelum form pencatatan dibuka — tidak ada catatan
+      // dan tidak ada entri outbox yang sempat dibuat. Zona efektif diambil
+      // dari data lokal (profil sesi, atau zona jadwal tugas bila profil
+      // belum memuat zona — sesi login lama), jadi gerbang ini bekerja penuh
+      // saat offline. Server tetap penentu akhir saat push.
+      const zonaSaya = zonaEfektifPetugas(profil, konteks.jadwal);
+      const tolakZona = penolakanZona(rumah, zonaSaya, pull.zona);
+      if (tolakZona) {
         setDialogCatat({
           jenis: 'info',
           rumah,
           metode,
           isiQr,
-          judul: 'Di luar zona tugas',
-          pesan:
-            `Rumah ini di ${zonaRumah?.nama ?? 'zona lain'}. Zona tugasmu ${zonaSaya.nama}, ` +
-            'jadi rumah ini hanya bisa dilihat, tidak bisa dicatat.',
+          judul: tolakZona.judul,
+          pesan: tolakZona.pesan,
+          pindaiUlang: true,
         });
         return;
       }
+
+      setLayar(null);
+      const periodeId = konteks.tugas.periode_id;
 
       const status = statusCatatRumah(pull, dataLokal.outbox, periodeId, rumah.id);
       const peringatan: string[] = [];
@@ -361,7 +372,7 @@ export default function App() {
               )}
             >
               <Suspense fallback={<p className="text-base text-slate-500">Menyiapkan pemindai…</p>}>
-                <ScanScreen onCatat={mintaCatat} onKembali={() => setLayar(null)} />
+                <ScanScreen key={kunciPindai} onCatat={mintaCatat} onKembali={() => setLayar(null)} />
               </Suspense>
             </BatasGalat>
           );
@@ -424,7 +435,7 @@ export default function App() {
           />
         );
     }
-  }, [profil, tab, form, layar, mintaCatat, tampilkan]);
+  }, [profil, tab, form, layar, mintaCatat, tampilkan, kunciPindai]);
 
   if (!siap) {
     return (
@@ -606,7 +617,14 @@ export default function App() {
         <DialogInfo
           judul={dialogCatat.judul ?? 'Sudah dicatat'}
           isi={dialogCatat.pesan}
-          onTutup={() => setDialogCatat(null)}
+          onTutup={() => {
+            const d = dialogCatat;
+            setDialogCatat(null);
+            // Penolakan zona di momen pindai: petugas tetap di layar pindai;
+            // pasang ulang pemindai agar kamera menyala lagi untuk rumah
+            // berikutnya (pemindai berhenti setiap kali QR terbaca).
+            if (d?.pindaiUlang) setKunciPindai((k) => k + 1);
+          }}
         />
       ) : dialogCatat ? (
         <DialogKonfirmasi

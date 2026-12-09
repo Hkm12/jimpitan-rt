@@ -13,9 +13,12 @@ import type {
   PencatatanLainPull,
   PencatatanSayaPull,
   PeriodePull,
+  ProfilPengguna,
   PullData,
   RumahPull,
   TugasPull,
+  ZonaPull,
+  ZonaRingkas,
 } from './types';
 
 /** Status tugas yang masih boleh diubah petugas (A-27). */
@@ -143,6 +146,48 @@ export function rumahDariKode(pull: PullData, kode: string): RumahPull | null {
   return (
     pull.rumah.find((r) => !r.dihapus && r.kode_rumah.toLowerCase() === dicari) ?? null
   );
+}
+
+/**
+ * Zona efektif petugas dari data lokal — cermin `zona efektif` aplikasi
+ * Android (alur_pencatatan): zona permanen dari profil sesi lebih dulu; bila
+ * profil belum memuatnya (sesi login lama dari sebelum server mengirim zona,
+ * atau profil belum diperbarui), pakai zona jadwal tugas yang sedang dipakai
+ * mencatat. Murni dari data lokal — gerbang zona bekerja penuh saat offline.
+ */
+export function zonaEfektifPetugas(
+  profil: ProfilPengguna | null | undefined,
+  jadwal: JadwalPull | null | undefined,
+): ZonaRingkas | null {
+  return profil?.petugas?.zona ?? jadwal?.zona ?? null;
+}
+
+export interface PenolakanZona {
+  judul: string;
+  pesan: string;
+}
+
+/**
+ * Gerbang Kunci Zona di momen pindai/input (koreksi UX 2026-12-09 malam):
+ * rumah di luar zona efektif petugas ditolak SEKETIKA — sebelum form
+ * pencatatan dibuka dan sebelum ada catatan/outbox apa pun. Mengembalikan
+ * null bila pencatatan boleh lanjut: zona sama, rumah tanpa zona, atau zona
+ * petugas belum diketahui sama sekali (kasus terakhir diputuskan server saat
+ * push, sama seperti sebelumnya).
+ */
+export function penolakanZona(
+  rumah: RumahPull,
+  zonaSaya: ZonaRingkas | null,
+  daftarZona: ZonaPull[],
+): PenolakanZona | null {
+  if (!rumah.zona_id || !zonaSaya || rumah.zona_id === zonaSaya.id) return null;
+  const zonaRumah = daftarZona.find((z) => z.id === rumah.zona_id);
+  return {
+    judul: 'Di luar zona tugas',
+    pesan:
+      `Rumah ini di ${zonaRumah?.nama ?? 'zona lain'}. Zona tugasmu ${zonaSaya.nama}, ` +
+      'jadi rumah ini hanya bisa dilihat, tidak bisa dicatat.',
+  };
 }
 
 export interface StatusCatatRumah {
