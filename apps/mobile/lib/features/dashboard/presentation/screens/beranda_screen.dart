@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/ui/komponen.dart';
 import '../../../../core/utils/format.dart';
+import '../../../auth/domain/sesi.dart';
+import '../../../auth/presentation/providers/sesi_provider.dart';
 import '../../../absensi/presentation/widgets/kartu_jadwal.dart';
 import '../../../bantuan/presentation/screens/cara_pakai_screen.dart';
 import '../../../rekap_saya/presentation/screens/rekap_saya_screen.dart';
@@ -19,8 +21,13 @@ class BerandaScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final beranda = ref.watch(berandaProvider);
+    final sesi = ref.watch(sesiProvider);
+    final ketuaZonaNama = switch (sesi) {
+      SesiAktif(:final profil) || SesiWajibGantiPassword(:final profil) => profil.ketuaZonaNama,
+      _ => null,
+    };
     return switch (beranda) {
-      AsyncData(:final value) => _Isi(value),
+      AsyncData(:final value) => _Isi(value, ketuaZonaNama: ketuaZonaNama),
       AsyncError(:final error) => GalatMuat(error),
       _ => const Center(child: CircularProgressIndicator()),
     };
@@ -28,8 +35,11 @@ class BerandaScreen extends ConsumerWidget {
 }
 
 class _Isi extends StatelessWidget {
-  const _Isi(this.r);
+  const _Isi(this.r, {this.ketuaZonaNama});
   final RingkasanBeranda r;
+
+  /// Nama zona yang dipimpin petugas ini sebagai ketua zona; null bila bukan ketua.
+  final String? ketuaZonaNama;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +49,17 @@ class _Isi extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Text(Format.tanggal(r.hariIni), style: teks.titleLarge),
+        if (ketuaZonaNama != null) ...[
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Lencana(
+              'Ketua $ketuaZonaNama',
+              warna: Theme.of(context).colorScheme.tertiary,
+              ikon: Icons.star_outline,
+            ),
+          ),
+        ],
         Text(
           r.periode == null
               ? 'Belum ada periode berjalan di HP. Lakukan sinkronisasi.'
@@ -87,6 +108,8 @@ class _Isi extends StatelessWidget {
   }
 }
 
+/// Progres periode berjalan dipecah per zona (Kunci Zona, 2026-12-09) — tanpa angka
+/// total gabungan sebagai tajuk; zona petugas yang membuka diberi penanda "Zona Saya".
 class _KartuProgres extends StatelessWidget {
   const _KartuProgres(this.r);
   final RingkasanBeranda r;
@@ -94,18 +117,34 @@ class _KartuProgres extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final teks = Theme.of(context).textTheme;
-    final rasio = r.totalRumah == 0 ? 0.0 : r.rumahTercatat / r.totalRumah;
+    final skema = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Progres periode ini', style: teks.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Text('${r.rumahTercatat} dari ${r.totalRumah} rumah tercatat', style: teks.headlineSmall),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(value: rasio, minHeight: 10, borderRadius: BorderRadius.circular(6)),
+            Text('Progres per zona', style: teks.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            if (r.progresPerZona.isEmpty)
+              Text('Belum ada data rumah per zona di HP. Lakukan sinkronisasi.', style: teks.bodyLarge)
+            else
+              for (final z in r.progresPerZona) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(z.nama, style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    ),
+                    if (z.zonaId == r.zonaSayaId)
+                      Lencana('Zona Saya', warna: skema.primary, ikon: Icons.place_outlined),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text('${z.tercatat} dari ${z.total} rumah tercatat', style: teks.bodyLarge),
+                const SizedBox(height: 6),
+                LinearProgressIndicator(value: z.rasio, minHeight: 10, borderRadius: BorderRadius.circular(6)),
+              ],
             const SizedBox(height: 12),
             Text('Pencatatan saya: ${r.jumlahCatatanSaya} rumah', style: teks.bodyLarge),
             Text('Uang diterima saya: ${Format.rupiah(r.totalUangSaya)}', style: teks.titleLarge),

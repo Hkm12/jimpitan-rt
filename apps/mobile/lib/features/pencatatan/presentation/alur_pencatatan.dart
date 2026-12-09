@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/providers.dart';
 import '../../../core/ui/komponen.dart';
 import '../../../core/utils/format.dart';
 import '../../absensi/presentation/providers/absensi_provider.dart';
@@ -9,9 +10,11 @@ import '../domain/aturan_pencatatan.dart';
 import 'providers/pencatatan_provider.dart';
 import 'screens/form_pencatatan_screen.dart';
 
-/// Alur membuka form pencatatan untuk sebuah rumah (dari scan QR atau daftar rumah):
-/// cek tugas aktif & absen masuk (A-43), lalu cek rumah sudah dicatat (A-24):
-/// milik sendiri → tawarkan edit; milik petugas lain → peringatan konflik, tetap boleh simpan.
+/// Alur membuka form pencatatan untuk sebuah rumah (dari scan QR, kode manual, atau daftar):
+/// cek tugas aktif & absen masuk (A-43), lalu Kunci Zona Permanen (2026-12-09):
+/// rumah di luar zona efektif petugas DITOLAK (bukan lagi peringatan lunak), dan rumah
+/// yang sudah dicatat petugas lain pada periode ini hanya diberi keterangan pencatat
+/// pertama — tidak ada lagi jalur "Tetap catat". Catatan milik sendiri tetap bisa diubah.
 Future<void> bukaPencatatanRumah(
   BuildContext context,
   WidgetRef ref, {
@@ -34,11 +37,26 @@ Future<void> bukaPencatatanRumah(
     return infoDialog(context, judul: 'Belum bisa mencatat', isi: alasan);
   }
 
+  // Zona efektif: zona permanen dari profil lebih dulu; bila profil belum memuatnya
+  // (profil lama), pakai zona jadwal tugas. Server tetap penentu akhir saat push.
+  final profil = await ref.read(kredensialProvider).profil();
+  if (!context.mounted) return;
+  final zonaEfektifId = profil?.zonaId ?? tugas.jadwal.zonaId;
+  final zonaEfektifNama = profil?.zonaId != null ? profil?.zonaNama : tugas.jadwal.zonaNama;
+  if (rumah.zonaId != null && zonaEfektifId != null && rumah.zonaId != zonaEfektifId) {
+    final zonaRumah = await _namaZona(ref, rumah.zonaId!);
+    if (!context.mounted) return;
+    return infoDialog(
+      context,
+      judul: 'Di luar zona Anda',
+      isi:
+          'Rumah ini di ${zonaRumah ?? 'zona lain'}. Zona tugasmu ${zonaEfektifNama ?? 'zona Anda'}, '
+          'jadi rumah ini hanya bisa dilihat, tidak bisa dicatat.',
+    );
+  }
+
   final periodeId = tugas.jadwal.periodeId;
   final peringatan = <String>[];
-  if (tugas.jadwal.zonaId != null && rumah.zonaId != tugas.jadwal.zonaId) {
-    peringatan.add('Rumah ini berada di luar zona jadwal Anda (${tugas.jadwal.zonaNama}). Pencatatan tetap boleh.');
-  }
 
   final milikSaya = await repo.milikSayaUntukRumah(periodeId, rumah.id);
   if (!context.mounted) return;
@@ -72,16 +90,14 @@ Future<void> bukaPencatatanRumah(
     final siapa = lain.petugasNama == null
         ? 'petugas lain'
         : '${lain.petugasNama}${lain.petugasKode == null ? '' : ' (${lain.petugasKode})'}';
-    final lanjut = await konfirmasi(
+    final jam = lain.dicatatAtPerangkat == null ? '' : ' pukul ${Format.jamMenitWib(lain.dicatatAtPerangkat!)}';
+    return infoDialog(
       context,
-      judul: lain.petugasNama == null ? 'Sudah dicatat petugas lain' : 'Sudah ditarik oleh ${lain.petugasNama}',
+      judul: 'Sudah dicatat',
       isi:
-          'Rumah ${rumah.kodeRumah} sudah ditarik oleh $siapa pada periode ini. '
-          'Jika tetap dicatat, data akan ditandai KONFLIK dan Admin yang memutuskan. Lanjutkan?',
-      ya: 'Tetap catat',
+          'Rumah ${rumah.kodeRumah} sudah dicatat oleh $siapa$jam pada periode ini. '
+          'Rumah yang sudah dicatat tidak bisa dicatat lagi oleh petugas lain.',
     );
-    if (!lanjut || !context.mounted) return;
-    peringatan.add('Rumah ini sudah ditarik oleh $siapa. Pencatatan Anda akan ditandai konflik.');
   }
 
   if (!context.mounted) return;
@@ -96,6 +112,13 @@ Future<void> bukaPencatatanRumah(
     ),
     gantiHalaman,
   );
+}
+
+/// Nama zona dari tabel lokal (untuk menyebut zona rumah pada pesan penolakan).
+Future<String?> _namaZona(WidgetRef ref, String zonaId) async {
+  final db = ref.read(databaseProvider);
+  final zona = await (db.select(db.zonaLokal)..where((z) => z.id.equals(zonaId))).getSingleOrNull();
+  return zona?.nama;
 }
 
 Future<void> _buka(BuildContext context, Widget halaman, bool ganti) {

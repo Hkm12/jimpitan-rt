@@ -177,6 +177,10 @@ class BlokAnggotaRekap extends StatelessWidget {
                 Text(Format.rupiah(a.totalDiterima), style: teks.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
               ],
             ),
+            if (a.petugas.ketuaZona != null) ...[
+              Lencana('Ketua ${a.petugas.ketuaZona}', warna: skema.tertiary, ikon: Icons.star_outline),
+              const SizedBox(height: 6),
+            ],
             Text(
               [
                 if (a.petugas.kode.isNotEmpty) a.petugas.kode,

@@ -29,6 +29,9 @@ abstract final class Format {
   /// `20.41 WIB`
   static String jamWib(DateTime waktu) => '${DateFormat('HH.mm', 'id_ID').format(keWib(waktu))} WIB';
 
+  /// `20:41 WIB` — format jam pada dialog "Sudah dicatat oleh … pukul …".
+  static String jamMenitWib(DateTime waktu) => '${DateFormat('HH:mm', 'id_ID').format(keWib(waktu))} WIB';
+
   /// `20:41:05` (WIB) — label "Diperbarui …" layar regu.
   static String jamDetikWib(DateTime waktu) => DateFormat('HH:mm:ss', 'id_ID').format(keWib(waktu));
 

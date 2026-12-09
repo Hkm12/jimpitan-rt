@@ -13,10 +13,18 @@ class ProfilPengguna {
     required this.wajibGantiPassword,
     this.petugasId,
     this.kodePetugas,
+    this.zonaId,
+    this.zonaNama,
+    this.ketuaZonaId,
+    this.ketuaZonaNama,
   });
 
   factory ProfilPengguna.dariJson(Map<String, dynamic> j) {
     final petugas = j['petugas'];
+    // Kunci Zona Permanen (2026-12-09): penempatan zona permanen petugas dan zona yang
+    // dipimpinnya sebagai ketua — parsing toleran, profil lama tanpa field ini tetap sah.
+    final zona = petugas is Map ? petugas['zona'] : null;
+    final ketuaZona = petugas is Map ? petugas['ketua_zona'] : null;
     return ProfilPengguna(
       id: j['id'] as String,
       nama: (j['nama'] ?? '') as String,
@@ -24,6 +32,10 @@ class ProfilPengguna {
       wajibGantiPassword: j['wajib_ganti_password'] == true,
       petugasId: petugas is Map ? petugas['id'] as String? : null,
       kodePetugas: petugas is Map ? petugas['kode_petugas'] as String? : null,
+      zonaId: zona is Map ? zona['id'] as String? : null,
+      zonaNama: zona is Map ? zona['nama'] as String? : null,
+      ketuaZonaId: ketuaZona is Map ? ketuaZona['id'] as String? : null,
+      ketuaZonaNama: ketuaZona is Map ? ketuaZona['nama'] as String? : null,
     );
   }
 
@@ -34,12 +46,25 @@ class ProfilPengguna {
   final String? petugasId;
   final String? kodePetugas;
 
+  /// Zona penempatan permanen petugas (null bila server belum mengirim / belum ditempatkan).
+  final String? zonaId;
+  final String? zonaNama;
+
+  /// Zona yang dipimpin petugas ini sebagai ketua zona; null bila bukan ketua.
+  final String? ketuaZonaId;
+  final String? ketuaZonaNama;
+
   Map<String, dynamic> keJson() => {
     'id': id,
     'nama': nama,
     'username': username,
     'wajib_ganti_password': wajibGantiPassword,
-    'petugas': {'id': petugasId, 'kode_petugas': kodePetugas},
+    'petugas': {
+      'id': petugasId,
+      'kode_petugas': kodePetugas,
+      'zona': zonaId == null && zonaNama == null ? null : {'id': zonaId, 'nama': zonaNama},
+      'ketua_zona': ketuaZonaId == null && ketuaZonaNama == null ? null : {'id': ketuaZonaId, 'nama': ketuaZonaNama},
+    },
   };
 
   ProfilPengguna salin({bool? wajibGantiPassword}) => ProfilPengguna(
@@ -49,6 +74,10 @@ class ProfilPengguna {
     wajibGantiPassword: wajibGantiPassword ?? this.wajibGantiPassword,
     petugasId: petugasId,
     kodePetugas: kodePetugas,
+    zonaId: zonaId,
+    zonaNama: zonaNama,
+    ketuaZonaId: ketuaZonaId,
+    ketuaZonaNama: ketuaZonaNama,
   );
 }
 

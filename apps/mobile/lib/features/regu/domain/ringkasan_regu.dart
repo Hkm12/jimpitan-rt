@@ -34,17 +34,22 @@ abstract final class StatusRegu {
 }
 
 class PetugasRegu {
-  const PetugasRegu({required this.id, required this.kode, required this.nama});
+  const PetugasRegu({required this.id, required this.kode, required this.nama, this.ketuaZona});
 
   factory PetugasRegu.dariJson(Map<String, dynamic> j) => PetugasRegu(
     id: j['id'] as String? ?? '',
     kode: j['kode_petugas'] as String? ?? '',
     nama: j['nama'] as String? ?? '-',
+    // Kunci Zona (2026-12-09): nama zona yang dipimpin petugas ini; null bila bukan ketua.
+    ketuaZona: j['ketua_zona'] as String?,
   );
 
   final String id;
   final String kode;
   final String nama;
+
+  /// Nama zona yang dipimpinnya sebagai ketua zona; null bila bukan ketua zona.
+  final String? ketuaZona;
 }
 
 class AbsensiAnggota {

@@ -7,6 +7,7 @@ import '../../../core/database/pantau.dart';
 import '../../../core/network/galat_api.dart';
 import '../../../core/network/jimpitan_api.dart';
 import '../../../core/utils/waktu.dart';
+import '../domain/pantauan_regu.dart';
 import '../domain/ringkasan_regu.dart';
 
 /// Hasil memuat ringkasan regu: dari server (segar) atau dari cache (offline).
@@ -80,6 +81,17 @@ class ReguRepository {
         ? const <RumahLokalData>[]
         : await (_db.select(_db.rumahLokal)..where((r) => r.id.isIn(ids))).get();
     return DataLokalRegu(pencatatan, {for (final r in rumah) r.id: r});
+  }
+
+  /// Daftar malam pantauan ketua zona (online). Galat (termasuk 404 bukan ketua)
+  /// dilempar ke pemanggil; UI menyembunyikan seksinya diam-diam.
+  Future<PantauanReguData> muatPantauan() async => PantauanReguData.dariJson(await _api.pantauanRegu());
+
+  /// Detail satu malam pantauan (online, hanya-lihat): payload RingkasanRegu yang sama
+  /// dengan regu biasa, `tugasSayaId` null. Tidak memakai cache regu per tugas.
+  Future<HasilRegu> muatPantauanDetail(ModePantauRegu mode) async {
+    final data = await _api.pantauanReguDetail(periodeId: mode.periodeId, tanggal: mode.tanggal);
+    return HasilRegu(regu: RingkasanRegu.dariJson(data), diambilAt: _jam.sekarang());
   }
 
   /// Serahkan Regu (desain 2026-12-08): online saja — penyelesaian regu dinilai server.

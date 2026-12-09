@@ -254,6 +254,8 @@ class PenerapPull {
                 // K-36: nama pencatat agar daftar rumah bisa menampilkan "Ditarik oleh …".
                 petugasKode: Value(m['petugas_kode'] as String?),
                 petugasNama: Value(m['petugas_nama'] as String?),
+                // Kunci Zona (2026-12-09): jam pencatat pertama untuk dialog "Sudah dicatat".
+                dicatatAtPerangkat: Value(parseWaktu(m['dicatat_at_perangkat'])),
               ),
             );
       }

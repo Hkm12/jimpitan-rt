@@ -7,6 +7,7 @@ import '../../../../core/utils/format.dart';
 import '../../../rekap_tugas/domain/rekap_tugas.dart';
 import '../../../rekap_tugas/presentation/widgets/bagian_tugas_saya.dart';
 import '../../data/regu_repository.dart';
+import '../../domain/pantauan_regu.dart';
 import '../../domain/ringkasan_regu.dart';
 import '../pengendali_polling.dart';
 import '../providers/regu_provider.dart';
@@ -20,9 +21,16 @@ import '../widgets/komponen_regu.dart';
 /// terbuka & aplikasi di depan. Offline → data terakhir dari cache, digabung dengan
 /// pencatatan lokal milik sendiri.
 class ReguScreen extends ConsumerStatefulWidget {
-  const ReguScreen({super.key, required this.tugasId});
+  const ReguScreen({super.key, required this.tugasId, this.modePantau});
 
   final String tugasId;
+
+  /// Mode pantau ketua zona (Kunci Zona, 2026-12-09): diisi → layar hanya-lihat untuk
+  /// malam (periode + tanggal) ini, data dari endpoint pantauan, tanpa tombol aksi,
+  /// tanpa gabungan data lokal, dan tanpa bagian "Tugas saya". Null → mode regu biasa.
+  final ModePantauRegu? modePantau;
+
+  bool get pantau => modePantau != null;
 
   @override
   ConsumerState<ReguScreen> createState() => _ReguScreenState();
@@ -64,7 +72,10 @@ class _ReguScreenState extends ConsumerState<ReguScreen> {
     if (!mounted) return;
     setState(() => _memuat = true);
     try {
-      final hasil = await ref.read(reguRepositoryProvider).muat(widget.tugasId);
+      final repo = ref.read(reguRepositoryProvider);
+      final hasil = widget.modePantau != null
+          ? await repo.muatPantauanDetail(widget.modePantau!)
+          : await repo.muat(widget.tugasId);
       if (!mounted) return;
       setState(() {
         _hasil = hasil;
@@ -80,7 +91,8 @@ class _ReguScreenState extends ConsumerState<ReguScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final lokal = ref.watch(dataLokalReguProvider(widget.tugasId)).value;
+    // Mode pantau: data lokal gabung TIDAK diterapkan (tugasSayaId null di server).
+    final lokal = widget.pantau ? null : ref.watch(dataLokalReguProvider(widget.tugasId)).value;
     final hasil = _hasil;
     final regu = hasil == null || lokal == null
         ? hasil?.regu
@@ -99,7 +111,7 @@ class _ReguScreenState extends ConsumerState<ReguScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: _polling.segarkan,
-        child: regu == null ? _tanpaData(lokal) : _isi(hasil!, regu),
+        child: regu == null ? _tanpaData(widget.pantau ? null : lokal) : _isi(hasil!, regu),
       ),
     );
   }
@@ -154,6 +166,10 @@ class _ReguScreenState extends ConsumerState<ReguScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
+        if (widget.pantau) ...[
+          const Spanduk('Mode pantau — hanya lihat', ikon: Icons.visibility_outlined),
+          const SizedBox(height: 12),
+        ],
         Row(
           children: [
             Expanded(
@@ -188,8 +204,10 @@ class _ReguScreenState extends ConsumerState<ReguScreen> {
             galat: true,
           ),
         ],
-        const SizedBox(height: 12),
-        BagianSerahkanRegu(regu: regu, tugasId: widget.tugasId, onBerubah: _muat),
+        if (!widget.pantau) ...[
+          const SizedBox(height: 12),
+          BagianSerahkanRegu(regu: regu, tugasId: widget.tugasId, onBerubah: _muat),
+        ],
         const SizedBox(height: 16),
         Text('Anggota regu', style: teks.titleLarge),
         const SizedBox(height: 8),
@@ -206,9 +224,8 @@ class _ReguScreenState extends ConsumerState<ReguScreen> {
           const SizedBox(height: 8),
           for (final r in belum) ...[BarisRumahRegu(r, tugasSayaPetugasId: petugasSaya), const SizedBox(height: 8)],
         ],
-        const SizedBox(height: 8),
-        BagianTugasSaya(tugasId: widget.tugasId),
-        if (regu.anggota.isNotEmpty)
+        if (!widget.pantau) ...[const SizedBox(height: 8), BagianTugasSaya(tugasId: widget.tugasId)],
+        if (regu.anggota.isNotEmpty && !widget.pantau)
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Text(

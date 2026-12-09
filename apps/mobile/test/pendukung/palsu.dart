@@ -175,6 +175,39 @@ class ApiPalsu implements JimpitanApi {
     return saatZonaSayaRumah!(rumahId);
   }
 
+  Future<Map<String, dynamic>> Function(int tahun, int bulan)? saatRekapBulanan;
+  Future<Map<String, dynamic>> Function(String rumahId, int tahun, int bulan)? saatRekapBulananRumah;
+  Future<Map<String, dynamic>> Function()? saatPantauanRegu;
+  Future<Map<String, dynamic>> Function(String periodeId, String tanggal)? saatPantauanReguDetail;
+
+  @override
+  Future<Map<String, dynamic>> rekapBulanan({required int tahun, required int bulan}) async {
+    panggilan.add('rekap-bulanan');
+    if (saatRekapBulanan == null) throw const GalatJaringan();
+    return saatRekapBulanan!(tahun, bulan);
+  }
+
+  @override
+  Future<Map<String, dynamic>> rekapBulananRumah(String rumahId, {required int tahun, required int bulan}) async {
+    panggilan.add('rekap-bulanan.rumah');
+    if (saatRekapBulananRumah == null) throw const GalatJaringan();
+    return saatRekapBulananRumah!(rumahId, tahun, bulan);
+  }
+
+  @override
+  Future<Map<String, dynamic>> pantauanRegu() async {
+    panggilan.add('pantauan-regu');
+    if (saatPantauanRegu == null) throw const GalatJaringan();
+    return saatPantauanRegu!();
+  }
+
+  @override
+  Future<Map<String, dynamic>> pantauanReguDetail({required String periodeId, required String tanggal}) async {
+    panggilan.add('pantauan-regu.detail');
+    if (saatPantauanReguDetail == null) throw const GalatJaringan();
+    return saatPantauanReguDetail!(periodeId, tanggal);
+  }
+
   @override
   Future<Map<String, dynamic>> serahkanTugas(
     String tugasId, {

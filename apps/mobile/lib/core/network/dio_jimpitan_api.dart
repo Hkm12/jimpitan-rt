@@ -206,6 +206,27 @@ class DioJimpitanApi implements JimpitanApi {
       _kirim(() => _dio.get<dynamic>('${_awalan}zona-saya/rumah/$rumahId'));
 
   @override
+  Future<Map<String, dynamic>> rekapBulanan({required int tahun, required int bulan}) =>
+      _kirim(() => _dio.get<dynamic>('${_awalan}rekap-bulanan', queryParameters: {'tahun': tahun, 'bulan': bulan}));
+
+  @override
+  Future<Map<String, dynamic>> rekapBulananRumah(String rumahId, {required int tahun, required int bulan}) => _kirim(
+    () =>
+        _dio.get<dynamic>('${_awalan}rekap-bulanan/rumah/$rumahId', queryParameters: {'tahun': tahun, 'bulan': bulan}),
+  );
+
+  @override
+  Future<Map<String, dynamic>> pantauanRegu() => _kirim(() => _dio.get<dynamic>('${_awalan}pantauan-regu'));
+
+  @override
+  Future<Map<String, dynamic>> pantauanReguDetail({required String periodeId, required String tanggal}) => _kirim(
+    () => _dio.get<dynamic>(
+      '${_awalan}pantauan-regu/detail',
+      queryParameters: {'periode_id': periodeId, 'tanggal': tanggal},
+    ),
+  );
+
+  @override
   Future<Map<String, dynamic>> serahkanTugas(
     String tugasId, {
     required int uangDiserahkan,

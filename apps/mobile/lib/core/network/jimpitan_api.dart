@@ -89,4 +89,21 @@ abstract interface class JimpitanApi {
   /// `GET /zona-saya/rumah/{id}` → rincian posisi satu rumah zona sendiri + riwayat
   /// pembayaran per minggu bulan berjalan (hanya terverifikasi). Rumah zona lain → 404.
   Future<Map<String, dynamic>> zonaSayaRumah(String rumahId);
+
+  /// `GET /rekap-bulanan?tahun=&bulan=` (Kunci Zona, 2026-12-09) → rekap bulanan RESMI
+  /// (hanya terverifikasi) SEMUA zona, hanya-lihat: `{tahun, bulan, target,
+  /// data_resmi_sampai, zona_saya_id, minggu[], zona[]}`.
+  Future<Map<String, dynamic>> rekapBulanan({required int tahun, required int bulan});
+
+  /// `GET /rekap-bulanan/rumah/{id}?tahun=&bulan=` → rincian satu rumah zona mana pun,
+  /// bentuk sama dengan rincian Zona Saya.
+  Future<Map<String, dynamic>> rekapBulananRumah(String rumahId, {required int tahun, required int bulan});
+
+  /// `GET /pantauan-regu` → daftar malam yang bisa dipantau ketua zona di zonanya:
+  /// `{zona, malam: [{periode_id, periode_kode, tanggal}]}`. Bukan ketua → 404.
+  Future<Map<String, dynamic>> pantauanRegu();
+
+  /// `GET /pantauan-regu/detail?periode_id=&tanggal=` → payload sama dengan regu
+  /// (`RingkasanRegu`) dengan `tugas_saya_id` null. Hanya-lihat.
+  Future<Map<String, dynamic>> pantauanReguDetail({required String periodeId, required String tanggal});
 }
