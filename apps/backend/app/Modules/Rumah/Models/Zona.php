@@ -3,10 +3,12 @@
 namespace App\Modules\Rumah\Models;
 
 use App\Core\Models\SimpanWaktuUtc;
+use App\Modules\Pengguna\Models\Petugas;
 use Database\Factories\ZonaFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -20,7 +22,7 @@ class Zona extends Model
 
     protected $attributes = ['urutan' => 0];
 
-    protected $fillable = ['nama', 'keterangan', 'urutan'];
+    protected $fillable = ['nama', 'keterangan', 'urutan', 'ketua_petugas_id'];
 
     protected function casts(): array
     {
@@ -30,6 +32,12 @@ class Zona extends Model
     public function rumah(): HasMany
     {
         return $this->hasMany(Rumah::class);
+    }
+
+    /** Ketua zona permanen zona ini (Kunci Zona Permanen, 2026-12-09). */
+    public function ketua(): BelongsTo
+    {
+        return $this->belongsTo(Petugas::class, 'ketua_petugas_id');
     }
 
     protected static function newFactory(): ZonaFactory

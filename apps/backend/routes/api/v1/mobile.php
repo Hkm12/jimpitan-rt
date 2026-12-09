@@ -7,7 +7,9 @@ use App\Modules\Denda\Http\Controllers\MobileDendaController;
 use App\Modules\Denda\Http\Controllers\MobileRekapSayaController;
 use App\Modules\Jadwal\Http\Controllers\MobileTugasController;
 use App\Modules\Notifikasi\Http\Controllers\MobileNotifikasiController;
+use App\Modules\Regu\Http\Controllers\MobilePantauanReguController;
 use App\Modules\Regu\Http\Controllers\MobileReguController;
+use App\Modules\Regu\Http\Controllers\MobileRekapBulananController;
 use App\Modules\Regu\Http\Controllers\MobileZonaSayaController;
 use App\Modules\Sinkronisasi\Http\Controllers\SinkronisasiController;
 use Illuminate\Support\Facades\Route;
@@ -62,4 +64,13 @@ Route::middleware(['auth:sanctum', 'peran:petugas', 'perangkat.aktif', 'akun.sia
     // regu sendiri — hanya-baca, untuk menjawab pertanyaan warga.
     Route::get('zona-saya', [MobileZonaSayaController::class, 'index'])->name('zona-saya');
     Route::get('zona-saya/rumah/{rumah}', [MobileZonaSayaController::class, 'show'])->name('zona-saya.rumah');
+
+    // Rekap Bulanan (Kunci Zona Permanen, 2026-12-09): posisi bulanan resmi SEMUA zona,
+    // hanya-baca; zona petugas sendiri diurutkan pertama. Zona Saya di atas tidak berubah.
+    Route::get('rekap-bulanan', [MobileRekapBulananController::class, 'index'])->name('rekap-bulanan');
+    Route::get('rekap-bulanan/rumah/{rumah}', [MobileRekapBulananController::class, 'show'])->name('rekap-bulanan.rumah');
+
+    // Pantauan ketua zona (2026-12-09): Rekap Regu live zona yang dipimpin, hanya-baca.
+    Route::get('pantauan-regu', [MobilePantauanReguController::class, 'index'])->name('pantauan-regu');
+    Route::get('pantauan-regu/detail', [MobilePantauanReguController::class, 'detail'])->name('pantauan-regu.detail');
 });

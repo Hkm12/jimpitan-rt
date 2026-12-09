@@ -3,14 +3,17 @@
 namespace Tests\Feature\Regu;
 
 use App\Modules\Jadwal\Models\TugasPetugas;
+use App\Modules\Jimpitan\Models\PencatatanJimpitan;
 use App\Modules\Kas\Models\KasTransaksi;
 use App\Modules\Pengguna\Models\Petugas;
 use App\Modules\QrRumah\Models\QrRumah;
 use App\Modules\Regu\Models\SerahanRegu;
 use App\Modules\Rumah\Models\Rumah;
 use App\Modules\Rumah\Models\Zona;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\Concerns\MembuatDataOperasional;
 use Tests\TestCase;
 
@@ -137,8 +140,25 @@ class SerahkanReguTest extends TestCase
     public function test_konflik_menghalangi_serahkan_sampai_admin_memutuskan(): void
     {
         $this->catat('budi', 'A-01');
-        // Siti mencatat rumah yang sama → tersimpan sebagai konflik (A-24).
-        $this->catat('siti', 'A-01', [], 'konflik');
+        // Sejak Kunci Zona Permanen (2026-12-09), catatan kedua dari petugas LAIN ditolak
+        // server (RUMAH_SUDAH_DICATAT) sehingga konflik baru tidak lagi lahir dari push.
+        // Baris konflik HISTORIS (pra-perubahan) tetap ada dan tetap menghalangi Serahkan
+        // sampai Admin memutuskan (A-24) — skenario itu diuji di sini dengan menyemai
+        // baris konflik Siti secara langsung, mewakili data historis.
+        PencatatanJimpitan::create([
+            'id' => (string) Str::uuid(),
+            'periode_id' => $this->p['siti']['tugas']->periode_id,
+            'rumah_id' => $this->r['A-01']['rumah']->id,
+            'tugas_id' => $this->p['siti']['tugas']->id,
+            'petugas_id' => $this->p['siti']['petugas']->id,
+            'nominal_tagihan' => 2000,
+            'nominal_diterima' => 2000,
+            'status' => 'terkumpul',
+            'metode_input' => 'scan_qr',
+            'qr_rumah_id' => $this->r['A-01']['qr']->id,
+            'dicatat_at_perangkat' => CarbonImmutable::parse(self::SABTU.' 19:35:00', 'Asia/Jakarta'),
+            'status_data' => 'konflik',
+        ]);
         $this->catat('budi', 'A-03', ['status' => 'tidak_ada_penghuni', 'nominal_diterima' => 0, 'catatan' => null]);
         $this->catat('siti', 'A-02');
         $this->pulang('budi');

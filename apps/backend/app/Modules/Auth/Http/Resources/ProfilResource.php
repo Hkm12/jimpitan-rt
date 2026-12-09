@@ -21,11 +21,27 @@ class ProfilResource extends JsonResource
             'peran' => $this->peran->value,
             'wajib_ganti_password' => $this->wajib_ganti_password,
             'login_terakhir_at' => WaktuServer::iso($this->login_terakhir_at),
-            'petugas' => $this->when($this->isPetugas(), fn () => $this->petugas === null ? null : [
-                'id' => $this->petugas->id,
-                'kode_petugas' => $this->petugas->kode_petugas,
-                'no_hp' => $this->petugas->no_hp,
-            ]),
+            'petugas' => $this->when($this->isPetugas(), function () {
+                if ($this->petugas === null) {
+                    return null;
+                }
+                // Kunci Zona Permanen (2026-12-09): zona penempatan + zona yang dipimpin.
+                $this->petugas->loadMissing(['zona', 'zonaDipimpin']);
+
+                return [
+                    'id' => $this->petugas->id,
+                    'kode_petugas' => $this->petugas->kode_petugas,
+                    'no_hp' => $this->petugas->no_hp,
+                    'zona' => $this->petugas->zona === null ? null : [
+                        'id' => $this->petugas->zona->id,
+                        'nama' => $this->petugas->zona->nama,
+                    ],
+                    'ketua_zona' => $this->petugas->zonaDipimpin === null ? null : [
+                        'id' => $this->petugas->zonaDipimpin->id,
+                        'nama' => $this->petugas->zonaDipimpin->nama,
+                    ],
+                ];
+            }),
         ];
     }
 }

@@ -23,7 +23,7 @@ class PetugasController extends Controller
     public function index(Request $request): JsonResponse
     {
         $data = Petugas::query()
-            ->with(['user', 'rumah'])
+            ->with(['user', 'rumah', 'zona', 'zonaDipimpin'])
             ->join('users', 'users.id', '=', 'petugas.user_id')
             ->select('petugas.*')
             ->when($request->query('cari'), fn ($q, $cari) => $q->where(fn ($q) => $q
@@ -41,12 +41,12 @@ class PetugasController extends Controller
     {
         $petugas = $buatPetugas($request->validated(), $request->user());
 
-        return ApiResponse::data(new PetugasResource($petugas->load('rumah')), 201);
+        return ApiResponse::data(new PetugasResource($petugas->load(['rumah', 'zona', 'zonaDipimpin'])), 201);
     }
 
     public function show(Petugas $petugas): JsonResponse
     {
-        return ApiResponse::data(new PetugasResource($petugas->load(['user', 'rumah', 'perangkatAktif'])));
+        return ApiResponse::data(new PetugasResource($petugas->load(['user', 'rumah', 'zona', 'zonaDipimpin', 'perangkatAktif'])));
     }
 
     public function update(SimpanPetugasRequest $request, Petugas $petugas, CabutSemuaAksesAction $cabutAkses): JsonResponse
@@ -56,7 +56,7 @@ class PetugasController extends Controller
             $user = $petugas->user;
 
             $sebelumPetugas = $petugas->getOriginal();
-            $petugas->fill(Arr::only($data, ['kode_petugas', 'no_hp', 'rumah_id', 'catatan']))->save();
+            $petugas->fill(Arr::only($data, ['kode_petugas', 'no_hp', 'rumah_id', 'zona_id', 'catatan']))->save();
             AuditLogger::catatPerubahan('petugas.ubah', $petugas, $sebelumPetugas);
 
             $sebelumUser = $user->getOriginal();
@@ -69,7 +69,7 @@ class PetugasController extends Controller
             }
         });
 
-        return ApiResponse::data(new PetugasResource($petugas->refresh()->load(['user', 'rumah'])));
+        return ApiResponse::data(new PetugasResource($petugas->refresh()->load(['user', 'rumah', 'zona', 'zonaDipimpin'])));
     }
 
     public function destroy(Request $request, Petugas $petugas, CabutSemuaAksesAction $cabutAkses): JsonResponse

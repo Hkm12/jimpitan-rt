@@ -107,7 +107,14 @@ final class PenentuRegu
             ->get()
             ->groupBy('rumah_id');
 
-        $barisRumah = $rumah->map(function (Rumah $r) use ($pencatatanRumah) {
+        // Label ketua zona (2026-12-09): peta petugas_id => nama zona yang dipimpinnya,
+        // dimuat sekali untuk semua petugas yang tampil di ringkasan ini (tanpa N+1).
+        $petaKetua = Zona::query()
+            ->whereIn('ketua_petugas_id', $anggota->pluck('petugas_id')
+                ->merge($pencatatanRumah->flatten()->pluck('petugas_id'))->unique()->all())
+            ->pluck('nama', 'ketua_petugas_id');
+
+        $barisRumah = $rumah->map(function (Rumah $r) use ($pencatatanRumah, $petaKetua) {
             $daftar = $pencatatanRumah->get($r->id, collect());
             $aktif = $daftar->firstWhere('status_data', StatusData::Aktif);
 
@@ -127,18 +134,18 @@ final class PenentuRegu
                     'nominal_diterima' => $aktif->nominal_diterima,
                     'metode_input' => $aktif->metode_input->value,
                     'dicatat_at' => WaktuServer::iso($aktif->dicatat_at_perangkat),
-                    'petugas' => ['id' => $aktif->petugas_id, 'kode_petugas' => $aktif->petugas->kode_petugas, 'nama' => $aktif->petugas->user->nama],
+                    'petugas' => ['id' => $aktif->petugas_id, 'kode_petugas' => $aktif->petugas->kode_petugas, 'nama' => $aktif->petugas->user->nama, 'ketua_zona' => $petaKetua->get($aktif->petugas_id)],
                 ],
             ];
         });
 
-        $barisAnggota = $anggota->map(function (TugasPetugas $t) use ($aktifRegu, $milikRegu) {
+        $barisAnggota = $anggota->map(function (TugasPetugas $t) use ($aktifRegu, $milikRegu, $petaKetua) {
             $milik = $aktifRegu->where('tugas_id', $t->id);
             $absensi = $t->jadwal->absensi;
 
             return [
                 'tugas_id' => $t->id,
-                'petugas' => ['id' => $t->petugas_id, 'kode_petugas' => $t->petugas->kode_petugas, 'nama' => $t->petugas->user->nama],
+                'petugas' => ['id' => $t->petugas_id, 'kode_petugas' => $t->petugas->kode_petugas, 'nama' => $t->petugas->user->nama, 'ketua_zona' => $petaKetua->get($t->petugas_id)],
                 'status_tugas' => $t->status->value,
                 'absensi' => $absensi === null ? null : [
                     'status' => $absensi->status->value,
@@ -215,6 +222,7 @@ final class PenentuRegu
                     'id' => $serahan->diserahkan_oleh,
                     'kode_petugas' => $serahan->penekan?->kode_petugas,
                     'nama' => $serahan->penekan?->user?->nama,
+                    'ketua_zona' => $petaKetua->get($serahan->diserahkan_oleh),
                 ],
                 'jumlah_tugas' => $serahan->jumlah_tugas,
                 'total_tercatat' => $serahan->total_tercatat,

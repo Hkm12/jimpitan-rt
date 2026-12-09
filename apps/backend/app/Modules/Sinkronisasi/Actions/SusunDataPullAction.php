@@ -152,13 +152,15 @@ final class SusunDataPullAction
         $pencatatanLain = $sejak(PencatatanJimpitan::query()
             ->where('petugas_id', '!=', $petugas->id)->whereIn('periode_id', $periodeDibuka))
             ->with('petugas.user')
-            ->get(['id', 'periode_id', 'rumah_id', 'petugas_id', 'status_data'])
+            ->get(['id', 'periode_id', 'rumah_id', 'petugas_id', 'status_data', 'dicatat_at_perangkat'])
             ->map(fn (PencatatanJimpitan $p) => [
                 'id' => $p->id, 'periode_id' => $p->periode_id, 'rumah_id' => $p->rumah_id,
                 'milik_saya' => false, 'status_data' => $p->status_data->value,
                 // K-36: nama pencatat agar petugas tahu rumah ini ditarik siapa (tanpa nominal).
                 'petugas_kode' => $p->petugas?->kode_petugas,
                 'petugas_nama' => $p->petugas?->user?->nama,
+                // Kunci Zona Permanen (2026-12-09): jam pencatatan untuk teks "sudah dicatat pukul …".
+                'dicatat_at_perangkat' => WaktuServer::iso($p->dicatat_at_perangkat),
             ]);
 
         return [

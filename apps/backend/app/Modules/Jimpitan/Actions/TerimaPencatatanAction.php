@@ -20,6 +20,7 @@ use App\Modules\QrRumah\Models\QrRumah;
 use App\Modules\Rumah\Enums\StatusHunian;
 use App\Modules\Rumah\Models\RiwayatNominalRumah;
 use App\Modules\Rumah\Models\Rumah;
+use App\Modules\Rumah\Models\Zona;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -30,8 +31,13 @@ use Illuminate\Support\Facades\DB;
  * Hasil:
  *  - diterima : baru disimpan / versi lebih baru diperbarui
  *  - duplikat : sudah pernah diterima dengan versi yang sama atau lebih baru (aman dikirim ulang)
- *  - konflik  : rumah sudah punya pencatatan aktif lain pada periode ini → disimpan sebagai konflik (A-24)
- * Pelanggaran aturan dilempar sebagai AturanBisnisException (→ hasil "ditolak").
+ *  - konflik  : rumah sudah punya pencatatan aktif lain pada periode ini DARI PETUGAS YANG SAMA
+ *               → disimpan sebagai konflik (A-24; jalur idempotensi/koreksi lama, tidak berubah)
+ * Pelanggaran aturan dilempar sebagai AturanBisnisException (→ hasil "ditolak"), termasuk:
+ *  - DI_LUAR_ZONA (Kunci Zona Permanen, 2026-12-09): rumah berada di luar zona efektif petugas
+ *    (petugas.zona_id, atau zona jadwal tugas sebagai cadangan).
+ *  - RUMAH_SUDAH_DICATAT (2026-12-09): rumah sudah dicatat PETUGAS LAIN pada periode ini →
+ *    ditolak dengan nama + jam pencatat pertama; tidak ada baris konflik baru.
  * Harus dipanggil di dalam transaksi database.
  */
 final class TerimaPencatatanAction
@@ -119,6 +125,8 @@ final class TerimaPencatatanAction
             throw new AturanBisnisException('VALIDASI_GAGAL', collect($galat)->flatten()->first(), 422, $galat);
         }
 
+        $this->pastikanZonaPetugas($petugas, $tugas, $rumah);
+
         $nilai = [
             'nominal_tagihan' => $tagihan,
             'nominal_diterima' => (int) $data['nominal_diterima'],
@@ -168,6 +176,12 @@ final class TerimaPencatatanAction
             }
         }
 
+        // Anti-ganda (2026-12-09): pencatat pertama adalah petugas LAIN → tolak, jangan
+        // buat baris konflik. Pencatat pertama petugas yang sama → alur konflik lama.
+        if ($aktifLain !== null && $aktifLain->petugas_id !== $petugas->id) {
+            throw $this->galatSudahDicatat($aktifLain, $rumah);
+        }
+
         $baru = PencatatanJimpitan::create($atribut + ['status_data' => StatusData::Konflik]);
 
         return [
@@ -183,11 +197,49 @@ final class TerimaPencatatanAction
 
     private function pencatatanAktifLain(string $periodeId, string $rumahId): ?PencatatanJimpitan
     {
-        return PencatatanJimpitan::query()->with('petugas')
+        return PencatatanJimpitan::query()->with('petugas.user')
             ->where('periode_id', $periodeId)
             ->where('rumah_id', $rumahId)
             ->where('status_data', StatusData::Aktif->value)
             ->first();
+    }
+
+    /**
+     * Kunci Zona Permanen (2026-12-09): petugas hanya boleh mencatat rumah di zona
+     * efektifnya = penempatan permanen (petugas.zona_id); bila belum terisi, zona pada
+     * jadwal tugas ini. Rumah tanpa zona atau petugas tanpa zona efektif tidak ditolak.
+     */
+    private function pastikanZonaPetugas(Petugas $petugas, TugasPetugas $tugas, Rumah $rumah): void
+    {
+        if ($rumah->zona_id === null) {
+            return;
+        }
+
+        $zonaEfektifId = $petugas->zona_id ?? $tugas->jadwal?->zona_id;
+        if ($zonaEfektifId === null || $zonaEfektifId === $rumah->zona_id) {
+            return;
+        }
+
+        $namaZonaRumah = Zona::withTrashed()->find($rumah->zona_id)?->nama;
+        $namaZonaPetugas = Zona::withTrashed()->find($zonaEfektifId)?->nama;
+
+        throw new AturanBisnisException(
+            'DI_LUAR_ZONA',
+            "Rumah ini di {$namaZonaRumah}. Zona tugasmu {$namaZonaPetugas}, jadi rumah ini hanya bisa dilihat, tidak bisa dicatat.",
+        );
+    }
+
+    /** Penolakan anti-ganda dengan keterangan pencatat pertama (nama + jam WIB). */
+    private function galatSudahDicatat(PencatatanJimpitan $aktifLain, Rumah $rumah): AturanBisnisException
+    {
+        $nama = $aktifLain->petugas?->user?->nama ?? $aktifLain->petugas?->kode_petugas ?? '-';
+        $jam = CarbonImmutable::instance($aktifLain->dicatat_at_perangkat)
+            ->setTimezone(WaktuServer::zona())->format('H:i');
+
+        return new AturanBisnisException(
+            'RUMAH_SUDAH_DICATAT',
+            "Rumah {$rumah->kode_rumah} sudah dicatat oleh {$nama} pukul {$jam}.",
+        );
     }
 
     private function pastikanTugasTerbuka(TugasPetugas $tugas): void

@@ -17,6 +17,12 @@ class ZonaResource extends JsonResource
             'nama' => $this->nama,
             'keterangan' => $this->keterangan,
             'urutan' => $this->urutan,
+            // Ketua zona permanen (2026-12-09); relasi dimuat controller bila tersedia.
+            'ketua' => $this->ketua === null ? null : [
+                'id' => $this->ketua->id,
+                'kode_petugas' => $this->ketua->kode_petugas,
+                'nama' => $this->ketua->user?->nama,
+            ],
             'jumlah_rumah' => $this->whenCounted('rumah'),
         ];
     }

@@ -42,6 +42,8 @@ class SimpanPetugasRequest extends FormRequest
                 Rule::unique('petugas', 'kode_petugas')->ignore($petugas?->id)],
             'no_hp' => ['sometimes', 'nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s]+$/'],
             'rumah_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('rumah', 'id')->whereNull('deleted_at')],
+            // Kunci Zona Permanen (2026-12-09): admin boleh memindah zona penempatan akun.
+            'zona_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('zona', 'id')->whereNull('deleted_at')],
             'catatan' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'aktif' => [$baru ? 'prohibited' : 'sometimes', 'boolean'],
         ];

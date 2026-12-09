@@ -5,6 +5,7 @@ namespace Tests\Feature\Jimpitan;
 use App\Modules\Jadwal\Enums\StatusTugas;
 use App\Modules\Jimpitan\Models\PencatatanJimpitan;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Str;
 use Tests\Concerns\MembuatDataOperasional;
 use Tests\TestCase;
 
@@ -18,21 +19,41 @@ class PencatatanAdminTest extends TestCase
         $this->bekukanWaktu();
     }
 
-    /** Dua petugas mencatat rumah yang sama → 1 aktif + 1 konflik. */
+    /**
+     * Satu pencatatan aktif (push petugas A) + satu baris KONFLIK historis (petugas B).
+     *
+     * Disesuaikan untuk Kunci Zona Permanen (2026-12-09): dulu baris konflik dibuat
+     * dengan push kedua dari petugas B, tetapi push seperti itu sekarang DITOLAK server
+     * (RUMAH_SUDAH_DICATAT) sehingga konflik baru tidak lagi lahir dari push. Fitur Admin
+     * yang diuji file ini bekerja atas baris konflik yang SUDAH ADA (data historis), jadi
+     * baris konfliknya disemai langsung — persis keadaan data pra-perubahan.
+     */
     private function konflik(): array
     {
         $a = $this->buatPetugas();
         $b = $this->buatPetugas();
         ['jadwal' => $ja, 'tugas' => $ta] = $this->siapkanTugas($a);
-        ['jadwal' => $jb, 'tugas' => $tb] = $this->siapkanTugas($b);
+        ['tugas' => $tb] = $this->siapkanTugas($b);
         ['rumah' => $rumah, 'qr' => $qr] = $this->buatRumahDenganQr();
 
         $ha = $this->loginMobile($a, 'hp-a');
         $this->absenMasuk($ha, $ja);
         $this->push($ha, [$this->itemPencatatan($ta, $rumah, $qr)]);
-        $hb = $this->loginMobile($b, 'hp-b');
-        $this->absenMasuk($hb, $jb);
-        $this->push($hb, [$this->itemPencatatan($tb, $rumah, $qr, ['nominal_diterima' => 0, 'status' => 'belum_bayar'])]);
+
+        PencatatanJimpitan::create([
+            'id' => (string) Str::uuid(),
+            'periode_id' => $tb->periode_id,
+            'rumah_id' => $rumah->id,
+            'tugas_id' => $tb->id,
+            'petugas_id' => $b->id,
+            'nominal_tagihan' => $rumah->nominal_default,
+            'nominal_diterima' => 0,
+            'status' => 'belum_bayar',
+            'metode_input' => 'scan_qr',
+            'qr_rumah_id' => $qr->id,
+            'dicatat_at_perangkat' => now(),
+            'status_data' => 'konflik',
+        ]);
 
         $this->lupakanAutentikasi();
         $this->actingAs($this->admin);

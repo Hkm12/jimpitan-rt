@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Pengguna;
 
+use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Pengguna\Models\Perangkat;
+use App\Modules\Rumah\Models\Zona;
 use Tests\TestCase;
 
 class PetugasTest extends TestCase
@@ -74,6 +76,45 @@ class PetugasTest extends TestCase
 
         $this->lupakanAutentikasi();
         $this->assertError($this->withHeaders($header)->getJson('/api/v1/mobile/auth/saya'), 401, 'TIDAK_TERAUTENTIKASI');
+    }
+
+    public function test_admin_memindah_zona_petugas_tersimpan_dan_teraudit(): void
+    {
+        $admin = $this->buatAdmin();
+        $zonaA = Zona::factory()->create(['nama' => 'Gang Wetan']);
+        $zonaB = Zona::factory()->create(['nama' => 'Gang Kulon']);
+        $petugas = $this->buatPetugas();
+        $petugas->forceFill(['zona_id' => $zonaA->id])->save();
+
+        $this->actingAs($admin)->putJson("/api/v1/admin/petugas/{$petugas->id}", ['zona_id' => $zonaB->id])
+            ->assertOk()
+            ->assertJsonPath('data.zona.id', $zonaB->id)
+            ->assertJsonPath('data.zona.nama', 'Gang Kulon')
+            ->assertJsonPath('data.ketua_zona', null);
+
+        $this->assertSame($zonaB->id, $petugas->refresh()->zona_id);
+
+        // Perpindahan tercatat di audit_log aksi petugas.ubah dengan zona lama → baru.
+        $log = AuditLog::query()
+            ->where('aksi', 'petugas.ubah')
+            ->where('entitas_id', $petugas->id)
+            ->latest('created_at')
+            ->first();
+        $this->assertNotNull($log);
+        $this->assertSame($zonaA->id, $log->data_lama['zona_id'] ?? null);
+        $this->assertSame($zonaB->id, $log->data_baru['zona_id'] ?? null);
+    }
+
+    public function test_admin_melepas_zona_petugas_ke_null(): void
+    {
+        $admin = $this->buatAdmin();
+        $zonaA = Zona::factory()->create(['nama' => 'Gang Wetan']);
+        $petugas = $this->buatPetugas();
+        $petugas->forceFill(['zona_id' => $zonaA->id])->save();
+
+        $this->actingAs($admin)->putJson("/api/v1/admin/petugas/{$petugas->id}", ['zona_id' => null])
+            ->assertOk()->assertJsonPath('data.zona', null);
+        $this->assertNull($petugas->refresh()->zona_id);
     }
 
     public function test_hapus_petugas_soft_delete(): void

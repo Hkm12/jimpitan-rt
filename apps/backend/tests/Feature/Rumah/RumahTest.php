@@ -124,4 +124,48 @@ class RumahTest extends TestCase
         $this->postJson('/api/v1/admin/zona', ['nama' => 'Blok A'])->assertCreated();
         $this->assertError($this->postJson('/api/v1/admin/zona', ['nama' => 'blok a']), 422, 'VALIDASI_GAGAL');
     }
+
+    public function test_menetapkan_ketua_zona_yang_sah_tersimpan_dan_teraudit(): void
+    {
+        $zona = Zona::factory()->create(['nama' => 'Gang Wetan']);
+        $petugas = $this->buatPetugas(['nama' => 'Budi']);
+        $petugas->forceFill(['zona_id' => $zona->id])->save();
+
+        $this->putJson("/api/v1/admin/zona/{$zona->id}", ['ketua_petugas_id' => $petugas->id])
+            ->assertOk()
+            ->assertJsonPath('data.ketua.id', $petugas->id)
+            ->assertJsonPath('data.ketua.kode_petugas', $petugas->kode_petugas)
+            ->assertJsonPath('data.ketua.nama', 'Budi');
+
+        $this->assertSame($petugas->id, $zona->refresh()->ketua_petugas_id);
+        $this->assertDatabaseHas('audit_log', ['aksi' => 'zona.ketua', 'entitas_id' => $zona->id]);
+    }
+
+    public function test_ketua_dari_zona_lain_ditolak_422(): void
+    {
+        $zona = Zona::factory()->create(['nama' => 'Gang Wetan']);
+        $zonaLain = Zona::factory()->create(['nama' => 'Gang Kulon']);
+        $petugas = $this->buatPetugas();
+        $petugas->forceFill(['zona_id' => $zonaLain->id])->save();
+
+        $this->assertError(
+            $this->putJson("/api/v1/admin/zona/{$zona->id}", ['ketua_petugas_id' => $petugas->id]),
+            422,
+            'VALIDASI_GAGAL',
+        );
+        $this->assertNull($zona->refresh()->ketua_petugas_id);
+    }
+
+    public function test_melepas_ketua_zona_dengan_null_tersimpan(): void
+    {
+        $zona = Zona::factory()->create(['nama' => 'Gang Wetan']);
+        $petugas = $this->buatPetugas();
+        $petugas->forceFill(['zona_id' => $zona->id])->save();
+        $zona->forceFill(['ketua_petugas_id' => $petugas->id])->save();
+
+        $this->putJson("/api/v1/admin/zona/{$zona->id}", ['ketua_petugas_id' => null])
+            ->assertOk()->assertJsonPath('data.ketua', null);
+        $this->assertNull($zona->refresh()->ketua_petugas_id);
+        $this->assertDatabaseHas('audit_log', ['aksi' => 'zona.ketua', 'entitas_id' => $zona->id]);
+    }
 }
