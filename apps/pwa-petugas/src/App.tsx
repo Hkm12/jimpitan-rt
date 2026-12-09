@@ -57,10 +57,9 @@ interface DialogCatat {
   /** Judul khusus dialog 'info' (dialog lain memakai judul baku di render). */
   judul?: string;
   /**
-   * Penolakan di momen pindai (zona terkunci / sudah dicatat petugas lain):
-   * setelah dialog ditutup petugas tetap di layar pindai dan pemindai dipasang
-   * ulang (kamera menyala lagi), karena penolakan terjadi di momen pindai —
-   * bukan sesudah form.
+   * Penolakan gerbang zona di momen pindai: setelah dialog ditutup petugas
+   * tetap di layar pindai dan pemindai dipasang ulang (kamera menyala lagi),
+   * karena penolakan terjadi di momen pindai — bukan sesudah form.
    */
   pindaiUlang?: boolean;
 }
@@ -143,6 +142,15 @@ export default function App() {
   const [konfirmasiKeluar, setKonfirmasiKeluar] = useState(false);
   const [kunciPemulihan, setKunciPemulihan] = useState(0);
   const [kunciPindai, setKunciPindai] = useState(0);
+  // Asal form pencatatan: true bila dibuka dari layar pindai (scan QR / kode
+  // manual di layar pindai, termasuk lanjutan dialognya). Setelah simpan dari
+  // alur ini petugas kembali ke layar pindai, bukan ke Beranda/Riwayat
+  // (koreksi UX Ilham 2026-12-09 malam).
+  const [formDariPindai, setFormDariPindai] = useState(false);
+  // Kode rumah terakhir yang tersimpan dari alur pindai — ditampilkan sebagai
+  // catatan kecil di layar pindai agar petugas yakin catatan sebelumnya masuk
+  // dan tidak memindai ulang karena ragu.
+  const [tersimpanTerakhir, setTersimpanTerakhir] = useState<string | null>(null);
   const [dialogCatat, setDialogCatat] = useState<DialogCatat | null>(null);
   const { toast, tampilkan } = useToast();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -213,6 +221,11 @@ export default function App() {
         return;
       }
 
+      // Semua jalur mintaCatat berangkat dari layar pindai (atau cadangan kode
+      // manualnya): tandai asal form agar setelah simpan petugas kembali ke
+      // layar pindai.
+      setFormDariPindai(true);
+
       // Kunci Zona Permanen — gerbang di MOMEN pindai/input (koreksi UX
       // 2026-12-09 malam): rumah luar zona ditolak seketika, SEBELUM layar
       // pindai ditutup dan sebelum form pencatatan dibuka — tidak ada catatan
@@ -237,31 +250,6 @@ export default function App() {
 
       const periodeId = konteks.tugas.periode_id;
       const status = statusCatatRumah(pull, dataLokal.outbox, periodeId, rumah.id);
-
-      // Anti data ganda di momen pindai (pola yang sama dengan gerbang zona):
-      // rumah yang sudah dicatat petugas lain malam ini ditolak SEKETIKA —
-      // dialog informasi saja tanpa tombol "Tetap catat", layar pindai tidak
-      // ditutup, form tidak dibuka, tidak ada catatan/outbox baru. Data
-      // penandanya datang dari pull lokal (penanda pencatatan petugas lain
-      // pada periode dibuka, lengkap dengan nama + jam pencatat pertama).
-      if (status.lain) {
-        const siapa = status.lain.petugas_nama ?? 'petugas lain';
-        const jam = status.lain.dicatat_at_perangkat
-          ? labelJam(status.lain.dicatat_at_perangkat)
-          : null;
-        setDialogCatat({
-          jenis: 'info',
-          rumah,
-          metode,
-          isiQr,
-          judul: 'Sudah dicatat',
-          pesan:
-            `Rumah ${rumah.kode_rumah} sudah dicatat oleh ${siapa}` +
-            `${jam ? ` pukul ${jam}` : ''}.`,
-          pindaiUlang: true,
-        });
-        return;
-      }
 
       setLayar(null);
       const peringatan: string[] = [];
@@ -299,6 +287,28 @@ export default function App() {
           pesan:
             'Rumah ini sudah Anda catat pada tugas lain yang sudah diserahkan. ' +
             'Pencatatan baru akan menjadi KONFLIK dan diputuskan Admin. Lanjutkan?',
+        });
+        return;
+      }
+      if (status.lain) {
+        // Anti data ganda (2026-12-09): rumah yang sudah dicatat petugas lain
+        // malam ini TIDAK bisa dicatat ulang — dialog informasi saja, tanpa
+        // tombol "Tetap catat". Perilaku ini dipertahankan persis seperti
+        // versi yang sudah Ilham verifikasi sendiri di perangkatnya
+        // (2026-12-09 22:35): dialog tampil di momen pindai sebelum form.
+        const siapa = status.lain.petugas_nama ?? 'petugas lain';
+        const jam = status.lain.dicatat_at_perangkat
+          ? labelJam(status.lain.dicatat_at_perangkat)
+          : null;
+        setDialogCatat({
+          jenis: 'info',
+          rumah,
+          metode,
+          isiQr,
+          judul: 'Sudah dicatat',
+          pesan:
+            `Rumah ${rumah.kode_rumah} sudah dicatat oleh ${siapa}` +
+            `${jam ? ` pukul ${jam}` : ''}.`,
         });
         return;
       }
@@ -346,6 +356,19 @@ export default function App() {
           permintaan={form}
           lunas={lunas}
           onSelesai={(pesan) => {
+            if (formDariPindai) {
+              // Alur dari layar pindai (koreksi UX Ilham 2026-12-09 malam):
+              // setelah tersimpan, langsung kembali ke layar pindai agar
+              // rumah berikutnya bisa dipindai tanpa mampir Beranda/Riwayat.
+              // Catatan kecil "Terakhir tersimpan: …" di layar pindai menjadi
+              // penanda bahwa catatan sebelumnya sudah masuk.
+              setTersimpanTerakhir(form.rumah.kode_rumah);
+              setForm(null);
+              setFormDariPindai(false);
+              setLayar({ jenis: 'pindai' });
+              setKunciPindai((k) => k + 1);
+              return;
+            }
             setForm(null);
             setTab('riwayat');
             tampilkan(pesan);
@@ -358,28 +381,42 @@ export default function App() {
       switch (layar.jenis) {
         case 'pindai':
           return (
-            <BatasGalat
-              cadangan={(_galat, cobaLagi) => (
-                <div className="space-y-4">
-                  <button
-                    type="button"
-                    onClick={() => setLayar(null)}
-                    className="min-h-[44px] text-base font-semibold text-brand-700"
-                  >
-                    ← Kembali
-                  </button>
-                  <PesanGalat pesan="Layar pindai bermasalah di perangkat ini. Pencatatan tetap bisa lewat kode rumah manual di bawah ini." />
-                  <FormKodeManual onCatat={mintaCatat} />
-                  <Tombol varian="biasa" onClick={cobaLagi}>
-                    Coba Buka Kamera Lagi
-                  </Tombol>
-                </div>
-              )}
-            >
-              <Suspense fallback={<p className="text-base text-slate-500">Menyiapkan pemindai…</p>}>
-                <ScanScreen key={kunciPindai} onCatat={mintaCatat} onKembali={() => setLayar(null)} />
-              </Suspense>
-            </BatasGalat>
+            <div className="space-y-3">
+              {tersimpanTerakhir ? (
+                <p className="rounded-xl bg-emerald-50 px-4 py-3 text-base font-semibold text-emerald-900 ring-1 ring-emerald-200">
+                  ✓ Terakhir tersimpan: {tersimpanTerakhir}
+                </p>
+              ) : null}
+              <BatasGalat
+                cadangan={(_galat, cobaLagi) => (
+                  <div className="space-y-4">
+                    <button
+                      type="button"
+                      onClick={() => setLayar(null)}
+                      className="min-h-[44px] text-base font-semibold text-brand-700"
+                    >
+                      ← Kembali
+                    </button>
+                    <PesanGalat pesan="Layar pindai bermasalah di perangkat ini. Pencatatan tetap bisa lewat kode rumah manual di bawah ini." />
+                    <FormKodeManual onCatat={mintaCatat} />
+                    <Tombol varian="biasa" onClick={cobaLagi}>
+                      Coba Buka Kamera Lagi
+                    </Tombol>
+                  </div>
+                )}
+              >
+                <Suspense fallback={<p className="text-base text-slate-500">Menyiapkan pemindai…</p>}>
+                  <ScanScreen
+                    key={kunciPindai}
+                    onCatat={mintaCatat}
+                    onKembali={() => {
+                      setLayar(null);
+                      setTersimpanTerakhir(null);
+                    }}
+                  />
+                </Suspense>
+              </BatasGalat>
+            </div>
           );
         case 'status-sinkron':
           return <StatusSinkronScreen onKembali={() => setLayar(null)} />;
@@ -402,7 +439,12 @@ export default function App() {
       case 'beranda':
         return (
           <BerandaScreen
-            onPindai={() => setLayar({ jenis: 'pindai' })}
+            onPindai={() => {
+              // Masuk layar pindai secara manual dari Beranda: catatan
+              // "terakhir tersimpan" dari kunjungan sebelumnya dibersihkan.
+              setTersimpanTerakhir(null);
+              setLayar({ jenis: 'pindai' });
+            }}
             onRekapSaya={() => setLayar({ jenis: 'rekap-saya' })}
             onCaraPakai={() => setLayar({ jenis: 'cara-pakai' })}
             onBukaRegu={(id) => setLayar({ jenis: 'regu', tugasId: id })}
@@ -417,6 +459,9 @@ export default function App() {
             onUbah={(rumah, entri) => {
               const dataEntri = dataPencatatan(entri.item);
               if (!dataEntri) return;
+              // Ubah dari Riwayat BUKAN alur pindai: setelah simpan tetap
+              // kembali ke Riwayat seperti biasa.
+              setFormDariPindai(false);
               const pull = dataLokal.pull;
               const tugas = pull?.tugas.find((t) => t.id === dataEntri.tugas_id);
               setForm({
@@ -440,7 +485,7 @@ export default function App() {
           />
         );
     }
-  }, [profil, tab, form, layar, mintaCatat, tampilkan, kunciPindai]);
+  }, [profil, tab, form, layar, mintaCatat, tampilkan, kunciPindai, formDariPindai, tersimpanTerakhir]);
 
   if (!siap) {
     return (
@@ -625,9 +670,9 @@ export default function App() {
           onTutup={() => {
             const d = dialogCatat;
             setDialogCatat(null);
-            // Penolakan di momen pindai (zona / sudah dicatat): petugas tetap
-            // di layar pindai; pasang ulang pemindai agar kamera menyala lagi
-            // untuk rumah berikutnya (pemindai berhenti setiap QR terbaca).
+            // Penolakan gerbang zona di momen pindai: petugas tetap di layar
+            // pindai; pasang ulang pemindai agar kamera menyala lagi untuk
+            // rumah berikutnya (pemindai berhenti setiap QR terbaca).
             if (d?.pindaiUlang) setKunciPindai((k) => k + 1);
           }}
         />

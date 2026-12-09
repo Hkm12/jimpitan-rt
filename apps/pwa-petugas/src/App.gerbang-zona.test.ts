@@ -11,11 +11,19 @@
  * form TIDAK pernah terbuka, outbox tetap kosong, dan petugas tetap berada
  * di layar pindai.
  *
- * Bagian kedua (pertanyaan lanjutan Ilham malam yang sama): anti-ganda juga
- * harus memperingatkan di momen pindai. Kasus (b) catatan rekan seregu yang
- * penandanya sudah ada di pull lokal → dialog "Sudah dicatat oleh [nama]
- * pukul [jam]" tanpa form. Kasus (a) catatan milik sendiri → dialog ubah
- * lebih dulu, tidak pernah duplikat diam-diam.
+ * Bagian kedua (pertanyaan lanjutan Ilham malam yang sama): anti-ganda.
+ * Dari kode terbukti dialog "Sudah dicatat oleh [nama] pukul [jam]" memang
+ * sudah tampil di momen pindai sebelum form sejak 1.1.0 — dan Ilham
+ * memverifikasi sendiri di perangkatnya (22:35) bahwa perilakunya sudah
+ * benar, jadi jalur anti-ganda TIDAK diubah sama sekali; tes kasus (b) di
+ * bawah mengunci perilaku aslinya apa adanya (termasuk pendaratan kembali
+ * ke Beranda setelah dialog ditutup). Kasus (a) catatan milik sendiri →
+ * dialog ubah lebih dulu, tidak pernah duplikat diam-diam.
+ *
+ * Bagian ketiga (permintaan UX Ilham 22:35): setelah petugas MENYIMPAN
+ * catatan dari alur pindai (scan/kode manual), aplikasi kembali OTOMATIS ke
+ * layar pindai dengan catatan kecil "Terakhir tersimpan: …" — bukan ke
+ * Beranda/Riwayat — agar rumah berikutnya langsung bisa dipindai.
  */
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -345,7 +353,7 @@ describe('App — gerbang zona di momen pindai', () => {
     expect(dataLokal.outbox).toHaveLength(0);
   });
 
-  it('dobel scan kasus (b): rumah sudah dicatat rekan seregu (penanda ada di pull) → dialog "Sudah dicatat oleh … pukul …" di momen pindai, tetap di layar pindai', async () => {
+  it('dobel scan kasus (b): rumah sudah dicatat rekan seregu (penanda ada di pull) → dialog "Sudah dicatat oleh … pukul …" di momen pindai, form tidak terbuka (perilaku asli terverifikasi Ilham — tidak diubah)', async () => {
     const dicatat = '2026-12-09T19:45:00+07:00';
     idb.data.set(
       'pull',
@@ -366,13 +374,14 @@ describe('App — gerbang zona di momen pindai', () => {
     );
     await renderDenganSesi(profilLama());
     await bukaPindai(wadah);
-    const startAwal = pindai.jumlahStart;
 
     await act(async () => {
       pindai.tangkapSukses?.('TOKEN-GW-01');
     });
     await flush();
 
+    // Peringatan tampil di MOMEN pindai, sebelum form — inti perilaku yang
+    // Ilham nyatakan sudah benar dari uji perangkatnya sendiri.
     expect(wadah.textContent).toContain('Sudah dicatat');
     expect(wadah.textContent).toContain(
       `Rumah GW-01 sudah dicatat oleh Raka Pradana pukul ${labelJam(dicatat)}.`,
@@ -380,10 +389,14 @@ describe('App — gerbang zona di momen pindai', () => {
     // Form tidak dibuka dan tidak ada catatan/outbox baru.
     expect(wadah.textContent).not.toContain('Nominal diterima');
     expect(dataLokal.outbox).toHaveLength(0);
-    // Tetap di layar pindai; setelah ditutup pemindai aktif lagi.
-    expect(wadah.textContent).toContain('Pindai QR Rumah');
+
+    // Perilaku asli setelah dialog ditutup: kembali ke Beranda (layar pindai
+    // sudah ditutup sebelum dialog tampil). Ini bagian dari versi yang
+    // Ilham verifikasi sendiri — dipertahankan apa adanya.
     await klik(tombol(wadah, 'Tutup'));
-    expect(pindai.jumlahStart).toBeGreaterThan(startAwal);
+    expect(wadah.textContent).not.toContain('Sudah dicatat');
+    expect(wadah.textContent).toContain('Scan QR Rumah');
+    expect(wadah.textContent).not.toContain('Pindai QR Rumah');
   });
 
   it('dobel scan kasus (a): rumah sudah dicatat diri sendiri (di server) → dialog ubah muncul lebih dulu, form tidak langsung terbuka, tidak ada catatan baru', async () => {
@@ -424,5 +437,53 @@ describe('App — gerbang zona di momen pindai', () => {
     expect(wadah.textContent).toContain('Rumah GW-01 sudah Anda catat');
     expect(wadah.textContent).not.toContain('Nominal diterima');
     expect(dataLokal.outbox).toHaveLength(0);
+  });
+
+  it('setelah simpan dari alur pindai (kode manual di layar pindai) → otomatis kembali ke layar pindai dengan catatan "Terakhir tersimpan"', async () => {
+    await renderDenganSesi(profilBaru());
+    await bukaPindai(wadah);
+
+    // Kode manual rumah zona sendiri → form terbuka.
+    const input = wadah.querySelector('input[placeholder="Contoh: A1"]') as HTMLInputElement;
+    expect(input).not.toBeNull();
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      setter.call(input, 'GW-01');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const formEl = input.closest('form');
+    expect(formEl).not.toBeNull();
+    await act(async () => {
+      formEl!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    await flush();
+    expect(wadah.textContent).toContain('Nominal diterima');
+
+    // Pencatatan manual wajib berisi catatan (aturan produk yang sudah ada):
+    // isi dulu, baru simpan.
+    const areaCatatan = wadah.querySelector('textarea') as HTMLTextAreaElement;
+    expect(areaCatatan).not.toBeNull();
+    const setterTeks = Object.getOwnPropertyDescriptor(
+      window.HTMLTextAreaElement.prototype,
+      'value',
+    )!.set!;
+    await act(async () => {
+      setterTeks.call(areaCatatan, 'Uji alur kembali ke layar pindai');
+      areaCatatan.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    // Simpan (nominal bawaan = tagihan penuh).
+    await klik(tombol(wadah, 'Simpan'));
+    await flush(300);
+
+    // Catatan masuk outbox tepat satu…
+    expect(dataLokal.outbox).toHaveLength(1);
+    // …form tertutup dan petugas MENDARAT KEMBALI DI LAYAR PINDAI (bukan
+    // Beranda/Riwayat), dengan penanda rumah terakhir yang tersimpan.
+    expect(wadah.textContent).not.toContain('Nominal diterima');
+    expect(wadah.textContent).toContain('Pindai QR Rumah');
+    expect(wadah.textContent).toContain('Terakhir tersimpan: GW-01');
+    // Pemindai aktif lagi untuk rumah berikutnya.
+    expect(pindai.tangkapSukses).not.toBeNull();
   });
 });
