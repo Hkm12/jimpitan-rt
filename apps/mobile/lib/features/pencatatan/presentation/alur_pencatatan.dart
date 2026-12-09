@@ -48,7 +48,7 @@ Future<void> bukaPencatatanRumah(
     if (!context.mounted) return;
     return infoDialog(
       context,
-      judul: 'Di luar zona Anda',
+      judul: 'Di luar zona tugas',
       isi:
           'Rumah ini di ${zonaRumah ?? 'zona lain'}. Zona tugasmu ${zonaEfektifNama ?? 'zona Anda'}, '
           'jadi rumah ini hanya bisa dilihat, tidak bisa dicatat.',

@@ -117,14 +117,14 @@ void main() {
   });
 
   group('Gerbang kunci zona di alur pencatatan', () {
-    testWidgets('rumah zona lain DIBLOKIR dengan dialog Di luar zona Anda', (tester) async {
+    testWidgets('rumah zona lain DIBLOKIR dengan dialog Di luar zona tugas', (tester) async {
       final s = await _siapkan(profil: _profil());
       addTearDown(s.db.close);
       await tester.pumpWidget(_panggung(s.db, s.aman, await _rumah(s.db, _rumahLain)));
       await tester.tap(find.text('Buka'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Di luar zona Anda'), findsOneWidget);
+      expect(find.text('Di luar zona tugas'), findsOneWidget);
       expect(find.textContaining('Rumah ini di Blok B'), findsOneWidget);
       expect(find.textContaining('Zona tugasmu Blok A'), findsOneWidget);
       expect(find.byType(FormPencatatanScreen), findsNothing);
@@ -137,7 +137,7 @@ void main() {
       await tester.tap(find.text('Buka'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Di luar zona Anda'), findsNothing);
+      expect(find.text('Di luar zona tugas'), findsNothing);
       expect(find.byType(FormPencatatanScreen), findsOneWidget);
     });
 
@@ -148,7 +148,7 @@ void main() {
       await tester.tap(find.text('Buka'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Di luar zona Anda'), findsNothing);
+      expect(find.text('Di luar zona tugas'), findsNothing);
       expect(find.byType(FormPencatatanScreen), findsOneWidget);
     });
 
