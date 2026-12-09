@@ -57,9 +57,10 @@ interface DialogCatat {
   /** Judul khusus dialog 'info' (dialog lain memakai judul baku di render). */
   judul?: string;
   /**
-   * Penolakan zona dari layar pindai: setelah dialog ditutup petugas tetap di
-   * layar pindai dan pemindai dipasang ulang (kamera menyala lagi), karena
-   * penolakan terjadi di momen pindai — bukan sesudah form.
+   * Penolakan di momen pindai (zona terkunci / sudah dicatat petugas lain):
+   * setelah dialog ditutup petugas tetap di layar pindai dan pemindai dipasang
+   * ulang (kamera menyala lagi), karena penolakan terjadi di momen pindai —
+   * bukan sesudah form.
    */
   pindaiUlang?: boolean;
 }
@@ -234,12 +235,36 @@ export default function App() {
         return;
       }
 
-      setLayar(null);
       const periodeId = konteks.tugas.periode_id;
-
       const status = statusCatatRumah(pull, dataLokal.outbox, periodeId, rumah.id);
-      const peringatan: string[] = [];
 
+      // Anti data ganda di momen pindai (pola yang sama dengan gerbang zona):
+      // rumah yang sudah dicatat petugas lain malam ini ditolak SEKETIKA —
+      // dialog informasi saja tanpa tombol "Tetap catat", layar pindai tidak
+      // ditutup, form tidak dibuka, tidak ada catatan/outbox baru. Data
+      // penandanya datang dari pull lokal (penanda pencatatan petugas lain
+      // pada periode dibuka, lengkap dengan nama + jam pencatat pertama).
+      if (status.lain) {
+        const siapa = status.lain.petugas_nama ?? 'petugas lain';
+        const jam = status.lain.dicatat_at_perangkat
+          ? labelJam(status.lain.dicatat_at_perangkat)
+          : null;
+        setDialogCatat({
+          jenis: 'info',
+          rumah,
+          metode,
+          isiQr,
+          judul: 'Sudah dicatat',
+          pesan:
+            `Rumah ${rumah.kode_rumah} sudah dicatat oleh ${siapa}` +
+            `${jam ? ` pukul ${jam}` : ''}.`,
+          pindaiUlang: true,
+        });
+        return;
+      }
+
+      setLayar(null);
+      const peringatan: string[] = [];
       if (status.sayaOutbox) {
         setForm({
           rumah,
@@ -274,26 +299,6 @@ export default function App() {
           pesan:
             'Rumah ini sudah Anda catat pada tugas lain yang sudah diserahkan. ' +
             'Pencatatan baru akan menjadi KONFLIK dan diputuskan Admin. Lanjutkan?',
-        });
-        return;
-      }
-      if (status.lain) {
-        // Anti data ganda (2026-12-09): rumah yang sudah dicatat petugas lain
-        // malam ini TIDAK bisa dicatat ulang — dialog informasi saja, tanpa
-        // tombol "Tetap catat".
-        const siapa = status.lain.petugas_nama ?? 'petugas lain';
-        const jam = status.lain.dicatat_at_perangkat
-          ? labelJam(status.lain.dicatat_at_perangkat)
-          : null;
-        setDialogCatat({
-          jenis: 'info',
-          rumah,
-          metode,
-          isiQr,
-          judul: 'Sudah dicatat',
-          pesan:
-            `Rumah ${rumah.kode_rumah} sudah dicatat oleh ${siapa}` +
-            `${jam ? ` pukul ${jam}` : ''}.`,
         });
         return;
       }
@@ -620,9 +625,9 @@ export default function App() {
           onTutup={() => {
             const d = dialogCatat;
             setDialogCatat(null);
-            // Penolakan zona di momen pindai: petugas tetap di layar pindai;
-            // pasang ulang pemindai agar kamera menyala lagi untuk rumah
-            // berikutnya (pemindai berhenti setiap kali QR terbaca).
+            // Penolakan di momen pindai (zona / sudah dicatat): petugas tetap
+            // di layar pindai; pasang ulang pemindai agar kamera menyala lagi
+            // untuk rumah berikutnya (pemindai berhenti setiap QR terbaca).
             if (d?.pindaiUlang) setKunciPindai((k) => k + 1);
           }}
         />

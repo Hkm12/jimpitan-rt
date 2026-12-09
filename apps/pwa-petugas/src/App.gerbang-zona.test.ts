@@ -10,12 +10,18 @@
  * diuji di sini: peringatan zona muncul SEKETIKA saat scan/kode diserahkan,
  * form TIDAK pernah terbuka, outbox tetap kosong, dan petugas tetap berada
  * di layar pindai.
+ *
+ * Bagian kedua (pertanyaan lanjutan Ilham malam yang sama): anti-ganda juga
+ * harus memperingatkan di momen pindai. Kasus (b) catatan rekan seregu yang
+ * penandanya sudah ada di pull lokal → dialog "Sudah dicatat oleh [nama]
+ * pukul [jam]" tanpa form. Kasus (a) catatan milik sendiri → dialog ubah
+ * lebih dulu, tidak pernah duplikat diam-diam.
  */
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
-import { geserTanggal, hariIniWib } from '@/lib/format';
+import { geserTanggal, hariIniWib, labelJam } from '@/lib/format';
 import { dataLokal } from '@/lib/store';
 import type { PullData } from '@/lib/types';
 
@@ -87,7 +93,7 @@ vi.mock('html5-qrcode', () => ({
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-function buatPull(): PullData {
+function buatPull(ubah: Partial<PullData> = {}): PullData {
   const hariIni = hariIniWib();
   return {
     cursor: 'uji',
@@ -174,6 +180,7 @@ function buatPull(): PullData {
       },
     ],
     pencatatan: [],
+    ...ubah,
   };
 }
 
@@ -334,6 +341,87 @@ describe('App — gerbang zona di momen pindai', () => {
     await flush();
 
     expect(wadah.textContent).toContain('Di luar zona tugas');
+    expect(wadah.textContent).not.toContain('Nominal diterima');
+    expect(dataLokal.outbox).toHaveLength(0);
+  });
+
+  it('dobel scan kasus (b): rumah sudah dicatat rekan seregu (penanda ada di pull) → dialog "Sudah dicatat oleh … pukul …" di momen pindai, tetap di layar pindai', async () => {
+    const dicatat = '2026-12-09T19:45:00+07:00';
+    idb.data.set(
+      'pull',
+      buatPull({
+        pencatatan: [
+          {
+            id: 'p-lain',
+            periode_id: 'periode-1',
+            rumah_id: 'rumah-gw1',
+            milik_saya: false,
+            status_data: 'aktif',
+            petugas_kode: 'P005',
+            petugas_nama: 'Raka Pradana',
+            dicatat_at_perangkat: dicatat,
+          },
+        ],
+      }),
+    );
+    await renderDenganSesi(profilLama());
+    await bukaPindai(wadah);
+    const startAwal = pindai.jumlahStart;
+
+    await act(async () => {
+      pindai.tangkapSukses?.('TOKEN-GW-01');
+    });
+    await flush();
+
+    expect(wadah.textContent).toContain('Sudah dicatat');
+    expect(wadah.textContent).toContain(
+      `Rumah GW-01 sudah dicatat oleh Raka Pradana pukul ${labelJam(dicatat)}.`,
+    );
+    // Form tidak dibuka dan tidak ada catatan/outbox baru.
+    expect(wadah.textContent).not.toContain('Nominal diterima');
+    expect(dataLokal.outbox).toHaveLength(0);
+    // Tetap di layar pindai; setelah ditutup pemindai aktif lagi.
+    expect(wadah.textContent).toContain('Pindai QR Rumah');
+    await klik(tombol(wadah, 'Tutup'));
+    expect(pindai.jumlahStart).toBeGreaterThan(startAwal);
+  });
+
+  it('dobel scan kasus (a): rumah sudah dicatat diri sendiri (di server) → dialog ubah muncul lebih dulu, form tidak langsung terbuka, tidak ada catatan baru', async () => {
+    idb.data.set(
+      'pull',
+      buatPull({
+        pencatatan: [
+          {
+            id: 'p-saya',
+            periode_id: 'periode-1',
+            rumah_id: 'rumah-gw1',
+            tugas_id: 'tugas-1',
+            milik_saya: true,
+            nominal_tagihan: 2000,
+            nominal_diterima: 2000,
+            status: 'terkumpul',
+            metode_input: 'scan_qr',
+            catatan: null,
+            dicatat_at_perangkat: '2026-12-09T19:40:00+07:00',
+            versi: 1,
+            status_data: 'aktif',
+            dibatalkan_via: null,
+            alasan_batal: null,
+          },
+        ],
+      }),
+    );
+    await renderDenganSesi(profilLama());
+    await bukaPindai(wadah);
+
+    await act(async () => {
+      pindai.tangkapSukses?.('TOKEN-GW-01');
+    });
+    await flush();
+
+    // Bukan form baru yang terbuka, melainkan konfirmasi mengubah catatan
+    // yang sudah ada — scan ulang tidak pernah membuat duplikat diam-diam.
+    expect(wadah.textContent).toContain('Rumah GW-01 sudah Anda catat');
     expect(wadah.textContent).not.toContain('Nominal diterima');
     expect(dataLokal.outbox).toHaveLength(0);
   });
