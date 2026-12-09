@@ -4,9 +4,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { DialogAksi } from '@/components/ui/DialogAksi';
 import { Field } from '@/components/ui/Field';
-import { Input, Textarea } from '@/components/ui/Input';
+import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
+import { useZona } from '@/features/rumah/api';
 import { useToast } from '@/components/ui/toast-context';
 import { kosongJadiNull, terapkanGalatApi } from '@/lib/form';
 import { buatPetugas, kunciPetugas, ubahPetugas } from '../api';
@@ -111,6 +113,9 @@ function FormUbah({ petugas, onTutup }: { petugas: Petugas; onTutup: () => void 
   const qc = useQueryClient();
   const toast = useToast();
   const [galat, setGalat] = useState<string | null>(null);
+  /** Nilai form yang menunggu konfirmasi pemindahan zona; PUT belum terkirim selama ini terisi. */
+  const [konfirmasiZona, setKonfirmasiZona] = useState<NilaiUbahPetugas | null>(null);
+  const { data: daftarZona } = useZona();
   const form = useForm<NilaiUbahPetugas>({
     resolver: zodResolver(skemaUbahPetugas),
     defaultValues: {
@@ -119,37 +124,82 @@ function FormUbah({ petugas, onTutup }: { petugas: Petugas; onTutup: () => void 
       email: petugas.email ?? '',
       no_hp: petugas.no_hp ?? '',
       catatan: petugas.catatan ?? '',
+      zona_id: petugas.zona?.id ?? '',
     },
   });
 
+  const namaZona = (id: string) => daftarZona?.find((z) => z.id === id)?.nama ?? 'Belum ditempatkan';
+
+  /** Mengirim PUT petugas. Melempar galat agar pemanggil (form / DialogAksi) yang menampilkannya. */
+  const simpan = async (n: NilaiUbahPetugas) => {
+    await ubahPetugas(petugas.id, {
+      nama: n.nama,
+      kode_petugas: kosongJadiNull(n.kode_petugas)?.toUpperCase() ?? petugas.kode_petugas,
+      email: kosongJadiNull(n.email),
+      no_hp: kosongJadiNull(n.no_hp),
+      catatan: kosongJadiNull(n.catatan),
+      zona_id: kosongJadiNull(n.zona_id),
+    });
+    await qc.invalidateQueries({ queryKey: kunciPetugas.semua });
+    toast('Data petugas diperbarui.');
+    onTutup();
+  };
+
   const kirim = form.handleSubmit(async (n) => {
     setGalat(null);
+    // Zona berubah → wajib konfirmasi dulu; zona sama → simpan langsung seperti biasa.
+    if (n.zona_id !== (petugas.zona?.id ?? '')) {
+      setKonfirmasiZona(n);
+      return;
+    }
     try {
-      await ubahPetugas(petugas.id, {
-        nama: n.nama,
-        kode_petugas: kosongJadiNull(n.kode_petugas)?.toUpperCase() ?? petugas.kode_petugas,
-        email: kosongJadiNull(n.email),
-        no_hp: kosongJadiNull(n.no_hp),
-        catatan: kosongJadiNull(n.catatan),
-      });
-      await qc.invalidateQueries({ queryKey: kunciPetugas.semua });
-      toast('Data petugas diperbarui.');
-      onTutup();
+      await simpan(n);
     } catch (err) {
-      setGalat(terapkanGalatApi(err, form.setError, ['nama', 'kode_petugas', 'email', 'no_hp', 'catatan']).pesan);
+      setGalat(terapkanGalatApi(err, form.setError, ['nama', 'kode_petugas', 'email', 'no_hp', 'catatan', 'zona_id']).pesan);
     }
   });
 
   return (
-    <form onSubmit={kirim} noValidate className="space-y-4">
-      {galat && <Alert nada="galat">{galat}</Alert>}
-      <p className="text-sm text-slate-500">
-        Username: <span className="font-medium text-slate-700">{petugas.username}</span>
-      </p>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FieldUmum form={form} />
-      </div>
-      <Tombol onTutup={onTutup} memuat={form.formState.isSubmitting} />
-    </form>
+    <>
+      <form onSubmit={kirim} noValidate className="space-y-4">
+        {galat && <Alert nada="galat">{galat}</Alert>}
+        <p className="text-sm text-slate-500">
+          Username: <span className="font-medium text-slate-700">{petugas.username}</span>
+        </p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FieldUmum form={form} />
+          <Field label="Zona penempatan" galat={form.formState.errors.zona_id?.message} bantuan="Kunci pencatatan petugas mengikuti zona ini.">
+            <Select {...form.register('zona_id')}>
+              <option value="">Belum ditempatkan</option>
+              {(daftarZona ?? []).map((z) => (
+                <option key={z.id} value={z.id}>
+                  {z.nama}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        <Tombol onTutup={onTutup} memuat={form.formState.isSubmitting} />
+      </form>
+      <DialogAksi
+        terbuka={konfirmasiZona !== null}
+        onTutup={() => setKonfirmasiZona(null)}
+        judul="Pindahkan zona petugas?"
+        varian="warning"
+        labelKonfirmasi="Pindahkan zona"
+        pesan={
+          konfirmasiZona && (
+            <>
+              Pindahkan <strong>{petugas.nama}</strong> dari zona <strong>{petugas.zona?.nama ?? 'Belum ditempatkan'}</strong> ke zona{' '}
+              <strong>{namaZona(konfirmasiZona.zona_id)}</strong>? Kunci pencatatan petugas akan mengikuti zona baru mulai sekarang.
+              Perubahan ini tercatat di audit log.
+            </>
+          )
+        }
+        onKonfirmasi={async () => {
+          await simpan(konfirmasiZona!);
+        }}
+      />
+    </>
   );
 }

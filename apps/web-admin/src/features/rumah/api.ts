@@ -39,6 +39,12 @@ export const simpanZona = (id: string | null, data: { nama: string; keterangan: 
 export const hapusZona = (id: string) => kirim<null>('delete', `/zona/${id}`);
 
 /**
+ * Tetapkan / lepaskan ketua zona. Server memvalidasi ketua harus petugas ber-zona zona ini
+ * (selain itu 422) dan mencatat perubahan sebagai aksi audit `zona.ketua`.
+ */
+export const ubahKetuaZona = (id: string, ketua_petugas_id: string | null) => kirim<Zona>('put', `/zona/${id}`, { ketua_petugas_id });
+
+/**
  * Impor CSV (A-102). Server membalas 422 dengan `{ data: HasilImpor }` bila ada baris galat;
  * hasil itu dikembalikan apa adanya agar bisa ditampilkan sebagai pratinjau.
  */
