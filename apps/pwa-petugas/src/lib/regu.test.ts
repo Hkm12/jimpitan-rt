@@ -32,7 +32,7 @@ const daftar: RumahReguData[] = [
       nominal_diterima: 2000,
       metode_input: 'scan_qr',
       dicatat_at: null,
-      petugas: { id: 'ptg-1', kode_petugas: '009AP', nama: 'Hakim' },
+      petugas: { id: 'ptg-1', kode_petugas: '009AP', nama: 'Hakim', ketua_zona: null },
     },
   }),
   rumah({
@@ -48,7 +48,7 @@ const daftar: RumahReguData[] = [
       nominal_diterima: 1000,
       metode_input: 'manual',
       dicatat_at: null,
-      petugas: { id: 'ptg-2', kode_petugas: '010AP', nama: 'Joko' },
+      petugas: { id: 'ptg-2', kode_petugas: '010AP', nama: 'Joko', ketua_zona: null },
     },
   }),
 ];
@@ -145,7 +145,7 @@ describe('rekap gabungan — pengurutan & pengelompokan', () => {
   function anggota(tugasId: string, petugasId: string, nama: string) {
     return {
       tugas_id: tugasId,
-      petugas: { id: petugasId, kode_petugas: 'P', nama },
+      petugas: { id: petugasId, kode_petugas: 'P', nama, ketua_zona: null },
       status_tugas: 'berlangsung',
       absensi: {
         status: 'masuk',

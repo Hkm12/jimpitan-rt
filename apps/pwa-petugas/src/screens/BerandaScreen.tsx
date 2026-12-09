@@ -9,7 +9,7 @@ import {
   ringkasanProgres,
   type KonteksTugas,
 } from '@/lib/konteks';
-import { buatUuid, dataLokal, useVersiData } from '@/lib/store';
+import { bacaSesi, buatUuid, dataLokal, useVersiData } from '@/lib/store';
 import { sinkronSekarang } from '@/lib/sync';
 import { Kartu, Lencana, PesanGalat, Tombol } from '@/components/ui';
 
@@ -80,7 +80,8 @@ export function BerandaScreen({
     [],
   );
 
-  const rasio = progres && progres.totalRumah > 0 ? progres.rumahTercatat / progres.totalRumah : 0;
+  // Zona penempatan sendiri dari profil sesi — untuk chip "ZONA SAYA".
+  const zonaSayaId = bacaSesi()?.profil.petugas?.zona?.id ?? null;
 
   return (
     <div className="layar-masuk space-y-4">
@@ -161,19 +162,42 @@ export function BerandaScreen({
 
       {progres ? (
         <Kartu>
-          <h2 className="text-base font-bold text-slate-900">Progres periode ini</h2>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
-            {progres.rumahTercatat} dari {progres.totalRumah} rumah tercatat
-          </p>
-          <div
-            className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-200"
-            role="progressbar"
-            aria-valuenow={Math.round(rasio * 100)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div className="h-full rounded-full bg-brand-600" style={{ width: `${rasio * 100}%` }} />
-          </div>
+          <h2 className="text-base font-bold text-slate-900">Progres malam ini</h2>
+          {progres.perZona.length === 0 ? (
+            <p className="mt-2 text-base text-slate-600">
+              Data zona belum tersedia. Lakukan sinkronisasi untuk melihat progres per zona.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-3">
+              {progres.perZona.map((z) => {
+                const rasioZona = z.total > 0 ? z.tercatat / z.total : 0;
+                return (
+                  <div key={z.zona_id}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="flex-1 text-base font-semibold text-slate-800">{z.nama}</p>
+                      {z.zona_id === zonaSayaId ? <Lencana warna="teal">ZONA SAYA</Lencana> : null}
+                      <p className="text-sm text-slate-600">
+                        {z.tercatat} dari {z.total} rumah
+                      </p>
+                    </div>
+                    <div
+                      className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-200"
+                      role="progressbar"
+                      aria-valuenow={Math.round(rasioZona * 100)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`Progres ${z.nama}`}
+                    >
+                      <div
+                        className="h-full rounded-full bg-brand-600"
+                        style={{ width: `${rasioZona * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           <p className="mt-3 text-base text-slate-700">Pencatatan saya: {progres.jumlahCatatanSaya} rumah</p>
           <p className="text-xl font-bold text-slate-900">Uang diterima saya: {rupiah(progres.totalUangSaya)}</p>
         </Kartu>

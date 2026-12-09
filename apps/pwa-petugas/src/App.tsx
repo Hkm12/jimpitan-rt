@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, GalatServer, tetapkanPenanganSesi } from '@/lib/api';
-import { hariIniWib } from '@/lib/format';
+import { hariIniWib, labelJam } from '@/lib/format';
 import { konteksRelevan, konteksUntukMencatat, petaLunas, statusCatatRumah, tugasTerbuka } from '@/lib/konteks';
 import { dataPencatatan } from '@/lib/outbox';
 import { bacaSesi, dataLokal, hapusToken, simpanProfil, useVersiData } from '@/lib/store';
@@ -43,15 +43,51 @@ type LayarTumpuk =
   | { jenis: 'rekap-saya' }
   | { jenis: 'cara-pakai' }
   | { jenis: 'regu'; tugasId: string }
+  | { jenis: 'pantau-regu'; periodeId: string; tanggal: string }
   | null;
 
 interface DialogCatat {
-  jenis: 'ubah-saya' | 'konflik';
+  /** 'info' = dialog informasi saja (zona terkunci / sudah dicatat petugas lain), tanpa tombol lanjut. */
+  jenis: 'ubah-saya' | 'konflik' | 'info';
   rumah: RumahPull;
   metode: 'scan_qr' | 'manual';
   isiQr: string | null;
   server?: PencatatanSayaPull;
   pesan: string;
+  /** Judul khusus dialog 'info' (dialog lain memakai judul baku di render). */
+  judul?: string;
+}
+
+/** Dialog informasi satu tombol (pola DialogKonfirmasi tanpa pilihan "lanjut"). */
+function DialogInfo({ judul, isi, onTutup }: { judul: string; isi: string; onTutup: () => void }) {
+  useEffect(() => {
+    const tangani = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onTutup();
+    };
+    window.addEventListener('keydown', tangani);
+    return () => window.removeEventListener('keydown', tangani);
+  }, [onTutup]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-4 sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label={judul}
+      onClick={onTutup}
+    >
+      <div
+        className="dialog-masuk w-full max-w-md rounded-2xl bg-white p-5 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 className="text-lg font-bold text-slate-900">{judul}</h2>
+        <p className="mt-2 whitespace-pre-line text-base text-slate-700">{isi}</p>
+        <div className="mt-5">
+          <Tombol onClick={onTutup}>Tutup</Tombol>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function Ikon({ d, aktif }: { d: string; aktif: boolean }) {
@@ -170,14 +206,28 @@ export default function App() {
       }
       setLayar(null);
       const periodeId = konteks.tugas.periode_id;
+
+      // Kunci Zona Permanen (2026-12-09): zona penempatan permanen dari profil
+      // sesi adalah gerbang klien; server tetap penentu akhir saat push. Bila
+      // profil belum punya zona, klien TIDAK menolak — server yang memutuskan.
+      const zonaSaya = profil?.petugas?.zona ?? null;
+      if (rumah.zona_id && zonaSaya && rumah.zona_id !== zonaSaya.id) {
+        const zonaRumah = pull.zona.find((z) => z.id === rumah.zona_id);
+        setDialogCatat({
+          jenis: 'info',
+          rumah,
+          metode,
+          isiQr,
+          judul: 'Di luar zona tugas',
+          pesan:
+            `Rumah ini di ${zonaRumah?.nama ?? 'zona lain'}. Zona tugasmu ${zonaSaya.nama}, ` +
+            'jadi rumah ini hanya bisa dilihat, tidak bisa dicatat.',
+        });
+        return;
+      }
+
       const status = statusCatatRumah(pull, dataLokal.outbox, periodeId, rumah.id);
       const peringatan: string[] = [];
-      const zonaJadwal = konteks.jadwal.zona;
-      if (zonaJadwal && rumah.zona_id && rumah.zona_id !== zonaJadwal.id) {
-        peringatan.push(
-          `Rumah ini berada di luar zona jadwal Anda (${zonaJadwal.nama}). Pencatatan tetap boleh.`,
-        );
-      }
 
       if (status.sayaOutbox) {
         setForm({
@@ -217,23 +267,28 @@ export default function App() {
         return;
       }
       if (status.lain) {
-        const siapa = status.lain.petugas_nama
-          ? `${status.lain.petugas_nama}${status.lain.petugas_kode ? ` (${status.lain.petugas_kode})` : ''}`
-          : 'petugas lain';
+        // Anti data ganda (2026-12-09): rumah yang sudah dicatat petugas lain
+        // malam ini TIDAK bisa dicatat ulang — dialog informasi saja, tanpa
+        // tombol "Tetap catat".
+        const siapa = status.lain.petugas_nama ?? 'petugas lain';
+        const jam = status.lain.dicatat_at_perangkat
+          ? labelJam(status.lain.dicatat_at_perangkat)
+          : null;
         setDialogCatat({
-          jenis: 'konflik',
+          jenis: 'info',
           rumah,
           metode,
           isiQr,
+          judul: 'Sudah dicatat',
           pesan:
-            `Rumah ${rumah.kode_rumah} sudah ditarik oleh ${siapa} pada periode ini. ` +
-            'Jika tetap dicatat, data akan ditandai KONFLIK dan Admin yang memutuskan. Lanjutkan?',
+            `Rumah ${rumah.kode_rumah} sudah dicatat oleh ${siapa}` +
+            `${jam ? ` pukul ${jam}` : ''}.`,
         });
         return;
       }
       setForm({ rumah, metode, isiQr, tugasId: konteks.tugas.id, peringatan });
     },
-    [tampilkan],
+    [tampilkan, profil],
   );
 
   /** Keluar — setara menu "Keluar" Android: outbox TIDAK dihapus. */
@@ -262,7 +317,9 @@ export default function App() {
             ? 'Cara Pakai'
             : layar?.jenis === 'regu'
               ? 'Rekap Regu'
-              : JUDUL_TAB[tab];
+              : layar?.jenis === 'pantau-regu'
+                ? 'Pantauan Regu'
+                : JUDUL_TAB[tab];
 
   const isiLayar = useMemo((): ReactNode => {
     if (!profil) return null;
@@ -316,6 +373,13 @@ export default function App() {
           return <CaraPakaiScreen onKembali={() => setLayar(null)} />;
         case 'regu':
           return <ReguScreen tugasId={layar.tugasId} onKembali={() => setLayar(null)} />;
+        case 'pantau-regu':
+          return (
+            <ReguScreen
+              pantau={{ periodeId: layar.periodeId, tanggal: layar.tanggal }}
+              onKembali={() => setLayar(null)}
+            />
+          );
       }
     }
     switch (tab) {
@@ -330,7 +394,7 @@ export default function App() {
           />
         );
       case 'rumah':
-        return <RumahScreen onCatat={mintaCatat} />;
+        return <RumahScreen />;
       case 'riwayat':
         return (
           <RiwayatScreen
@@ -351,7 +415,14 @@ export default function App() {
           />
         );
       case 'rekap':
-        return <RekapTabScreen onBukaRekap={(id) => setLayar({ jenis: 'regu', tugasId: id })} />;
+        return (
+          <RekapTabScreen
+            onBukaRekap={(id) => setLayar({ jenis: 'regu', tugasId: id })}
+            onBukaPantau={(periodeId, tanggal) =>
+              setLayar({ jenis: 'pantau-regu', periodeId, tanggal })
+            }
+          />
+        );
     }
   }, [profil, tab, form, layar, mintaCatat, tampilkan]);
 
@@ -395,6 +466,11 @@ export default function App() {
         <div className="min-w-0 flex-1 py-0.5">
           <p className="truncate text-lg leading-tight font-bold">{judulLayar}</p>
           <p className="truncate text-xs text-brand-100">{profil.nama}</p>
+          {profil.petugas?.ketua_zona ? (
+            <p className="truncate text-xs font-semibold text-amber-200">
+              Ketua {profil.petugas.ketua_zona.nama}
+            </p>
+          ) : null}
         </div>
         <IndikatorSinkron
           onHasil={(pesan) => tampilkan(pesan)}
@@ -526,7 +602,13 @@ export default function App() {
         />
       ) : null}
 
-      {dialogCatat ? (
+      {dialogCatat?.jenis === 'info' ? (
+        <DialogInfo
+          judul={dialogCatat.judul ?? 'Sudah dicatat'}
+          isi={dialogCatat.pesan}
+          onTutup={() => setDialogCatat(null)}
+        />
+      ) : dialogCatat ? (
         <DialogKonfirmasi
           judul={
             dialogCatat.jenis === 'ubah-saya'

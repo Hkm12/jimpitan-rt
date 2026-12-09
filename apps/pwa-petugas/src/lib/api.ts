@@ -14,8 +14,11 @@ import type {
   HasilPushBatch,
   ItemPush,
   ProfilPengguna,
+  PantauanReguResponsData,
   PullData,
   ReguResponsData,
+  RekapBulananResponsData,
+  RekapBulananRumahResponsData,
   RekapRespons,
   RekapSayaData,
   ZonaSayaResponsData,
@@ -336,5 +339,42 @@ export const api = {
   /** Rincian satu rumah Zona Saya + riwayat mingguan bulan berjalan (terverifikasi). */
   zonaSayaRumah(rumahId: string): Promise<ZonaSayaRumahResponsData> {
     return minta<ZonaSayaRumahResponsData>(`zona-saya/rumah/${rumahId}`);
+  },
+
+  /**
+   * Rekap Bulanan (Kunci Zona Permanen): tabel posisi bulanan RESMI
+   * (terverifikasi) SEMUA zona, hanya-lihat — online saja.
+   */
+  rekapBulanan(tahun: number, bulan: number): Promise<RekapBulananResponsData> {
+    return minta<RekapBulananResponsData>(`rekap-bulanan?tahun=${tahun}&bulan=${bulan}`);
+  },
+
+  /** Rincian satu rumah Rekap Bulanan (zona mana pun) + riwayat mingguan bulan itu. */
+  rekapBulananRumah(
+    rumahId: string,
+    tahun: number,
+    bulan: number,
+  ): Promise<RekapBulananRumahResponsData> {
+    return minta<RekapBulananRumahResponsData>(
+      `rekap-bulanan/rumah/${encodeURIComponent(rumahId)}?tahun=${tahun}&bulan=${bulan}`,
+    );
+  },
+
+  /**
+   * Pantauan Regu ketua zona: daftar malam yang bisa dipantau di zona yang
+   * dipimpin pemanggil. 404 bila pemanggil bukan ketua zona mana pun.
+   */
+  pantauanRegu(): Promise<PantauanReguResponsData> {
+    return minta<PantauanReguResponsData>('pantauan-regu');
+  },
+
+  /**
+   * Rincian pantauan satu malam — payload sama dengan Rekap Regu
+   * (`tugas_saya_id` null). 404 bila bukan zona yang dipimpin pemanggil.
+   */
+  pantauanReguDetail(periodeId: string, tanggal: string): Promise<ReguResponsData> {
+    return minta<ReguResponsData>(
+      `pantauan-regu/detail?periode_id=${encodeURIComponent(periodeId)}&tanggal=${encodeURIComponent(tanggal)}`,
+    );
   },
 };

@@ -214,6 +214,16 @@ export function periodeBerjalan(pull: PullData, tanggal: string): PeriodePull | 
   return dibuka[0] ?? null;
 }
 
+/** Progres satu zona pada periode berjalan (Kunci Zona Permanen, 2026-12-09). */
+export interface ProgresZona {
+  zona_id: string;
+  nama: string;
+  /** Rumah zona ini yang sudah dicatat (siapa pun, status_data aktif) pada periode ini. */
+  tercatat: number;
+  /** Total rumah aktif zona ini pada data pull. */
+  total: number;
+}
+
 export interface RingkasanProgres {
   /** Rumah aktif pada data pull. */
   totalRumah: number;
@@ -223,28 +233,49 @@ export interface RingkasanProgres {
   jumlahCatatanSaya: number;
   /** Total uang diterima dari pencatatan aktif milik sendiri pada periode ini. */
   totalUangSaya: number;
+  /**
+   * Pecahan progres per zona (urutan mengikuti `pull.zona`). Rumah tanpa zona
+   * tidak masuk baris mana pun — Beranda tidak lagi menampilkan angka gabungan.
+   */
+  perZona: ProgresZona[];
 }
 
 /**
- * Angka kartu "Progres periode ini" di Beranda — cermin `RingkasanBeranda`
- * Android, dihitung murni dari snapshot pull.
+ * Angka kartu progres di Beranda — cermin `RingkasanBeranda` Android,
+ * dihitung murni dari snapshot pull. Sejak Kunci Zona Permanen, progres
+ * dipecah per zona (`perZona`); angka gabungan dipertahankan di hasil hitung
+ * hanya untuk kompatibilitas pemanggil lama, bukan untuk ditampilkan.
  */
 export function ringkasanProgres(pull: PullData, periodeId: string | null): RingkasanProgres {
-  const totalRumah = pull.rumah.filter((r) => !r.dihapus).length;
-  if (!periodeId) return { totalRumah, rumahTercatat: 0, jumlahCatatanSaya: 0, totalUangSaya: 0 };
+  const rumahAktif = pull.rumah.filter((r) => !r.dihapus);
+  const totalRumah = rumahAktif.length;
 
-  const aktifPeriode = pull.pencatatan.filter(
-    (p) => p.periode_id === periodeId && p.status_data === 'aktif',
-  );
-  const rumahTercatat = new Set(aktifPeriode.map((p) => p.rumah_id)).size;
+  const aktifPeriode = periodeId
+    ? pull.pencatatan.filter((p) => p.periode_id === periodeId && p.status_data === 'aktif')
+    : [];
+  const idRumahTercatat = new Set(aktifPeriode.map((p) => p.rumah_id));
   const saya = aktifPeriode.filter(
     (p): p is PencatatanSayaPull => p.milik_saya === true,
   );
+
+  const perZona: ProgresZona[] = pull.zona
+    .filter((z) => !z.dihapus)
+    .map((z) => {
+      const rumahZona = rumahAktif.filter((r) => r.zona_id === z.id);
+      return {
+        zona_id: z.id,
+        nama: z.nama,
+        tercatat: rumahZona.filter((r) => idRumahTercatat.has(r.id)).length,
+        total: rumahZona.length,
+      };
+    });
+
   return {
     totalRumah,
-    rumahTercatat,
+    rumahTercatat: idRumahTercatat.size,
     jumlahCatatanSaya: saya.length,
     totalUangSaya: saya.reduce((s, p) => s + p.nominal_diterima, 0),
+    perZona,
   };
 }
 

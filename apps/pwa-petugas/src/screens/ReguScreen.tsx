@@ -19,11 +19,19 @@ import { Kartu, Lencana, PesanGalat } from '@/components/ui';
  */
 export function ReguScreen({
   tugasId,
+  pantau,
   onKembali,
 }: {
-  tugasId: string;
+  /** Mode normal: id tugas milik sendiri. */
+  tugasId?: string;
+  /**
+   * Mode pantau ketua zona (Kunci Zona Permanen): hanya-lihat Rekap Regu
+   * zonanya pada malam tertentu — tanpa Serahkan, foto, dan bagian pribadi.
+   */
+  pantau?: { periodeId: string; tanggal: string };
   onKembali: () => void;
 }) {
+  const modePantau = pantau != null;
   const versiData = useVersiData();
   const [data, setData] = useState<ReguResponsData | null>(null);
   const [memuat, setMemuat] = useState(true);
@@ -31,12 +39,18 @@ export function ReguScreen({
 
   const muat = useCallback(async () => {
     try {
-      const d = await api.regu(tugasId);
+      const d = pantau
+        ? await api.pantauanReguDetail(pantau.periodeId, pantau.tanggal)
+        : await api.regu(tugasId!);
       setData(d);
       setGalat(null);
     } catch (e) {
       if (e instanceof GalatServer && e.status === 404) {
-        setGalat('Data regu untuk tugas ini tidak ditemukan.');
+        setGalat(
+          modePantau
+            ? 'Pantauan untuk malam ini tidak tersedia.'
+            : 'Data regu untuk tugas ini tidak ditemukan.',
+        );
       } else if (e instanceof GalatJaringan) {
         setGalat('Data regu memerlukan koneksi internet dan belum pernah dimuat di perangkat ini.');
       } else if (e instanceof GalatServer) {
@@ -47,7 +61,7 @@ export function ReguScreen({
     } finally {
       setMemuat(false);
     }
-  }, [tugasId]);
+  }, [tugasId, pantau, modePantau]);
 
   useEffect(() => {
     void muat();
@@ -61,9 +75,12 @@ export function ReguScreen({
   // Bagian "Tugas saya": rekap pribadi dari data lokal perangkat (pull + outbox),
   // sama seperti aplikasi Android — tetap tampil walau angka regu dari server.
   const rekapSaya = useMemo(
-    () => (dataLokal.pull ? hitungRekapLokal(dataLokal.pull, dataLokal.outbox, tugasId) : null),
+    () =>
+      !modePantau && tugasId && dataLokal.pull
+        ? hitungRekapLokal(dataLokal.pull, dataLokal.outbox, tugasId)
+        : null,
     // versiData berubah setiap data lokal berubah (useVersiData) → hitung ulang.
-    [tugasId, versiData],
+    [tugasId, versiData, modePantau],
   );
 
   const belum = data ? rumahBelumDitarik(data) : [];
@@ -93,6 +110,11 @@ export function ReguScreen({
 
       {data ? (
         <>
+          {modePantau ? (
+            <p className="rounded-xl bg-amber-50 px-4 py-3 text-base font-semibold text-amber-900 ring-1 ring-amber-200">
+              Mode pantau — hanya lihat
+            </p>
+          ) : null}
           <Kartu>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-bold text-slate-900">{data.regu.nama}</h1>
@@ -172,7 +194,11 @@ export function ReguScreen({
             </div>
           </Kartu>
 
-          <BagianSerahkanRegu data={data} tugasId={tugasId} onBerubah={() => void muat()} />
+          {/* Mode pantau: TIDAK ada aksi sama sekali — Serahkan & foto regu
+              (keduanya di dalam BagianSerahkanRegu) tidak dirender. */}
+          {!modePantau && tugasId ? (
+            <BagianSerahkanRegu data={data} tugasId={tugasId} onBerubah={() => void muat()} />
+          ) : null}
 
           <section aria-label="Anggota regu">
             <h2 className="mb-2 text-lg font-bold text-slate-900">Anggota regu</h2>
@@ -187,6 +213,11 @@ export function ReguScreen({
                         <span className="ml-1.5 text-sm font-medium text-slate-500">{a.petugas.kode_petugas}</span>
                         {a.tugas_id === data.tugas_saya_id ? (
                           <span className="ml-1.5 text-sm font-semibold text-brand-700">(Anda)</span>
+                        ) : null}
+                        {a.petugas.ketua_zona ? (
+                          <span className="ml-1.5 align-middle">
+                            <Lencana warna="kuning">Ketua {a.petugas.ketua_zona}</Lencana>
+                          </span>
                         ) : null}
                       </p>
                       <span className="angka font-bold text-slate-900">{rupiah(a.total_diterima)}</span>
@@ -274,6 +305,7 @@ export function ReguScreen({
             </section>
           ) : null}
 
+          {!modePantau ? (
           <section aria-label="Tugas saya">
             <h2 className="mb-2 text-lg font-bold text-slate-900">Tugas saya</h2>
             <Kartu>
@@ -330,6 +362,7 @@ export function ReguScreen({
               </p>
             </Kartu>
           </section>
+          ) : null}
 
           {data.setoran.length > 0 ? (
             <section aria-label="Setoran regu">

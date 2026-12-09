@@ -4,10 +4,20 @@
  * `{ error: { kode, pesan, detail } }`.
  */
 
+/** Zona ringkas pada profil petugas (Kunci Zona Permanen, 2026-12-09). */
+export interface ZonaRingkas {
+  id: string;
+  nama: string;
+}
+
 export interface ProfilPetugas {
   id: string;
   kode_petugas: string;
   no_hp: string | null;
+  /** Zona penempatan permanen petugas; null bila belum ditempatkan Admin. */
+  zona: ZonaRingkas | null;
+  /** Zona yang dipimpin petugas ini sebagai ketua zona; null bila bukan ketua. */
+  ketua_zona: ZonaRingkas | null;
 }
 
 export interface ProfilPengguna {
@@ -135,6 +145,8 @@ export interface PencatatanLainPull {
   status_data: string;
   petugas_kode: string | null;
   petugas_nama: string | null;
+  /** Jam pencatatan pertama di perangkat pencatat (ISO) — untuk teks "sudah dicatat pukul …". */
+  dicatat_at_perangkat: string | null;
 }
 
 export type PencatatanPull = PencatatanSayaPull | PencatatanLainPull;
@@ -351,6 +363,8 @@ export interface PetugasReguData {
   id: string;
   kode_petugas: string;
   nama: string;
+  /** Nama zona yang dipimpin petugas ini sebagai ketua zona; null bila bukan ketua. */
+  ketua_zona: string | null;
 }
 
 export interface AbsensiAnggotaData {
@@ -502,7 +516,13 @@ export interface RiwayatZonaData {
   status: string;
   nominal_tagihan: number;
   nominal_diterima: number;
-  petugas: { id: string; kode_petugas: string; nama: string } | null;
+  petugas: {
+    id: string;
+    kode_petugas: string;
+    nama: string;
+    /** Nama zona yang dipimpin pencatat ini (bila server menyediakannya); null bila bukan ketua. */
+    ketua_zona?: string | null;
+  } | null;
 }
 
 /** Respons `GET /mobile/zona-saya/rumah/{id}`. */
@@ -511,4 +531,94 @@ export interface ZonaSayaRumahResponsData extends RumahZonaSayaData {
   bulan: number;
   data_resmi_sampai: string | null;
   riwayat: RiwayatZonaData[];
+}
+
+/* ------------------------------------------------------------------ */
+/* Rekap Bulanan (Kunci Zona Permanen, 2026-12-09) — semua zona,       */
+/* hanya-lihat, angka RESMI terverifikasi sama seperti Zona Saya.      */
+/* ------------------------------------------------------------------ */
+
+/** Satu kolom minggu pada tabel Rekap Bulanan. */
+export interface RekapBulananMingguData {
+  periode_id: string;
+  label: string;
+  /** Senin periode (Y-m-d). */
+  tanggal_mulai: string;
+  /** Sabtu periode (Y-m-d) — tanggal penarikan, tampil di kepala kolom. */
+  tanggal_sabtu: string;
+}
+
+/** Satu sel minggu sebuah rumah: nominal terverifikasi; null = belum ada catatan. */
+export interface RekapBulananSelData {
+  periode_id: string;
+  nominal: number | null;
+}
+
+/** Satu baris rumah pada tabel Rekap Bulanan (posisi sama dengan RumahZonaSayaData). */
+export interface RekapBulananRumahData {
+  rumah: {
+    id: string;
+    kode_rumah: string;
+    alamat: string | null;
+    nomor_rumah: string | null;
+    nama_kepala_keluarga: string | null;
+  };
+  sel: RekapBulananSelData[];
+  target: number;
+  saldo_awal: number;
+  terbayar_bulan_ini: number;
+  total: number;
+  kurang: number;
+  lunas: boolean;
+  /** belum_lunas | mencapai_target | lunas_terverifikasi */
+  status: string;
+}
+
+/** Blok satu zona pada respons Rekap Bulanan. */
+export interface RekapBulananZonaData {
+  zona: { id: string; nama: string; urutan: number };
+  data_resmi_sampai: string | null;
+  ringkasan: { total_rumah: number; jumlah_lunas: number };
+  rumah: RekapBulananRumahData[];
+}
+
+/** Respons `GET /mobile/rekap-bulanan?tahun=&bulan=`. */
+export interface RekapBulananResponsData {
+  tahun: number;
+  bulan: number;
+  target: number;
+  data_resmi_sampai: string | null;
+  zona_saya_id: string | null;
+  minggu: RekapBulananMingguData[];
+  zona: RekapBulananZonaData[];
+}
+
+/**
+ * Respons `GET /mobile/rekap-bulanan/rumah/{id}?tahun=&bulan=` — bentuk sama
+ * dengan rincian Zona Saya (baris rumah + riwayat mingguan), untuk rumah zona
+ * mana pun.
+ */
+export interface RekapBulananRumahResponsData extends RumahZonaSayaData {
+  tahun: number;
+  bulan: number;
+  data_resmi_sampai: string | null;
+  riwayat: RiwayatZonaData[];
+}
+
+/* ------------------------------------------------------------------ */
+/* Pantauan Regu ketua zona (Kunci Zona Permanen, 2026-12-09)          */
+/* ------------------------------------------------------------------ */
+
+/** Satu malam yang dapat dipantau ketua zona. */
+export interface PantauanReguMalamData {
+  periode_id: string;
+  periode_kode: string;
+  /** Tanggal tugas (Y-m-d). */
+  tanggal: string;
+}
+
+/** Respons `GET /mobile/pantauan-regu` — 404 bila pemanggil bukan ketua zona. */
+export interface PantauanReguResponsData {
+  zona: { id: string; nama: string };
+  malam: PantauanReguMalamData[];
 }
