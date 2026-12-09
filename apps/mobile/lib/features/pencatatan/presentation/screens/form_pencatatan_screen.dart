@@ -11,6 +11,7 @@ import '../../../../core/utils/format.dart';
 import '../../../lunas_bulanan/domain/status_lunas.dart';
 import '../../../lunas_bulanan/presentation/providers/lunas_provider.dart';
 import '../../../lunas_bulanan/presentation/widgets/banner_lunas.dart';
+import '../../../scan_qr/presentation/screens/scan_qr_screen.dart';
 import '../../../sinkronisasi/presentation/providers/sinkron_provider.dart';
 import '../../data/pencatatan_repository.dart';
 import '../../domain/aturan_pencatatan.dart';
@@ -25,6 +26,7 @@ class FormPencatatanScreen extends ConsumerStatefulWidget {
     required MetodeInput this.metode,
     this.isiQr,
     this.peringatan = const [],
+    this.kembaliKePindai = false,
   }) : pencatatanId = null;
 
   const FormPencatatanScreen.ubah({super.key, required String this.pencatatanId})
@@ -32,7 +34,8 @@ class FormPencatatanScreen extends ConsumerStatefulWidget {
       rumahId = null,
       metode = null,
       isiQr = null,
-      peringatan = const [];
+      peringatan = const [],
+      kembaliKePindai = false;
 
   final String? pencatatanId;
   final String? tugasId;
@@ -40,6 +43,13 @@ class FormPencatatanScreen extends ConsumerStatefulWidget {
   final MetodeInput? metode;
   final String? isiQr;
   final List<String> peringatan;
+
+  /// Alur berangkat dari layar scan (scan QR memakai pushReplacement):
+  /// setelah tersimpan, form DIGANTI layar scan baru agar rumah berikutnya
+  /// langsung bisa dipindai — bukan pop kembali ke Beranda (koreksi UX
+  /// Ilham 2026-12-09 malam). Alur lain (daftar rumah, rekap, ubah) tetap
+  /// pop seperti biasa.
+  final bool kembaliKePindai;
 
   @override
   ConsumerState<FormPencatatanScreen> createState() => _FormPencatatanScreenState();
@@ -164,8 +174,21 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
       if (!mounted) return;
       // Momen kunci (aturan Ilham): bunyi sukses hanya saat catatan tersimpan.
       unawaited(UmpanBalikSukses.bunyikan());
-      tampilkanPesan(context, 'Pencatatan ${_rumah?.kodeRumah ?? ''} tersimpan. Dikirim otomatis saat online.');
-      Navigator.of(context).pop();
+      if (widget.kembaliKePindai) {
+        // Alur scan (koreksi UX Ilham 2026-12-09 malam): form diganti layar
+        // scan baru — petugas langsung bisa memindai rumah berikutnya tanpa
+        // mampir Beranda. Catatan kecil "Terakhir tersimpan: …" di layar
+        // scan menjadi penanda catatan ini sudah masuk (pengganti SnackBar
+        // untuk alur ini).
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(
+            builder: (_) => ScanQrScreen(catatanTerakhirKode: _rumah?.kodeRumah),
+          ),
+        );
+      } else {
+        tampilkanPesan(context, 'Pencatatan ${_rumah?.kodeRumah ?? ''} tersimpan. Dikirim otomatis saat online.');
+        Navigator.of(context).pop();
+      }
     } on GalatPencatatan catch (g) {
       setState(
         () => _galat = g.perField.isEmpty

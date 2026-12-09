@@ -14,7 +14,13 @@ import '../providers/scan_provider.dart';
 
 /// AP-04: pindai QR rumah (`JRT1:<token>`) dan cocokkan dengan data lokal (bisa offline).
 class ScanQrScreen extends ConsumerStatefulWidget {
-  const ScanQrScreen({super.key});
+  const ScanQrScreen({super.key, this.catatanTerakhirKode});
+
+  /// Kode rumah terakhir yang tersimpan dari alur scan (koreksi UX Ilham
+  /// 2026-12-09 malam): setelah simpan, petugas kembali ke layar scan ini
+  /// dan catatan kecil "Terakhir tersimpan: …" tampil di atas kamera agar
+  /// ia yakin catatan sebelumnya masuk dan tidak memindai ulang karena ragu.
+  final String? catatanTerakhirKode;
 
   @override
   ConsumerState<ScanQrScreen> createState() => _ScanQrScreenState();
@@ -124,6 +130,14 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
       ),
       body: Column(
         children: [
+          if (widget.catatanTerakhirKode != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Spanduk(
+                'Terakhir tersimpan: ${widget.catatanTerakhirKode}',
+                ikon: Icons.check_circle_outline,
+              ),
+            ),
           Expanded(
             child: Stack(
               fit: StackFit.expand,

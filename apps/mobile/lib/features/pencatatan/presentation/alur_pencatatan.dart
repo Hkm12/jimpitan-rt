@@ -109,6 +109,9 @@ Future<void> bukaPencatatanRumah(
       metode: metode,
       isiQr: isiQr,
       peringatan: peringatan,
+      // Jalur yang mengganti halaman (scan QR) menandai form agar setelah
+      // simpan petugas kembali ke layar scan, bukan ke Beranda.
+      kembaliKePindai: gantiHalaman,
     ),
     gantiHalaman,
   );
