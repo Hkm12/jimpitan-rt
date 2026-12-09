@@ -7,13 +7,19 @@ import { bacaSesi, dataLokal, hapusToken, simpanProfil, useVersiData } from '@/l
 import { pasangPemicuSinkron, sinkronSekarang } from '@/lib/sync';
 import type { PencatatanSayaPull, ProfilPengguna, RumahPull } from '@/lib/types';
 import { IndikatorSinkron } from '@/components/IndikatorSinkron';
-import { DialogKonfirmasi, Toast, useToast } from '@/components/ui';
+import { BatasGalat } from '@/components/BatasGalat';
+import { FormKodeManual } from '@/components/FormKodeManual';
+import { DialogKonfirmasi, PesanGalat, Toast, Tombol, useToast } from '@/components/ui';
+import { muatDenganCobaLagi } from '@/lib/muatMalas';
 import { BerandaScreen } from '@/screens/BerandaScreen';
 import { RumahScreen } from '@/screens/RumahScreen';
 
-// Pemindai QR (html5-qrcode) besar — dimuat malas hanya saat layar pindai dibuka.
+// Pemindai QR (html5-qrcode) besar — dimuat malas hanya saat layar pindai dibuka,
+// dengan satu percobaan ulang agar kegagalan muat chunk sesaat tidak fatal.
 const ScanScreen = lazy(() =>
-  import('@/screens/ScanScreen').then((m) => ({ default: m.ScanScreen })),
+  muatDenganCobaLagi(() =>
+    import('@/screens/ScanScreen').then((m) => ({ default: m.ScanScreen })),
+  ),
 );
 import { RiwayatScreen } from '@/screens/RiwayatScreen';
 import { RekapTabScreen } from '@/screens/RekapTabScreen';
@@ -92,6 +98,7 @@ export default function App() {
   const [gantiPw, setGantiPw] = useState(false);
   const [menuBuka, setMenuBuka] = useState(false);
   const [konfirmasiKeluar, setKonfirmasiKeluar] = useState(false);
+  const [kunciPemulihan, setKunciPemulihan] = useState(0);
   const [dialogCatat, setDialogCatat] = useState<DialogCatat | null>(null);
   const { toast, tampilkan } = useToast();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -278,9 +285,28 @@ export default function App() {
       switch (layar.jenis) {
         case 'pindai':
           return (
-            <Suspense fallback={<p className="text-base text-slate-500">Menyiapkan pemindai…</p>}>
-              <ScanScreen onCatat={mintaCatat} onKembali={() => setLayar(null)} />
-            </Suspense>
+            <BatasGalat
+              cadangan={(_galat, cobaLagi) => (
+                <div className="space-y-4">
+                  <button
+                    type="button"
+                    onClick={() => setLayar(null)}
+                    className="min-h-[44px] text-base font-semibold text-brand-700"
+                  >
+                    ← Kembali
+                  </button>
+                  <PesanGalat pesan="Layar pindai bermasalah di perangkat ini. Pencatatan tetap bisa lewat kode rumah manual di bawah ini." />
+                  <FormKodeManual onCatat={mintaCatat} />
+                  <Tombol varian="biasa" onClick={cobaLagi}>
+                    Coba Buka Kamera Lagi
+                  </Tombol>
+                </div>
+              )}
+            >
+              <Suspense fallback={<p className="text-base text-slate-500">Menyiapkan pemindai…</p>}>
+                <ScanScreen onCatat={mintaCatat} onKembali={() => setLayar(null)} />
+              </Suspense>
+            </BatasGalat>
           );
         case 'status-sinkron':
           return <StatusSinkronScreen onKembali={() => setLayar(null)} />;
@@ -428,7 +454,28 @@ export default function App() {
         </div>
       </header>
 
-      <main className="flex-1 px-4 pt-4 pb-28">{isiLayar}</main>
+      <main className="flex-1 px-4 pt-4 pb-28">
+        <BatasGalat
+          key={kunciPemulihan}
+          cadangan={() => (
+            <div className="space-y-4">
+              <PesanGalat pesan="Terjadi gangguan saat menampilkan layar ini. Data Anda aman — pencatatan yang belum terkirim tetap tersimpan di perangkat." />
+              <Tombol
+                onClick={() => {
+                  setForm(null);
+                  setLayar(null);
+                  setTab('beranda');
+                  setKunciPemulihan((k) => k + 1);
+                }}
+              >
+                Kembali ke Beranda
+              </Tombol>
+            </div>
+          )}
+        >
+          {isiLayar}
+        </BatasGalat>
+      </main>
 
       <nav
         className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"

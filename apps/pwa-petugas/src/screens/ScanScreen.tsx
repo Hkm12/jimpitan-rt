@@ -1,17 +1,30 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Html5Qrcode } from 'html5-qrcode';
-import { rumahDariKode, rumahDariQr } from '@/lib/konteks';
+import { useEffect, useRef, useState } from 'react';
+import { rumahDariQr } from '@/lib/konteks';
+import { PengamanPemindai } from '@/lib/pemindai';
 import { dataLokal, useVersiData } from '@/lib/store';
 import type { RumahPull } from '@/lib/types';
-import { gayaInput, Kartu, Kolom, PesanGalat, Tombol } from '@/components/ui';
+import { Kartu, PesanGalat } from '@/components/ui';
+import { FormKodeManual } from '@/components/FormKodeManual';
 
 const ID_PEMBACA = 'pembaca-qr-petugas';
+
+type KelasHtml5Qrcode = (typeof import('html5-qrcode'))['Html5Qrcode'];
+type PemindaiQr = InstanceType<KelasHtml5Qrcode>;
 
 /**
  * Pindai QR rumah lewat kamera (html5-qrcode/getUserMedia).
  * Bila kamera tidak tersedia/ditolak, petugas memakai input kode rumah manual —
  * pencatatan dari jalur ini berstatus input manual (catatan wajib), sama seperti
  * memilih rumah dari daftar.
+ *
+ * Ketahanan (insiden layar putih 2026-12-09):
+ * - html5-qrcode dimuat dinamis di dalam effect dan semua inisialisasinya
+ *   dibungkus try/catch: kegagalan memuat/memulai library hanya mematikan
+ *   kamera (status kameraGagal), tidak pernah layar.
+ * - stop() milik library MELEMPAR secara sinkron bila dipanggil saat tidak
+ *   memindai / transisi berjalan. Semua penghentian kamera wajib lewat
+ *   PengamanPemindai (satu pintu, tidak pernah melempar) — termasuk dari
+ *   cleanup effect di bawah.
  */
 export function ScanScreen({
   onCatat,
@@ -29,72 +42,90 @@ export function ScanScreen({
   // Android); di iOS Safari tombolnya disembunyikan dengan anggun. Bawaan mati.
   const [senterAda, setSenterAda] = useState(false);
   const [senterNyala, setSenterNyala] = useState(false);
-  const [kode, setKode] = useState('');
-  const pemindaiRef = useRef<Html5Qrcode | null>(null);
+  const pemindaiRef = useRef<PemindaiQr | null>(null);
+  const pengamanRef = useRef<PengamanPemindai | null>(null);
   const selesaiRef = useRef(false);
 
   useEffect(() => {
-    const pemindai = new Html5Qrcode(ID_PEMBACA, { verbose: false });
-    pemindaiRef.current = pemindai;
     let dibatalkan = false;
 
-    pemindai
-      .start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 240, height: 240 } },
-        (teks) => {
-          if (selesaiRef.current) return;
-          const pull = dataLokal.pull;
-          const rumah = pull ? rumahDariQr(pull, teks) : null;
-          if (!rumah) {
-            setGalat('QR tidak dikenal. Pastikan QR rumah resmi NEXTARA, atau gunakan kode rumah manual di bawah.');
-            return;
-          }
-          selesaiRef.current = true;
-          void pemindai.stop().catch(() => undefined);
-          // Getar singkat sebagai umpan balik pindai (bila perangkat mendukung).
-          if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(80);
-          onCatat(rumah, 'scan_qr', teks);
-        },
-        () => undefined,
-      )
-      .then(() => {
-        if (dibatalkan) return;
-        setKameraSiap(true);
-        try {
-          const kemampuan = pemindai.getRunningTrackCapabilities() as MediaTrackCapabilities & {
-            torch?: boolean;
-          };
-          if (kemampuan?.torch) setSenterAda(true);
-        } catch {
-          // Trek belum siap / tidak didukung: tombol senter tetap disembunyikan.
-        }
-      })
-      .catch(() => {
+    void (async () => {
+      let Html5Qrcode: KelasHtml5Qrcode;
+      try {
+        ({ Html5Qrcode } = await import('html5-qrcode'));
+      } catch {
         if (!dibatalkan) setKameraGagal(true);
-      });
+        return;
+      }
+      if (dibatalkan) return;
+
+      let pemindai: PemindaiQr;
+      try {
+        pemindai = new Html5Qrcode(ID_PEMBACA, { verbose: false });
+      } catch {
+        if (!dibatalkan) setKameraGagal(true);
+        return;
+      }
+      pemindaiRef.current = pemindai;
+      const pengaman = new PengamanPemindai(pemindai);
+      pengamanRef.current = pengaman;
+
+      try {
+        await pemindai.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 240, height: 240 } },
+          (teks) => {
+            if (selesaiRef.current) return;
+            const pull = dataLokal.pull;
+            const rumah = pull ? rumahDariQr(pull, teks) : null;
+            if (!rumah) {
+              setGalat('QR tidak dikenal. Pastikan QR rumah resmi NEXTARA, atau gunakan kode rumah manual di bawah.');
+              return;
+            }
+            selesaiRef.current = true;
+            // Hentikan kamera lewat pengaman — stop() library dapat melempar
+            // sinkron dan tidak boleh mengganggu navigasi ke form. Cleanup
+            // effect memakai pengaman yang sama: penghentian hanya sekali.
+            void pengamanRef.current?.hentikan();
+            // Getar singkat sebagai umpan balik pindai (bila perangkat mendukung).
+            if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(80);
+            onCatat(rumah, 'scan_qr', teks);
+          },
+          () => undefined,
+        );
+      } catch {
+        if (!dibatalkan) setKameraGagal(true);
+        return;
+      }
+      if (dibatalkan) {
+        // Layar ditutup selagi start() masih berjalan: matikan kamera yang
+        // baru menyala lewat pengaman agar tidak tertinggal menyala.
+        void pengaman.hentikan();
+        return;
+      }
+      setKameraSiap(true);
+      try {
+        const kemampuan = pemindai.getRunningTrackCapabilities() as MediaTrackCapabilities & {
+          torch?: boolean;
+        };
+        if (kemampuan?.torch) setSenterAda(true);
+      } catch {
+        // Trek belum siap / tidak didukung: tombol senter tetap disembunyikan.
+      }
+    })();
 
     return () => {
       dibatalkan = true;
-      if (pemindaiRef.current) {
-        void pemindaiRef.current.stop().catch(() => undefined);
-        pemindaiRef.current = null;
-      }
+      // JANGAN memanggil stop() library langsung di sini: ia melempar sinkron
+      // bila pemindai tidak sedang memindai, dan lemparan di cleanup effect
+      // pernah mengosongkan seluruh aplikasi. PengamanPemindai tidak melempar.
+      void pengamanRef.current?.hentikan();
+      pengamanRef.current = null;
+      pemindaiRef.current = null;
     };
     // onCatat sengaja tidak menjadi dependensi: pemindai dibuat sekali per layar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  function kirimKode(ev: FormEvent) {
-    ev.preventDefault();
-    const pull = dataLokal.pull;
-    const rumah = pull ? rumahDariKode(pull, kode) : null;
-    if (!rumah) {
-      setGalat(`Kode rumah "${kode.trim()}" tidak ditemukan. Periksa kembali kode pada stiker rumah.`);
-      return;
-    }
-    onCatat(rumah, 'manual', null);
-  }
 
   async function alihkanSenter() {
     const pemindai = pemindaiRef.current;
@@ -157,24 +188,7 @@ export function ScanScreen({
         ) : null}
       </Kartu>
 
-      <Kartu>
-        <h2 className="text-lg font-bold text-slate-900">Input Kode Rumah Manual</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Tanpa scan QR, pencatatan dianggap input manual dan catatan wajib diisi.
-        </p>
-        <form onSubmit={kirimKode} className="mt-3 space-y-3">
-          <Kolom label="Kode rumah" wajib>
-            <input
-              className={gayaInput}
-              value={kode}
-              onChange={(e) => setKode(e.target.value)}
-              placeholder="Contoh: A1"
-              autoCapitalize="characters"
-            />
-          </Kolom>
-          <Tombol type="submit">Lanjut ke Form Pencatatan</Tombol>
-        </form>
-      </Kartu>
+      <FormKodeManual onCatat={onCatat} />
     </div>
   );
 }
