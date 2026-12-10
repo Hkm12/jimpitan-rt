@@ -19,10 +19,13 @@ final class BuatJadwalAction
 
     /**
      * @param  array{periode_id: string, petugas_id: string, tanggal_tugas: string, jam_mulai?: ?string, jam_selesai?: ?string, zona_id?: ?string, catatan?: ?string}  $data
+     * @param  bool  $beriTahu  false = jangan kirim push "jadwal dibuat" (dipakai wizard
+     *                          Jadwalkan 1 Bulan: keputusan Ilham 2026-12-10, petugas hanya
+     *                          diingatkan pada hari tugasnya pukul 08:00).
      */
-    public function __invoke(array $data, User $oleh, bool $catatAudit = true): JadwalPetugas
+    public function __invoke(array $data, User $oleh, bool $catatAudit = true, bool $beriTahu = true): JadwalPetugas
     {
-        return DB::transaction(function () use ($data, $oleh, $catatAudit) {
+        return DB::transaction(function () use ($data, $oleh, $catatAudit, $beriTahu) {
             $periode = PeriodeJimpitan::query()->lockForUpdate()->findOrFail($data['periode_id']);
             $petugas = Petugas::query()->with('user')->findOrFail($data['petugas_id']);
 
@@ -43,7 +46,9 @@ final class BuatJadwalAction
             }
 
             // Notifikasi push ke HP petugas (tidak pernah menggagalkan pembuatan jadwal).
-            $this->pemberitahu->jadwalDibuat($jadwal);
+            if ($beriTahu) {
+                $this->pemberitahu->jadwalDibuat($jadwal);
+            }
 
             return $jadwal;
         });

@@ -5,6 +5,7 @@ use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Auth\Http\Controllers\AdminAuthController;
 use App\Modules\Dashboard\Http\Controllers\DashboardController;
 use App\Modules\Denda\Http\Controllers\DendaController;
+use App\Modules\Jadwal\Http\Controllers\JadwalBulananController;
 use App\Modules\Jadwal\Http\Controllers\JadwalController;
 use App\Modules\Jadwal\Http\Controllers\TugasController;
 use App\Modules\Jimpitan\Http\Controllers\LunasBulananController;
@@ -77,6 +78,9 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
 
     // WA-06 Jadwal petugas (DELETE = batalkan)
     Route::post('jadwal/salin', [JadwalController::class, 'salin'])->name('jadwal.salin');
+    // Wizard "Jadwalkan 1 Bulan" (2026-12-10): grid bulanan + generate massal.
+    Route::get('jadwal/bulanan', [JadwalBulananController::class, 'grid'])->name('jadwal.bulanan.grid');
+    Route::post('jadwal/bulanan', [JadwalBulananController::class, 'generate'])->name('jadwal.bulanan.generate');
     Route::apiResource('jadwal', JadwalController::class)->parameters(['jadwal' => 'jadwal']);
 
     // Tugas petugas (verifikasi di Tahap 5)
