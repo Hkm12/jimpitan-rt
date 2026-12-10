@@ -31,7 +31,17 @@ final class PemberitahuJadwal
         $this->kirim($jadwal, 'Jadwal jimpitan diubah', 'Jadwal tugas Anda diubah menjadi');
     }
 
-    private function kirim(JadwalPetugas $jadwal, string $judul, string $awalanIsi): void
+    /**
+     * Pengingat hari-H (keputusan Ilham 2026-12-10): dikirim perintah terjadwal Sabtu
+     * 08:00 hanya kepada petugas yang bertugas hari itu — satu-satunya push penjadwalan
+     * untuk jadwal hasil wizard bulanan, dan pengingat untuk semua jadwal Sabtu.
+     */
+    public function pengingatTugasHariIni(JadwalPetugas $jadwal): void
+    {
+        $this->kirim($jadwal, 'Pengingat tugas jimpitan hari ini', 'Hari ini Anda bertugas jimpitan', 'pengingat_tugas');
+    }
+
+    private function kirim(JadwalPetugas $jadwal, string $judul, string $awalanIsi, string $jenis = 'jadwal'): void
     {
         try {
             if (! $this->pengirim->aktif()) {
@@ -64,7 +74,7 @@ final class PemberitahuJadwal
             $isi = "{$awalanIsi} {$tanggal}{$jam}{$zona}. Ketuk untuk melihat tugas Anda.";
 
             $data = [
-                'jenis' => 'jadwal',
+                'jenis' => $jenis,
                 'jadwal_id' => $jadwal->id,
                 'tugas_id' => $jadwal->tugas?->id ?? '',
                 'tanggal_tugas' => $jadwal->tanggal_tugas->format('Y-m-d'),
