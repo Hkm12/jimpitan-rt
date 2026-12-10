@@ -32,6 +32,8 @@ export const LABEL_STATUS_TUGAS: Record<string, string> = {
   diverifikasi: 'Diverifikasi',
   ditolak: 'Ditolak',
   dibatalkan: 'Dibatalkan',
+  // Ditutup otomatis oleh server setelah hari tugas berakhir (Sabtu 24:00, 2026-12-10).
+  ditutup: 'Ditutup otomatis',
 };
 
 export interface KonteksTugas {

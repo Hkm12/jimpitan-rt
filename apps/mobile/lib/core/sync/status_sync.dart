@@ -38,6 +38,9 @@ abstract final class StatusTugas {
   static const ditolak = 'ditolak';
   static const dibatalkan = 'dibatalkan';
 
+  /// Ditutup otomatis oleh server setelah hari tugas berakhir (Sabtu 24:00, 2026-12-10).
+  static const ditutup = 'ditutup';
+
   /// Petugas masih boleh menambah/mengubah pencatatan (A-27).
   static bool bisaDiubahPetugas(String status) => status == berlangsung || status == ditolak;
 
@@ -47,6 +50,7 @@ abstract final class StatusTugas {
     diverifikasi => 'Diverifikasi',
     ditolak => 'Ditolak Admin — perlu revisi',
     dibatalkan => 'Dibatalkan',
+    ditutup => 'Ditutup otomatis',
     _ => status,
   };
 }
