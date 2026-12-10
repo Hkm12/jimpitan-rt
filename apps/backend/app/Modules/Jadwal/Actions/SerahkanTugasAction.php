@@ -7,6 +7,7 @@ use App\Core\Exceptions\AturanBisnisException;
 use App\Modules\Absensi\Models\AbsensiPetugas;
 use App\Modules\Jadwal\Enums\StatusTugas;
 use App\Modules\Jadwal\Models\TugasPetugas;
+use App\Modules\Jadwal\Support\PenjagaTugas;
 use App\Modules\Jadwal\Support\RekapTugas;
 use App\Modules\Jimpitan\Enums\StatusData;
 use App\Modules\Jimpitan\Models\PencatatanJimpitan;
@@ -27,6 +28,9 @@ final class SerahkanTugasAction
             if ($tugas->petugas_id !== $petugas->id) {
                 throw new AturanBisnisException('TIDAK_DITEMUKAN', 'Tugas tidak ditemukan.', 404);
             }
+            // Tutup otomatis (2026-12-10): menyerahkan adalah kegiatan hari tugas — setelah
+            // tugas ditutup otomatis, penyerahan ditolak dengan kode khusus yang jelas.
+            PenjagaTugas::pastikanBelumTutup($tugas);
             if (! $tugas->status->bisaDiubahPetugas()) {
                 throw new AturanBisnisException('TUGAS_TERKUNCI', "Tugas berstatus {$tugas->status->value} dan tidak dapat diserahkan.");
             }

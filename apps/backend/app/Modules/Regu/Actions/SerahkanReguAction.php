@@ -6,6 +6,7 @@ use App\Core\Audit\AuditLogger;
 use App\Core\Exceptions\AturanBisnisException;
 use App\Modules\Jadwal\Enums\StatusTugas;
 use App\Modules\Jadwal\Models\TugasPetugas;
+use App\Modules\Jadwal\Support\PenjagaTugas;
 use App\Modules\Jadwal\Support\RekapTugas;
 use App\Modules\Pengguna\Models\Petugas;
 use App\Modules\Regu\Models\SerahanRegu;
@@ -36,6 +37,10 @@ final class SerahkanReguAction
             if ($anggota->isEmpty() || $anggota->doesntContain('petugas_id', $oleh->id)) {
                 throw new AturanBisnisException('TIDAK_DITEMUKAN', 'Data atau alamat yang diminta tidak ditemukan.', 404);
             }
+
+            // Tutup otomatis (2026-12-10): serahkan regu adalah kegiatan hari tugas; setelah
+            // tugas acuan ditutup otomatis, seluruh penyerahan regu malam itu ditolak jelas.
+            PenjagaTugas::pastikanBelumTutup($tugasAcuan);
 
             $status = PenentuRegu::statusSelesai($periode, $kunci['tanggal'], $zona);
             if ($status['jumlah_rumah'] === 0) {

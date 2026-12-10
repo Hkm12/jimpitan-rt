@@ -8,6 +8,7 @@ use App\Core\Support\WaktuServer;
 use App\Modules\Absensi\Models\AbsensiPetugas;
 use App\Modules\Jadwal\Enums\StatusTugas;
 use App\Modules\Jadwal\Models\TugasPetugas;
+use App\Modules\Jadwal\Support\PenjagaTugas;
 use App\Modules\Jimpitan\Enums\MetodeInput;
 use App\Modules\Jimpitan\Enums\StatusData;
 use App\Modules\Jimpitan\Enums\StatusPencatatan;
@@ -38,6 +39,9 @@ use Illuminate\Support\Facades\DB;
  *    (petugas.zona_id, atau zona jadwal tugas sebagai cadangan).
  *  - RUMAH_SUDAH_DICATAT (2026-12-09): rumah sudah dicatat PETUGAS LAIN pada periode ini →
  *    ditolak dengan nama + jam pencatat pertama; tidak ada baris konflik baru.
+ *  - TUGAS_SUDAH_TUTUP (2026-12-10): tugas sudah ditutup otomatis (Sabtu 24:00) dan kegiatan
+ *    ini dibuat SETELAH hari tugas. Catatan yang dibuat pada hari tugas tetap diterima
+ *    walau tersinkron menyusul (lihat PenjagaTugas).
  * Harus dipanggil di dalam transaksi database.
  */
 final class TerimaPencatatanAction
@@ -69,11 +73,16 @@ final class TerimaPencatatanAction
             }
             // Pembatalan oleh petugas sendiri (desain 2026-12-08): koreksi diri sebelum tugas
             // diserahkan. Rumah bebas dicatat ulang (catatan baru) setelah dibatalkan.
+            // Pengecualian tutup otomatis (2026-12-10): pembatalan atas catatan yang dibuat
+            // pada hari tugas tetap diterima walau tugas sudah ditutup otomatis, karena ia
+            // koreksi atas kegiatan hari tugas yang tersinkron menyusul — bukan kegiatan baru.
             if (($data['aksi'] ?? null) === 'batalkan') {
                 if ($ada->status_data === StatusData::Dibatalkan) {
                     return ['hasil' => self::DUPLIKAT, 'pencatatan' => $ada];
                 }
-                if (! $tugas->status->bisaDiubahPetugas()) {
+                $pengecualianTutup = PenjagaTugas::sudahTutup($tugas)
+                    && PenjagaTugas::sinkronMasihDiterima($tugas, CarbonImmutable::instance($ada->dicatat_at_perangkat));
+                if (! $tugas->status->bisaDiubahPetugas() && ! $pengecualianTutup) {
                     throw new AturanBisnisException('TUGAS_TERKUNCI', 'Tugas sudah diserahkan sehingga pencatatan tidak bisa dibatalkan.');
                 }
                 $lama = $ada->status_data->value;
@@ -102,7 +111,8 @@ final class TerimaPencatatanAction
             }
         }
 
-        $this->pastikanTugasTerbuka($tugas);
+        $dicatatAt = CarbonImmutable::parse($data['dicatat_at_perangkat'])->utc();
+        $this->pastikanTugasTerbuka($tugas, $ada, $dicatatAt);
 
         $rumah = Rumah::withTrashed()->find($data['rumah_id']);
         if ($rumah === null || $rumah->trashed()) {
@@ -114,7 +124,6 @@ final class TerimaPencatatanAction
 
         $status = StatusPencatatan::from($data['status']);
         $metode = MetodeInput::from($data['metode_input']);
-        $dicatatAt = CarbonImmutable::parse($data['dicatat_at_perangkat'])->utc();
         $qr = $metode === MetodeInput::ScanQr ? $this->qrValid($data['qr_token'] ?? null, $rumah, $dicatatAt) : null;
 
         $tagihan = (int) $data['nominal_tagihan'];
@@ -242,12 +251,25 @@ final class TerimaPencatatanAction
         );
     }
 
-    private function pastikanTugasTerbuka(TugasPetugas $tugas): void
+    /**
+     * Gerbang keadaan tugas sebelum pencatatan diterima.
+     *
+     * Tutup otomatis (2026-12-10): bila tugas sudah ditutup otomatis (status Ditutup, atau
+     * masih terbuka tetapi hari tugas sudah lewat), yang menentukan adalah WAKTU BUAT
+     * kegiatan ini — untuk baris yang sudah ada di server dipakai cap tersimpan (fakta
+     * yang sudah diterima server), untuk baris baru dipakai dicatat_at_perangkat payload.
+     * Kegiatan yang dibuat pada hari tugas tetap lolos ke pemeriksaan lama di bawah
+     * (periode dibuka + wajib absen masuk); yang dibuat sesudahnya ditolak TUGAS_SUDAH_TUTUP.
+     */
+    private function pastikanTugasTerbuka(TugasPetugas $tugas, ?PencatatanJimpitan $ada, CarbonImmutable $dicatatAt): void
     {
         if ($tugas->status === StatusTugas::Dibatalkan) {
             throw new AturanBisnisException('TUGAS_DIBATALKAN', 'Jadwal/tugas ini sudah dibatalkan Admin.');
         }
-        if (! $tugas->status->bisaDiubahPetugas()) {
+        if (PenjagaTugas::sudahTutup($tugas)) {
+            $dibuatPada = $ada !== null ? CarbonImmutable::instance($ada->dicatat_at_perangkat) : $dicatatAt;
+            PenjagaTugas::pastikanSinkronMasihDiterima($tugas, $dibuatPada);
+        } elseif (! $tugas->status->bisaDiubahPetugas()) {
             throw new AturanBisnisException('TUGAS_TERKUNCI', 'Tugas sudah diserahkan sehingga pencatatan terkunci.');
         }
         if (! $tugas->periode->dibuka()) {

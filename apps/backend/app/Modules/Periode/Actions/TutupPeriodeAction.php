@@ -13,8 +13,11 @@ use App\Modules\Periode\Models\PeriodeJimpitan;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Menutup periode (A-12): hanya bila semua tugas sudah diverifikasi/dibatalkan dan tidak ada konflik.
- * Setelah ditutup, pencatatan & absensi baru ditolak.
+ * Menutup periode (A-12): hanya bila semua tugas sudah diverifikasi/dibatalkan/ditutup-otomatis
+ * dan tidak ada konflik. Setelah ditutup, pencatatan & absensi baru ditolak.
+ * Tugas berstatus Ditutup (penutupan otomatis Sabtu 24:00, 2026-12-10) adalah status akhir:
+ * ia tidak pernah diserahkan sehingga tidak akan pernah diverifikasi — memperlakukannya
+ * sebagai penghalang akan membuat periode berisi tugas seperti itu mustahil ditutup.
  */
 final class TutupPeriodeAction
 {
@@ -28,7 +31,7 @@ final class TutupPeriodeAction
             }
 
             $tugasBelumSelesai = $periode->tugas()
-                ->whereNotIn('status', [StatusTugas::Diverifikasi->value, StatusTugas::Dibatalkan->value])
+                ->whereNotIn('status', [StatusTugas::Diverifikasi->value, StatusTugas::Dibatalkan->value, StatusTugas::Ditutup->value])
                 ->count();
             if ($tugasBelumSelesai > 0) {
                 throw new AturanBisnisException(

@@ -10,6 +10,7 @@ use App\Modules\Absensi\Models\AbsensiPetugas;
 use App\Modules\Jadwal\Enums\StatusJadwal;
 use App\Modules\Jadwal\Enums\StatusTugas;
 use App\Modules\Jadwal\Models\JadwalPetugas;
+use App\Modules\Jadwal\Support\PenjagaTugas;
 use App\Modules\Pengguna\Models\Perangkat;
 use App\Modules\Pengguna\Models\Petugas;
 use App\Modules\Regu\Models\SerahanRegu;
@@ -70,6 +71,20 @@ final class CatatAbsensiAction
 
             $waktuResmi = $this->waktuResmi($sumber, $waktuPerangkat, $offsetServerMs);
             $this->pastikanSesuaiTanggalTugas($jadwal, $waktuResmi);
+            // Tutup otomatis (2026-12-10): absen MASUK adalah kegiatan baru hari tugas.
+            // Bila tugas sudah ditutup, absen masuk hanya diterima bila waktu resminya
+            // masih pada tanggal tugas (absen Sabtu yang tersinkron Minggu); absen masuk
+            // baru sesudah hari tugas ditolak TUGAS_SUDAH_TUTUP.
+            // Absen PULANG sengaja TIDAK digerbang di sini: ia paruh penutup dari absen
+            // masuk hari tugas, dan aturan lama yang disetujui Ilham (desain 2026-12-08)
+            // memang mengizinkannya lewat tengah malam, dibatasi tanggal tugas + 1 oleh
+            // pastikanSesuaiTanggalTugas di atas. Lihat Audit-Jadwalkan-1-Bulan.md §D.2.
+            if ($aksi === self::MASUK) {
+                $jadwal->loadMissing('tugas');
+                if ($jadwal->tugas !== null) {
+                    PenjagaTugas::pastikanSinkronMasihDiterima($jadwal->tugas, $waktuResmi);
+                }
+            }
 
             $absensi = AbsensiPetugas::query()->where('jadwal_id', $jadwal->id)->lockForUpdate()->first();
 
