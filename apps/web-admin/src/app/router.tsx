@@ -32,6 +32,7 @@ export const rute: RouteObject[] = [
               { path: 'petugas', ...malas(() => import('@/features/petugas/pages/PetugasPage')) },
               { path: 'admin', ...malas(() => import('@/features/admin/pages/SuperAdminPage')) },
               { path: 'jadwal', ...malas(() => import('@/features/jadwal/pages/JadwalPage')) },
+              { path: 'jadwal/bulanan', ...malas(() => import('@/features/jadwal/pages/JadwalBulananPage')) },
               { path: 'absensi', ...malas(() => import('@/features/absensi/pages/AbsensiPage')) },
               { path: 'pantau', ...malas(() => import('@/features/regu/pages/PantauPage')) },
               { path: 'galeri', ...malas(() => import('@/features/regu/pages/GaleriPage')) },
