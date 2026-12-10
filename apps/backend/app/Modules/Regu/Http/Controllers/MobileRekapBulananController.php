@@ -11,11 +11,11 @@ use App\Modules\Jimpitan\Models\PencatatanJimpitan;
 use App\Modules\Jimpitan\Models\VerifikasiLunasBulanan;
 use App\Modules\Jimpitan\Support\PosisiBulanan;
 use App\Modules\Periode\Models\PeriodeJimpitan;
+use App\Modules\Periode\Support\BulanPenarikan;
 use App\Modules\Regu\Support\ZonaSaya;
 use App\Modules\Rumah\Enums\StatusHunian;
 use App\Modules\Rumah\Models\Rumah;
 use App\Modules\Rumah\Models\Zona;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -52,12 +52,12 @@ class MobileRekapBulananController extends Controller
         $petugas = $request->user()->petugas;
         $zonaSayaId = $petugas?->zona_id;
 
-        // Minggu penarikan bulan ini: periode yang tanggal_mulai (Senin)-nya jatuh di
-        // bulan+tahun diminta (atribusi bulan sama seperti PosisiBulanan).
-        $awal = CarbonImmutable::create($tahun, $bulan, 1);
+        // Minggu penarikan bulan ini: periode yang HARI SABTU-nya jatuh di bulan+tahun
+        // diminta (atribusi bulan aturan Sabtu, sama seperti PosisiBulanan).
+        $rentang = BulanPenarikan::rentangTanggalMulai($tahun, $bulan);
         $periode = PeriodeJimpitan::query()
-            ->whereDate('tanggal_mulai', '>=', $awal->toDateString())
-            ->whereDate('tanggal_mulai', '<', $awal->addMonth()->toDateString())
+            ->whereDate('tanggal_mulai', '>=', $rentang['mulai'])
+            ->whereDate('tanggal_mulai', '<', $rentang['akhir'])
             ->orderBy('tanggal_mulai')
             ->get();
         $minggu = $periode->map(fn (PeriodeJimpitan $p, int $i) => [

@@ -7,6 +7,7 @@ use App\Modules\Jadwal\Models\TugasPetugas;
 use App\Modules\Jimpitan\Enums\StatusData;
 use App\Modules\Jimpitan\Models\PencatatanJimpitan;
 use App\Modules\Pengguna\Models\Petugas;
+use App\Modules\Periode\Support\BulanPenarikan;
 use App\Modules\Rumah\Models\Rumah;
 use App\Modules\Rumah\Models\Zona;
 use Carbon\CarbonImmutable;
@@ -58,14 +59,14 @@ final class ZonaSaya
 
     /**
      * Riwayat pembayaran satu rumah pada bulan kalender yang diminta (atribusi bulan dari
-     * Senin periode, sama seperti PosisiBulanan) — HANYA yang terverifikasi, urut minggu.
+     * HARI SABTU periode — aturan Sabtu, sama seperti PosisiBulanan) — HANYA yang
+     * terverifikasi, urut minggu.
      *
      * @return array<int, array<string, mixed>>
      */
     public static function riwayatBulanan(Rumah $rumah, int $tahun, int $bulan): array
     {
-        $awal = CarbonImmutable::create($tahun, $bulan, 1);
-        $akhir = $awal->addMonth();
+        $rentang = BulanPenarikan::rentangTanggalMulai($tahun, $bulan);
 
         return PencatatanJimpitan::query()
             ->with(['petugas.user', 'periode', 'tugas.jadwal'])
@@ -73,8 +74,8 @@ final class ZonaSaya
             ->where('status_data', StatusData::Aktif->value)
             ->whereHas('tugas', fn ($q) => $q->where('status', StatusTugas::Diverifikasi->value))
             ->whereHas('periode', fn ($q) => $q
-                ->whereDate('tanggal_mulai', '>=', $awal->toDateString())
-                ->whereDate('tanggal_mulai', '<', $akhir->toDateString()))
+                ->whereDate('tanggal_mulai', '>=', $rentang['mulai'])
+                ->whereDate('tanggal_mulai', '<', $rentang['akhir']))
             ->get()
             ->sortBy(fn (PencatatanJimpitan $p) => $p->periode->tanggal_mulai->toDateString())
             ->map(fn (PencatatanJimpitan $p) => [

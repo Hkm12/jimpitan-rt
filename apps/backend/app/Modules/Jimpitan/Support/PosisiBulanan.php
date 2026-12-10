@@ -6,6 +6,7 @@ use App\Modules\Jadwal\Enums\StatusTugas;
 use App\Modules\Jimpitan\Enums\StatusData;
 use App\Modules\Jimpitan\Enums\StatusLunasBulanan;
 use App\Modules\Pengaturan\Support\DaftarPengaturan;
+use App\Modules\Periode\Support\BulanPenarikan;
 use App\Modules\Rumah\Models\Rumah;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -16,8 +17,9 @@ use Illuminate\Support\Facades\DB;
  * yang sudah ada tidak diubah dan tidak dimigrasikan.
  *
  * Aturan hitung (target T = pengaturan "jimpitan.target_bulanan" yang berlaku saat ini):
- * - Bulan sebuah pencatatan ditentukan dari bulan kalender tanggal_mulai periode mingguannya
- *   (hari Senin), agar rekap bulanan selalu cocok dengan rekap mingguan.
+ * - Bulan sebuah pencatatan ditentukan dari bulan kalender HARI SABTU periode mingguannya
+ *   (aturan Sabtu, keputusan Ilham 2026-12-10 — lihat Periode\Support\BulanPenarikan):
+ *   penarikan Sabtu awal bulan masuk bulan itu, bukan bulan sebelumnya.
  * - total(bulan) = saldo_awal + terbayar(bulan); hanya pencatatan berstatus data "aktif" yang dihitung.
  * - Bila total >= T, rumah mencapai target dan kelebihan (total - T) menjadi saldo_awal bulan
  *   berikutnya. Bila belum mencapai target, tidak ada saldo yang terbawa (kekurangan bulan itu
@@ -57,7 +59,7 @@ final class PosisiBulanan
 
         $hasil = [];
         foreach ($baris as $b) {
-            $kunci = CarbonImmutable::parse($b->tanggal_mulai)->format('Y-m');
+            $kunci = BulanPenarikan::kunciDariTanggalMulai($b->tanggal_mulai);
             $hasil[$b->rumah_id][$kunci] = ($hasil[$b->rumah_id][$kunci] ?? 0) + (int) $b->total;
         }
 
