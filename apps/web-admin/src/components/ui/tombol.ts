@@ -17,7 +17,7 @@ const UKURAN: Record<UkuranTombol, string> = {
 
 export function kelasTombol(varian: VarianTombol = 'primary', ukuran: UkuranTombol = 'md', ekstra?: string): string {
   return cn(
-    'inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed',
+    'inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap transition duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100',
     VARIAN[varian],
     UKURAN[ukuran],
     ekstra,

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/Alert';
-import { Button } from '@/components/ui/Button';
+import { Button, TombolLink } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Checkbox } from '@/components/ui/Input';
 import { Field } from '@/components/ui/Field';
@@ -144,12 +144,14 @@ export default function JadwalPage() {
         judul="Jadwal Petugas"
         deskripsi="Klik sel untuk menambah jadwal, klik jadwal untuk mengubah atau membatalkan. Setiap jadwal otomatis membuat satu tugas."
         aksi={
-          aktif &&
-          dapatDiubah && (
-            <Button varian="secondary" onClick={() => setSalin(true)}>
-              Salin dari periode lain
-            </Button>
-          )
+          <span className="flex gap-2">
+            <TombolLink to="/jadwal/bulanan">Jadwalkan 1 Bulan</TombolLink>
+            {aktif && dapatDiubah && (
+              <Button varian="secondary" onClick={() => setSalin(true)}>
+                Salin dari periode lain
+              </Button>
+            )}
+          </span>
         }
       />
       {periode.error ? (

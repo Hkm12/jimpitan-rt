@@ -5,8 +5,10 @@ use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Auth\Http\Controllers\AdminAuthController;
 use App\Modules\Dashboard\Http\Controllers\DashboardController;
 use App\Modules\Denda\Http\Controllers\DendaController;
+use App\Modules\Jadwal\Http\Controllers\JadwalBulananController;
 use App\Modules\Jadwal\Http\Controllers\JadwalController;
 use App\Modules\Jadwal\Http\Controllers\TugasController;
+use App\Modules\Jimpitan\Http\Controllers\LunasBulananController;
 use App\Modules\Jimpitan\Http\Controllers\PencatatanController;
 use App\Modules\Kas\Http\Controllers\KasController;
 use App\Modules\Kas\Http\Controllers\KategoriKasController;
@@ -76,6 +78,9 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
 
     // WA-06 Jadwal petugas (DELETE = batalkan)
     Route::post('jadwal/salin', [JadwalController::class, 'salin'])->name('jadwal.salin');
+    // Wizard "Jadwalkan 1 Bulan" (2026-12-10): grid bulanan + generate massal.
+    Route::get('jadwal/bulanan', [JadwalBulananController::class, 'grid'])->name('jadwal.bulanan.grid');
+    Route::post('jadwal/bulanan', [JadwalBulananController::class, 'generate'])->name('jadwal.bulanan.generate');
     Route::apiResource('jadwal', JadwalController::class)->parameters(['jadwal' => 'jadwal']);
 
     // Tugas petugas (verifikasi di Tahap 5)
@@ -89,6 +94,7 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     // WA-07 Absensi
     Route::get('absensi', [AbsensiController::class, 'index'])->name('absensi.index');
     Route::post('absensi/{absensi}/konfirmasi', [AbsensiController::class, 'konfirmasi'])->name('absensi.konfirmasi');
+    Route::post('absensi/{absensi}/konfirmasi-kehadiran', [AbsensiController::class, 'konfirmasiKehadiran'])->name('absensi.konfirmasi-kehadiran');
 
     // WA-09 Pencatatan jimpitan
     Route::get('pencatatan', [PencatatanController::class, 'index'])->name('pencatatan.index');
@@ -96,8 +102,15 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     Route::post('pencatatan/{pencatatan}/batalkan', [PencatatanController::class, 'batalkan'])->name('pencatatan.batalkan');
     Route::post('pencatatan/{pencatatan}/selesaikan-konflik', [PencatatanController::class, 'selesaikanKonflik'])->name('pencatatan.selesaikan-konflik');
 
+    // WA-09b Lunas jimpitan bulanan (rutin masuk bulan berjalan, kelebihan tutup tunggakan tertua, sisa kredit)
+    Route::get('lunas-bulanan', [LunasBulananController::class, 'index'])->name('lunas-bulanan.index');
+    Route::post('lunas-bulanan/{rumah}/verifikasi', [LunasBulananController::class, 'verifikasi'])->name('lunas-bulanan.verifikasi');
+    Route::post('lunas-bulanan/{rumah}/pemutihan', [LunasBulananController::class, 'pemutihan'])->name('lunas-bulanan.pemutihan');
+
     // Regu: pantau penarikan realtime & setoran gabungan (K-34..K-36)
     Route::get('pantau', [PantauReguController::class, 'index'])->name('pantau');
+    Route::get('regu/foto-galeri', [PantauReguController::class, 'galeriFoto'])->name('regu.foto-galeri');
+    Route::get('regu/serahan/{serahan}/foto', [PantauReguController::class, 'fotoSerahan'])->name('regu.serahan.foto');
     Route::get('setoran-regu', [SetoranReguController::class, 'index'])->name('setoran-regu.index');
     Route::post('setoran-regu', [SetoranReguController::class, 'store'])->name('setoran-regu.store');
     Route::get('setoran-regu/{setoran}', [SetoranReguController::class, 'show'])->name('setoran-regu.show');
@@ -121,6 +134,7 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     Route::get('kas/{kas}/lampiran', [KasController::class, 'lampiran'])->name('kas.lampiran');
 
     // WA-12 Laporan (?format=csv untuk ekspor)
+    Route::get('laporan/bulanan', [LaporanController::class, 'bulanan'])->name('laporan.bulanan');
     Route::get('laporan/jimpitan', [LaporanController::class, 'jimpitan'])->name('laporan.jimpitan');
     Route::get('laporan/tunggakan', [LaporanController::class, 'tunggakan'])->name('laporan.tunggakan');
     Route::get('laporan/petugas', [LaporanController::class, 'petugas'])->name('laporan.petugas');

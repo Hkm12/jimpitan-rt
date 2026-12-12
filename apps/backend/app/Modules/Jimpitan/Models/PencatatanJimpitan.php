@@ -36,7 +36,7 @@ class PencatatanJimpitan extends Model
     protected $fillable = [
         'id', 'periode_id', 'rumah_id', 'tugas_id', 'petugas_id', 'nominal_tagihan', 'nominal_diterima', 'status',
         'metode_input', 'qr_rumah_id', 'catatan', 'dicatat_at_perangkat', 'diterima_server_at', 'versi', 'status_data',
-        'dibatalkan_oleh', 'dibatalkan_at', 'alasan_batal', 'perangkat_id', 'sync_batch_id',
+        'dibatalkan_oleh', 'dibatalkan_at', 'alasan_batal', 'dibatalkan_via', 'perangkat_id', 'sync_batch_id',
     ];
 
     protected function casts(): array

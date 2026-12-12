@@ -100,7 +100,14 @@ class AbsensiRepository {
 
     if (!(aksi == AksiAbsensi.pulang && k.masukTertunda)) {
       try {
-        final data = await _api.absen(aksi: aksi.nilai, id: id, jadwalId: jadwalId, waktuPerangkat: isoWib(sekarang));
+        final data = await _api.absen(
+          aksi: aksi.nilai,
+          id: id,
+          jadwalId: jadwalId,
+          waktuPerangkat: isoWib(sekarang),
+          // Aplikasi versi ini selalu memakai alur regu untuk absen pulang (desain 2026-12-08).
+          modeRegu: aksi == AksiAbsensi.pulang,
+        );
         await terapkanAbsensiServer(_db, data);
         final waktu = parseWaktu(aksi == AksiAbsensi.masuk ? data['waktu_masuk'] : data['waktu_pulang']);
         return HasilAbsensi(online: true, waktu: waktu ?? estimasi);

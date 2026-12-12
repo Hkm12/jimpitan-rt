@@ -1,4 +1,4 @@
-import type { RefZona } from '@/types/api';
+import type { RefPetugas, RefZona } from '@/types/api';
 import type { QrRumah } from '@/features/qr/types';
 
 export type StatusHunian = 'dihuni' | 'kosong' | 'tidak_aktif';
@@ -31,6 +31,8 @@ export interface Zona {
   keterangan: string | null;
   urutan: number;
   jumlah_rumah?: number;
+  /** Ketua zona saat ini (petugas ber-zona zona ini), atau null bila belum ditetapkan. */
+  ketua: RefPetugas | null;
 }
 
 export interface RiwayatNominal {

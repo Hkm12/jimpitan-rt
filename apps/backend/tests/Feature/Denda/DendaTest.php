@@ -60,9 +60,13 @@ class DendaTest extends TestCase
 
     public function test_petugas_hadir_atau_jadwal_dibatalkan_tidak_didenda(): void
     {
+        // Hadir menurut aturan 2026-12-08: absen masuk DAN menarik minimal 1 rumah.
         $hadir = $this->buatPetugas();
-        ['jadwal' => $jadwalHadir] = $this->siapkanTugas($hadir, self::SABTU);
-        $this->absenMasuk($this->loginMobile($hadir), $jadwalHadir);
+        ['jadwal' => $jadwalHadir, 'tugas' => $tugasHadir] = $this->siapkanTugas($hadir, self::SABTU);
+        $headerHadir = $this->loginMobile($hadir);
+        $this->absenMasuk($headerHadir, $jadwalHadir);
+        ['rumah' => $rumah, 'qr' => $qr] = $this->buatRumahDenganQr();
+        $this->push($headerHadir, [$this->itemPencatatan($tugasHadir, $rumah, $qr)]);
 
         $izin = $this->buatPetugas();
         ['jadwal' => $jadwalIzin] = $this->siapkanTugas($izin, self::SABTU);
@@ -75,11 +79,17 @@ class DendaTest extends TestCase
     public function test_absen_offline_dihitung_hadir(): void
     {
         $petugas = $this->buatPetugas();
-        ['jadwal' => $jadwal] = $this->siapkanTugas($petugas, self::SABTU);
-        $this->push($this->loginMobile($petugas), [[
-            'jenis' => 'absensi', 'id' => (string) Str::uuid(),
-            'data' => ['jadwal_id' => $jadwal->id, 'aksi' => 'masuk', 'waktu_perangkat' => '2026-11-21T18:55:00+07:00'],
-        ]])->assertJsonPath('data.hasil.0.hasil', 'diterima');
+        ['jadwal' => $jadwal, 'tugas' => $tugas] = $this->siapkanTugas($petugas, self::SABTU);
+        ['rumah' => $rumah, 'qr' => $qr] = $this->buatRumahDenganQr();
+        $this->push($this->loginMobile($petugas), [
+            [
+                'jenis' => 'absensi', 'id' => (string) Str::uuid(),
+                'data' => ['jadwal_id' => $jadwal->id, 'aksi' => 'masuk', 'waktu_perangkat' => '2026-11-21T18:55:00+07:00'],
+            ],
+            // Aturan 2026-12-08: absensi (termasuk offline) hanya sah bila ada penarikan.
+            $this->itemPencatatan($tugas, $rumah, $qr),
+        ])->assertJsonPath('data.hasil.0.hasil', 'diterima')
+            ->assertJsonPath('data.hasil.1.hasil', 'diterima');
 
         $this->travelTo(now()->addDays(3));
         $this->proses()->assertJsonPath('data.diterbitkan', 0);

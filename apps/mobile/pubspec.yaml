@@ -1,9 +1,9 @@
 name: jimpitan_petugas
-description: "Aplikasi Android Petugas Jimpitan RT (offline-first)."
+description: "NEXTARA — Aplikasi Android Petugas Karang Taruna Kendal Sari (offline-first)."
 publish_to: 'none'
 
 # versi_aplikasi dikirim saat login dan dibandingkan dengan pengaturan mobile.versi_minimum di server.
-version: 1.0.0+1
+version: 1.2.2+7
 
 environment:
   sdk: ^3.13.7
@@ -27,6 +27,11 @@ dependencies:
   sqlite3: ^3.8.0
   uuid: ^4.6.0
   workmanager: ^0.10.10
+  firebase_core: ^4.15.1
+  firebase_messaging: ^16.1.1
+  flutter_local_notifications: ^23.0.4
+  audioplayers: ^6.8.1
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -37,6 +42,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/logo_nextara.png
+    - assets/sounds/sukses.wav
 
 # A-64: SQLite lokal dienkripsi dengan SQLCipher. package:sqlite3 (dipakai drift) memakai
 # build hooks untuk membundel library native; "source: sqlcipher" memilih build SQLCipher

@@ -146,10 +146,11 @@ class DioJimpitanApi implements JimpitanApi {
     required String id,
     required String jadwalId,
     String? waktuPerangkat,
+    bool modeRegu = false,
   }) => _kirim(
     () => _dio.post<dynamic>(
       '${_awalan}absensi/$aksi',
-      data: {'id': id, 'jadwal_id': jadwalId, 'waktu_perangkat': ?waktuPerangkat},
+      data: {'id': id, 'jadwal_id': jadwalId, 'waktu_perangkat': ?waktuPerangkat, if (modeRegu) 'mode_regu': true},
     ),
   );
 
@@ -161,8 +162,69 @@ class DioJimpitanApi implements JimpitanApi {
   Future<Map<String, dynamic>> regu(String tugasId) => _kirim(() => _dio.get<dynamic>('${_awalan}tugas/$tugasId/regu'));
 
   @override
+  Future<Map<String, dynamic>> serahkanRegu(String tugasId) =>
+      _kirim(() => _dio.post<dynamic>('${_awalan}tugas/$tugasId/regu/serahkan'));
+
+  @override
+  Future<void> unggahFotoRegu(String tugasId, String pathBerkas) async {
+    final data = FormData.fromMap({'foto': await MultipartFile.fromFile(pathBerkas, filename: 'foto-regu.jpg')});
+    await _kirim(() => _dio.post<dynamic>('${_awalan}tugas/$tugasId/regu/foto', data: data));
+  }
+
+  @override
+  Future<List<int>> ambilFotoRegu(String tugasId) async {
+    try {
+      final respons = await _dio.get<List<int>>(
+        '${_awalan}tugas/$tugasId/regu/foto',
+        options: Options(responseType: ResponseType.bytes),
+      );
+      return respons.data ?? const [];
+    } on DioException catch (e) {
+      throw _petakan(e);
+    }
+  }
+
+  @override
+  Future<void> daftarkanTokenNotifikasi(String token) async {
+    await _kirim(() => _dio.post<dynamic>('${_awalan}notifikasi/token', data: {'fcm_token': token}));
+  }
+
+  @override
+  Future<void> cabutTokenNotifikasi() async {
+    await _kirim(() => _dio.delete<dynamic>('${_awalan}notifikasi/token'));
+  }
+
+  @override
   Future<Map<String, dynamic>> rekapSaya({String? dari, String? sampai}) =>
       _kirim(() => _dio.get<dynamic>('${_awalan}rekap-saya', queryParameters: {'dari': ?dari, 'sampai': ?sampai}));
+
+  @override
+  Future<Map<String, dynamic>> zonaSaya() => _kirim(() => _dio.get<dynamic>('${_awalan}zona-saya'));
+
+  @override
+  Future<Map<String, dynamic>> zonaSayaRumah(String rumahId) =>
+      _kirim(() => _dio.get<dynamic>('${_awalan}zona-saya/rumah/$rumahId'));
+
+  @override
+  Future<Map<String, dynamic>> rekapBulanan({required int tahun, required int bulan}) =>
+      _kirim(() => _dio.get<dynamic>('${_awalan}rekap-bulanan', queryParameters: {'tahun': tahun, 'bulan': bulan}));
+
+  @override
+  Future<Map<String, dynamic>> rekapBulananRumah(String rumahId, {required int tahun, required int bulan}) => _kirim(
+    () =>
+        _dio.get<dynamic>('${_awalan}rekap-bulanan/rumah/$rumahId', queryParameters: {'tahun': tahun, 'bulan': bulan}),
+  );
+
+  @override
+  Future<Map<String, dynamic>> pantauanRegu() => _kirim(() => _dio.get<dynamic>('${_awalan}pantauan-regu'));
+
+  @override
+  Future<Map<String, dynamic>> pantauanReguDetail({required String periodeId, required String tanggal}) => _kirim(
+    () => _dio.get<dynamic>(
+      '${_awalan}pantauan-regu/detail',
+      queryParameters: {'periode_id': periodeId, 'tanggal': tanggal},
+    ),
+  );
 
   @override
   Future<Map<String, dynamic>> serahkanTugas(

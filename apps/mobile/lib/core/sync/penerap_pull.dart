@@ -31,6 +31,11 @@ class PenerapPull {
       await _tugas(_daftar(data['tugas']), snapshot);
       await _absensi(_daftar(data['absensi']), snapshot);
       await _pencatatan(_daftar(data['pencatatan']), snapshot);
+      // Status lunas bulanan dikirim server secara utuh pada setiap pull (tanpa cursor);
+      // kunci yang absen (server lama) berarti data lokal dibiarkan apa adanya.
+      if (data['lunas_bulanan'] is List) {
+        await _lunasBulanan(_daftar(data['lunas_bulanan']));
+      }
 
       if (data['pengaturan'] is Map) {
         await _meta.tulis(KunciMeta.pengaturan, jsonEncode(data['pengaturan']));
@@ -206,6 +211,29 @@ class PenerapPull {
     }
   }
 
+  /// Ganti penuh tabel status lunas bulanan dengan daftar terbaru dari server.
+  Future<void> _lunasBulanan(List<Map<String, dynamic>> baris) async {
+    final t = _db.lunasBulananLokal;
+    await _db.delete(t).go();
+    for (final m in baris) {
+      await _db
+          .into(t)
+          .insert(
+            LunasBulananLokalCompanion.insert(
+              rumahId: m['rumah_id'] as String,
+              bulan: m['bulan'] as String,
+              target: (m['target'] as num).toInt(),
+              saldoAwal: (m['saldo_awal'] as num).toInt(),
+              terbayarBulanIni: (m['terbayar_bulan_ini'] as num).toInt(),
+              total: (m['total'] as num).toInt(),
+              lunas: m['lunas'] == true,
+              terverifikasi: m['terverifikasi'] == true,
+              saldoBulanDepan: (m['saldo_bulan_depan'] as num).toInt(),
+            ),
+          );
+    }
+  }
+
   Future<void> _pencatatan(List<Map<String, dynamic>> baris, bool snapshot) async {
     final t = _db.pencatatanLokal;
     for (final m in baris) {
@@ -226,6 +254,8 @@ class PenerapPull {
                 // K-36: nama pencatat agar daftar rumah bisa menampilkan "Ditarik oleh …".
                 petugasKode: Value(m['petugas_kode'] as String?),
                 petugasNama: Value(m['petugas_nama'] as String?),
+                // Kunci Zona (2026-12-09): jam pencatat pertama untuk dialog "Sudah dicatat".
+                dicatatAtPerangkat: Value(parseWaktu(m['dicatat_at_perangkat'])),
               ),
             );
       }

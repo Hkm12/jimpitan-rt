@@ -6,7 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/ui/komponen.dart';
+import '../../../../core/ui/umpan_balik.dart';
 import '../../../../core/utils/format.dart';
+import '../../../lunas_bulanan/domain/status_lunas.dart';
+import '../../../lunas_bulanan/presentation/providers/lunas_provider.dart';
+import '../../../lunas_bulanan/presentation/widgets/banner_lunas.dart';
+import '../../../scan_qr/presentation/screens/scan_qr_screen.dart';
 import '../../../sinkronisasi/presentation/providers/sinkron_provider.dart';
 import '../../data/pencatatan_repository.dart';
 import '../../domain/aturan_pencatatan.dart';
@@ -21,6 +26,7 @@ class FormPencatatanScreen extends ConsumerStatefulWidget {
     required MetodeInput this.metode,
     this.isiQr,
     this.peringatan = const [],
+    this.kembaliKePindai = false,
   }) : pencatatanId = null;
 
   const FormPencatatanScreen.ubah({super.key, required String this.pencatatanId})
@@ -28,7 +34,8 @@ class FormPencatatanScreen extends ConsumerStatefulWidget {
       rumahId = null,
       metode = null,
       isiQr = null,
-      peringatan = const [];
+      peringatan = const [],
+      kembaliKePindai = false;
 
   final String? pencatatanId;
   final String? tugasId;
@@ -36,6 +43,13 @@ class FormPencatatanScreen extends ConsumerStatefulWidget {
   final MetodeInput? metode;
   final String? isiQr;
   final List<String> peringatan;
+
+  /// Alur berangkat dari layar scan (scan QR memakai pushReplacement):
+  /// setelah tersimpan, form DIGANTI layar scan baru agar rumah berikutnya
+  /// langsung bisa dipindai — bukan pop kembali ke Beranda (koreksi UX
+  /// Ilham 2026-12-09 malam). Alur lain (daftar rumah, rekap, ubah) tetap
+  /// pop seperti biasa.
+  final bool kembaliKePindai;
 
   @override
   ConsumerState<FormPencatatanScreen> createState() => _FormPencatatanScreenState();
@@ -46,6 +60,7 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
   final _catatan = TextEditingController();
   RumahLokalData? _rumah;
   PencatatanLokalData? _lama;
+  StatusLunasRumah? _lunas;
   late MetodeInput _metode;
   int _tagihan = 0;
   StatusPencatatan? _status;
@@ -77,6 +92,7 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
       final r = await repo.rumah(p.rumahId);
       _lama = p;
       _rumah = r;
+      _lunas = await ref.read(lunasRepositoryProvider).untukRumah(p.rumahId);
       _metode = MetodeInput.dariNilai(p.metodeInput ?? MetodeInput.manual.nilai);
       _tagihan = p.pernahTerkirim ? (p.nominalTagihan ?? 0) : (r?.nominalDefault ?? p.nominalTagihan ?? 0);
       _diterima.text = '${p.nominalDiterima ?? 0}';
@@ -89,6 +105,7 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
       _metode = widget.metode!;
       _tagihan = r.nominalDefault; // A-20: snapshot nominal default
       _diterima.text = '$_tagihan';
+      _lunas = await ref.read(lunasRepositoryProvider).untukRumah(r.id);
     }
     _sesuaikanStatus();
     if (mounted) setState(() => _memuat = false);
@@ -124,6 +141,18 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
     );
     if (galat.isNotEmpty) return setState(() => _galat = galat);
 
+    // Rumah sudah lunas bulan ini: pencatatan baru adalah pembayaran bulan depan dan
+    // wajib dikonfirmasi dulu agar tidak tercatat tanpa disadari (keputusan Ilham).
+    if (!_ubah && AturanLunas.perluKonfirmasiBulanDepan(_lunas, _nilaiDiterima)) {
+      final ya = await konfirmasi(
+        context,
+        judul: 'Catat untuk bulan depan?',
+        isi: AturanLunas.isiKonfirmasiBulanDepan(_lunas!, _nilaiDiterima),
+        ya: 'Catat',
+      );
+      if (!ya || !mounted) return;
+    }
+
     setState(() => _proses = true);
     final repo = ref.read(pencatatanRepositoryProvider);
     try {
@@ -143,8 +172,23 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
       // Push segera (debounce) agar regu & Admin cepat melihat; bila offline, data aman di outbox.
       ref.read(pemicuPushSegeraProvider).picu();
       if (!mounted) return;
-      tampilkanPesan(context, 'Pencatatan ${_rumah?.kodeRumah ?? ''} tersimpan. Dikirim otomatis saat online.');
-      Navigator.of(context).pop();
+      // Momen kunci (aturan Ilham): bunyi sukses hanya saat catatan tersimpan.
+      unawaited(UmpanBalikSukses.bunyikan());
+      if (widget.kembaliKePindai) {
+        // Alur scan (koreksi UX Ilham 2026-12-09 malam): form diganti layar
+        // scan baru — petugas langsung bisa memindai rumah berikutnya tanpa
+        // mampir Beranda. Catatan kecil "Terakhir tersimpan: …" di layar
+        // scan menjadi penanda catatan ini sudah masuk (pengganti SnackBar
+        // untuk alur ini).
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(
+            builder: (_) => ScanQrScreen(catatanTerakhirKode: _rumah?.kodeRumah),
+          ),
+        );
+      } else {
+        tampilkanPesan(context, 'Pencatatan ${_rumah?.kodeRumah ?? ''} tersimpan. Dikirim otomatis saat online.');
+        Navigator.of(context).pop();
+      }
     } on GalatPencatatan catch (g) {
       setState(
         () => _galat = g.perField.isEmpty
@@ -213,6 +257,7 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
               ),
             ),
           ),
+          if (_lunas != null) ...[const SizedBox(height: 16), BannerLunas(_lunas!)],
           const SizedBox(height: 16),
           TextField(
             controller: _diterima,
@@ -223,15 +268,16 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
             onChanged: (_) => setState(_sesuaikanStatus),
           ),
           const SizedBox(height: 8),
-          Row(
+          // Preset nominal (aturan Ilham 2026-12-08): kelipatan Rp2.000 + Kosong.
+          // Kolom nominal tetap bisa diisi bebas di atas.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              Expanded(
-                child: OutlinedButton(onPressed: () => _aturDiterima(_tagihan), child: const Text('Sesuai tagihan')),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(onPressed: () => _aturDiterima(0), child: const Text('Rp 0')),
-              ),
+              for (final n in const [2000, 4000, 6000, 8000, 10000])
+                OutlinedButton(onPressed: () => _aturDiterima(n), child: Text(Format.rupiah(n))),
+              OutlinedButton(onPressed: () => _aturDiterima(_tagihan), child: const Text('Sesuai tagihan')),
+              OutlinedButton(onPressed: () => _aturDiterima(0), child: const Text('Kosong (Rp 0)')),
             ],
           ),
           const SizedBox(height: 16),
@@ -277,7 +323,11 @@ class _FormPencatatanScreenState extends ConsumerState<FormPencatatanScreen> {
           FilledButton.icon(
             onPressed: _proses ? null : _simpan,
             icon: const Icon(Icons.save),
-            label: Text(_proses ? 'Menyimpan…' : 'Simpan'),
+            label: Text(
+              _proses
+                  ? 'Menyimpan…'
+                  : AturanLunas.labelTombolSimpan(_lunas, ubah: _ubah, nominalDiterima: _nilaiDiterima),
+            ),
           ),
         ],
       ),

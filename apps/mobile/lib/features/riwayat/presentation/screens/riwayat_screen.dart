@@ -7,8 +7,10 @@ import '../../../../core/ui/komponen.dart';
 import '../../../../core/utils/format.dart';
 import '../../../pencatatan/data/pencatatan_repository.dart';
 import '../../../pencatatan/domain/aturan_pencatatan.dart';
+import '../../../pencatatan/presentation/providers/pencatatan_provider.dart';
 import '../../../pencatatan/presentation/screens/form_pencatatan_screen.dart';
 import '../../../rekap_tugas/presentation/providers/rekap_provider.dart';
+import '../../../sinkronisasi/presentation/providers/sinkron_provider.dart';
 import '../providers/riwayat_provider.dart';
 
 /// AP-07: riwayat pencatatan sendiri per periode dengan status sinkron per item.
@@ -94,16 +96,38 @@ class _Daftar extends ConsumerWidget {
   }
 }
 
-class _KartuRiwayat extends StatelessWidget {
+class _KartuRiwayat extends ConsumerWidget {
   const _KartuRiwayat(this.d, {required this.bisaUbah});
   final PencatatanDenganRumah d;
   final bool bisaUbah;
 
+  Future<void> _batalkan(BuildContext context, WidgetRef ref) async {
+    final p = d.pencatatan;
+    final ya = await konfirmasi(
+      context,
+      judul: 'Batalkan pencatatan ini?',
+      isi:
+          'Catatan untuk rumah ${d.rumah?.kodeRumah ?? '-'} (${Format.rupiah(p.nominalDiterima ?? 0)}) akan dibatalkan '
+          'dan rumah bisa dicatat ulang. Gunakan ini hanya untuk memperbaiki kesalahan catat.',
+      ya: 'Batalkan catatan',
+    );
+    if (!ya || !context.mounted) return;
+    try {
+      await ref.read(pencatatanRepositoryProvider).batalkan(p.id);
+      ref.read(pemicuPushSegeraProvider).picu();
+      if (context.mounted) tampilkanPesan(context, 'Pencatatan dibatalkan. Rumah bisa dicatat ulang.');
+    } on GalatPencatatan catch (g) {
+      if (context.mounted) tampilkanPesan(context, g.pesan, galat: true);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = d.pencatatan;
     final skema = Theme.of(context).colorScheme;
+    final batalOlehPetugas = p.alasanBatal?.contains('petugas') ?? false;
     final (label, warna, ikon) = switch ((p.statusData, p.statusSync)) {
+      (StatusData.dibatalkan, _) when batalOlehPetugas => ('Dibatalkan sendiri', skema.outline, Icons.block),
       (StatusData.dibatalkan, _) => ('Dibatalkan Admin', skema.outline, Icons.block),
       (_, StatusSync.tertunda) => ('Tertunda', skema.tertiary, Icons.schedule),
       (_, StatusSync.ditolak) => ('Ditolak', skema.error, Icons.error),
@@ -149,7 +173,16 @@ class _KartuRiwayat extends StatelessWidget {
               if (p.pesanSync != null) ...[const SizedBox(height: 6), Spanduk(p.pesanSync!, galat: true)],
               if (bisaUbah) ...[
                 const SizedBox(height: 4),
-                Text('Ketuk untuk mengubah', style: TextStyle(color: skema.primary)),
+                Row(
+                  children: [
+                    Expanded(child: Text('Ketuk untuk mengubah', style: TextStyle(color: skema.primary))),
+                    TextButton.icon(
+                      onPressed: () => _batalkan(context, ref),
+                      icon: const Icon(Icons.block, size: 18),
+                      label: const Text('Batalkan'),
+                    ),
+                  ],
+                ),
               ],
             ],
           ),

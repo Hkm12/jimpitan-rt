@@ -27,6 +27,15 @@ class PetugasResource extends JsonResource
                 'id' => $this->rumah->id,
                 'kode_rumah' => $this->rumah->kode_rumah,
             ],
+            // Kunci Zona Permanen (2026-12-09): zona penempatan + zona yang dipimpin.
+            'zona' => $this->zona === null ? null : [
+                'id' => $this->zona->id,
+                'nama' => $this->zona->nama,
+            ],
+            'ketua_zona' => $this->zonaDipimpin === null ? null : [
+                'id' => $this->zonaDipimpin->id,
+                'nama' => $this->zonaDipimpin->nama,
+            ],
             'catatan' => $this->catatan,
             'login_terakhir_at' => WaktuServer::iso($this->user->login_terakhir_at),
             'perangkat' => PerangkatResource::collection($this->whenLoaded('perangkatAktif')),

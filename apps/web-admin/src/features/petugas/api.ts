@@ -22,7 +22,11 @@ export type DataPetugasBaru = {
   no_hp: string | null;
   catatan: string | null;
 };
-export type DataUbahPetugas = Partial<Omit<DataPetugasBaru, 'username' | 'password'>> & { aktif?: boolean };
+export type DataUbahPetugas = Partial<Omit<DataPetugasBaru, 'username' | 'password'>> & {
+  aktif?: boolean;
+  /** Zona penempatan permanen; null = belum ditempatkan. Perubahan teraudit sebagai petugas.ubah. */
+  zona_id?: string | null;
+};
 
 export const buatPetugas = (data: DataPetugasBaru) => kirim<Petugas>('post', '/petugas', data);
 export const ubahPetugas = (id: string, data: DataUbahPetugas) => kirim<Petugas>('put', `/petugas/${id}`, data);

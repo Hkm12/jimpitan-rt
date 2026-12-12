@@ -171,6 +171,27 @@ class ReguCache extends Table {
   Set<Column> get primaryKey => {tugasId};
 }
 
+/// Status lunas bulanan per rumah untuk bulan berjalan (dari pull `lunas_bulanan`).
+/// Server mengirim ulang SELURUH daftar pada setiap pull (tidak disaring cursor), jadi
+/// tabel ini diganti penuh setiap pull yang memuat kuncinya. Dipakai offline di lapangan:
+/// banner lunas saat scan/buka rumah dan penanda di daftar rumah. Skema v4.
+class LunasBulananLokal extends Table {
+  TextColumn get rumahId => text()();
+
+  /// Bulan posisi ini dari server, format "YYYY-MM" (bulan berjalan WIB).
+  TextColumn get bulan => text()();
+  IntColumn get target => integer()();
+  IntColumn get saldoAwal => integer()();
+  IntColumn get terbayarBulanIni => integer()();
+  IntColumn get total => integer()();
+  BoolColumn get lunas => boolean()();
+  BoolColumn get terverifikasi => boolean()();
+  IntColumn get saldoBulanDepan => integer()();
+
+  @override
+  Set<Column> get primaryKey => {rumahId};
+}
+
 /// Antrean operasi yang belum dikirim (push). Satu baris per entitas: edit berikutnya
 /// mengganti payload (versi naik) agar `items.*.id` dalam satu batch tetap unik.
 class Outbox extends Table {

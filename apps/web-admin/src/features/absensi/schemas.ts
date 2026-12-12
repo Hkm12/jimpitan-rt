@@ -13,3 +13,8 @@ export const skemaKonfirmasi = z
     message: 'Waktu pulang tidak boleh sebelum waktu masuk.',
   });
 export type NilaiKonfirmasi = z.infer<typeof skemaKonfirmasi>;
+
+export const skemaKonfirmasiKehadiran = z.object({
+  catatan: z.string().trim().min(1, 'Catatan wajib diisi.').max(500, 'Maksimal 500 karakter.'),
+});
+export type NilaiKonfirmasiKehadiran = z.infer<typeof skemaKonfirmasiKehadiran>;

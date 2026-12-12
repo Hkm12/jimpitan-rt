@@ -8,9 +8,13 @@ use App\Core\Support\WaktuServer;
 use App\Modules\Jadwal\Enums\StatusJadwal;
 use App\Modules\Jadwal\Models\JadwalPetugas;
 use App\Modules\Periode\Models\PeriodeJimpitan;
+use App\Modules\Regu\Http\Resources\FotoGaleriResource;
+use App\Modules\Regu\Models\SerahanRegu;
 use App\Modules\Regu\Support\PenentuRegu;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Pantau penarikan per regu untuk Admin/bendahara (K-36). Dipanggil berkala (±10 detik)
@@ -52,5 +56,38 @@ class PantauReguController extends Controller
             'regu' => $tanggal === null ? [] : PenentuRegu::semuaRegu($periode, $tanggal),
             'waktu_server' => WaktuServer::iso(WaktuServer::sekarang()),
         ]);
+    }
+
+    /** Foto dokumentasi regu pada satu catatan serahan (desain 2026-12-08), untuk layar verifikasi Admin. */
+    public function fotoSerahan(SerahanRegu $serahan): StreamedResponse
+    {
+        abort_if($serahan->foto_path === null || ! Storage::disk('local')->exists($serahan->foto_path), 404);
+
+        return Storage::disk('local')->response($serahan->foto_path);
+    }
+
+    /**
+     * Galeri Absen (tambahan Ilham 2026-12-08): arsip semua foto dokumentasi penyerahan regu
+     * dalam satu daftar — hanya serahan yang memiliki foto. Filter opsional: bulan (Y-m, menurut
+     * tanggal tugas) dan zona/regu. Urutan terbaru lebih dulu.
+     */
+    public function galeriFoto(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'bulan' => ['sometimes', 'date_format:Y-m'],
+            'zona_id' => ['sometimes', 'uuid', 'exists:zona,id'],
+        ]);
+
+        $daftar = SerahanRegu::query()->with(['periode', 'zona', 'penekan.user'])
+            ->whereNotNull('foto_path')
+            ->when($data['bulan'] ?? null, function ($q, string $bulan) {
+                [$tahun, $bln] = explode('-', $bulan);
+                $q->whereYear('tanggal_tugas', (int) $tahun)->whereMonth('tanggal_tugas', (int) $bln);
+            })
+            ->when($data['zona_id'] ?? null, fn ($q, $v) => $q->where('zona_id', $v))
+            ->orderByDesc('tanggal_tugas')->orderByDesc('created_at')
+            ->paginate($this->perHalaman($request), ['*'], 'halaman', $this->halaman($request));
+
+        return ApiResponse::paginasi($daftar, FotoGaleriResource::class);
     }
 }

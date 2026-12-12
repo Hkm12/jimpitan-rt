@@ -29,6 +29,7 @@ final class BatalkanPencatatanAction
                 'dibatalkan_oleh' => $oleh->id,
                 'dibatalkan_at' => now(),
                 'alasan_batal' => $alasan,
+                'dibatalkan_via' => 'admin',
             ])->save();
 
             AuditLogger::catat('pencatatan.batal', $pencatatan, ['status_data' => $lama], ['status_data' => 'dibatalkan', 'alasan' => $alasan], $oleh);

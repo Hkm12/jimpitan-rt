@@ -33,6 +33,7 @@ class AbsensiPetugas extends Model
     protected $fillable = [
         'id', 'jadwal_id', 'petugas_id', 'waktu_masuk', 'waktu_pulang', 'waktu_masuk_perangkat', 'waktu_pulang_perangkat',
         'sumber_masuk', 'sumber_pulang', 'status', 'perangkat_id', 'ditinjau_oleh', 'ditinjau_at', 'catatan',
+        'konfirmasi_manual_at', 'konfirmasi_manual_oleh', 'konfirmasi_manual_catatan',
     ];
 
     protected function casts(): array
@@ -43,6 +44,7 @@ class AbsensiPetugas extends Model
             'waktu_masuk_perangkat' => 'datetime',
             'waktu_pulang_perangkat' => 'datetime',
             'ditinjau_at' => 'datetime',
+            'konfirmasi_manual_at' => 'datetime',
             'sumber_masuk' => SumberAbsensi::class,
             'sumber_pulang' => SumberAbsensi::class,
             'status' => StatusAbsensi::class,
@@ -62,6 +64,12 @@ class AbsensiPetugas extends Model
     public function peninjau(): BelongsTo
     {
         return $this->belongsTo(User::class, 'ditinjau_oleh')->withTrashed();
+    }
+
+    /** Admin/bendahara yang mengonfirmasi kehadiran manual (desain 2026-12-08). */
+    public function pengonfirmasiManual(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'konfirmasi_manual_oleh')->withTrashed();
     }
 
     /**

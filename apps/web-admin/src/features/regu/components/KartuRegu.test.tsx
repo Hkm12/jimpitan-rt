@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderDenganPenyedia } from '@/test/render';
@@ -18,7 +18,8 @@ const kodeTampil = () =>
 describe('KartuRegu', () => {
   it('menampilkan total regu dan menyaring rumah Semua/Belum/Sudah', async () => {
     renderDenganPenyedia(<KartuRegu data={regu} onSetor={() => {}} />);
-    expect(screen.getByTestId('total-regu-z-a')).toHaveTextContent('Rp 6.000');
+    // Total regu tampil dengan animasi count-up; tunggu nilai akhirnya.
+    await waitFor(() => expect(screen.getByTestId('total-regu-z-a')).toHaveTextContent('Rp 6.000'), { timeout: 3000 });
     expect(kodeTampil()).toEqual(['A-01', 'A-02', 'A-03']);
     await userEvent.click(screen.getByRole('button', { name: /Belum \(1\)/ }));
     expect(kodeTampil()).toEqual(['A-02']);

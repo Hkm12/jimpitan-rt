@@ -15,6 +15,9 @@ export interface RingkasanRegu {
   jumlah_rumah: number;
   sudah_ditarik: number;
   belum_ditarik: number;
+  /** Desain 2026-12-08: semua rumah tercatat & tanpa konflik; tombol Serahkan Regu bisa ditekan. */
+  selesai?: boolean;
+  bisa_serahkan?: boolean;
   total_tagihan: number;
   total_diterima: number;
   per_status: Record<string, number>;
@@ -67,6 +70,16 @@ export interface SetoranRingkas {
   created_at: string;
 }
 
+/** Catatan penyerahan bersama regu (desain 2026-12-08). */
+export interface SerahanReguInfo {
+  id: string;
+  diserahkan_oleh: { id: string; kode_petugas: string | null; nama: string | null };
+  jumlah_tugas: number;
+  total_tercatat: number;
+  ada_foto: boolean;
+  dibuat_at: string | null;
+}
+
 /** Satu regu pada halaman pantau (keluaran `PenentuRegu::ringkasan`). */
 export interface Regu {
   regu: InfoRegu;
@@ -74,6 +87,7 @@ export interface Regu {
   anggota: AnggotaRegu[];
   rumah: RumahRegu[];
   setoran: SetoranRingkas[];
+  serahan?: SerahanReguInfo | null;
   waktu_server: string;
 }
 
@@ -99,6 +113,14 @@ export interface SetoranRegu {
   catatan: string | null;
   admin?: string | null;
   kas?: { id: string; nomor: string; nominal: number } | null;
+  /** Catatan serahan bersama yang terkait setoran ini (desain 2026-12-08). */
+  serahan?: {
+    id: string;
+    diserahkan_oleh: string | null;
+    total_tercatat: number;
+    ada_foto: boolean;
+    dibuat_at: string | null;
+  } | null;
   tugas?: Array<{
     tugas_id: string;
     petugas: { kode_petugas: string; nama: string | null } | null;
@@ -106,6 +128,20 @@ export interface SetoranRegu {
     uang_diserahkan: number | null;
   }>;
   created_at: string;
+}
+
+/** Satu foto pada Galeri Absen (FotoGaleriResource). */
+export interface FotoGaleri {
+  id: string;
+  tanggal_tugas: string;
+  periode?: { id: string; kode: string };
+  regu: string;
+  zona_id: string | null;
+  diserahkan_oleh: { kode_petugas: string | null; nama: string | null } | null;
+  jumlah_tugas: number;
+  total_tercatat: number;
+  foto_url: string;
+  dibuat_at: string | null;
 }
 
 export type FilterRumah = 'semua' | 'belum' | 'sudah';

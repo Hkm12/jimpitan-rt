@@ -81,6 +81,20 @@ export default function PetugasPage() {
                   </div>
                 ),
               },
+              {
+                kunci: 'zona',
+                judul: 'Zona',
+                isi: (p) => (
+                  <div>
+                    <p>{p.zona?.nama ?? '-'}</p>
+                    {p.ketua_zona && (
+                      <Badge nada="teal" className="mt-1">
+                        Ketua {p.ketua_zona.nama}
+                      </Badge>
+                    )}
+                  </div>
+                ),
+              },
               { kunci: 'hp', judul: 'No. HP', sembunyiMobile: true, isi: (p) => p.no_hp ?? '-' },
               {
                 kunci: 'status',

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderDenganPenyedia } from '@/test/render';
 import type { DataDashboard } from '../types';
@@ -17,12 +17,18 @@ vi.mock('../components/GrafikTren', () => ({ GrafikTren: () => null }));
 vi.mock('@/features/regu/components/KartuPantauDashboard', () => ({ KartuPantauDashboard: () => null }));
 
 describe('DashboardPage', () => {
-  it('menampilkan saldo kas RT dan kartu Kas Denda terpisah yang menaut ke /kas?buku=denda', () => {
+  it('menampilkan saldo kas RT dan kartu Kas Denda terpisah yang menaut ke /kas?buku=denda', async () => {
     renderDenganPenyedia(<DashboardPage />);
-    expect(screen.getByText('Saldo kas RT').nextElementSibling).toHaveTextContent('Rp 250.000');
     const kartu = screen.getByRole('link', { name: 'Kas Denda' });
     expect(kartu).toHaveAttribute('href', '/kas?buku=denda');
-    expect(kartu).toHaveTextContent('Rp 25.000');
     expect(screen.getByRole('link', { name: /Denda belum dibayar/ })).toHaveTextContent('Rp 20.000');
+    // Angka statistik tampil dengan animasi count-up; tunggu nilai akhirnya.
+    await waitFor(
+      () => {
+        expect(screen.getByText('Saldo kas RT').nextElementSibling).toHaveTextContent('Rp 250.000');
+        expect(kartu).toHaveTextContent('Rp 25.000');
+      },
+      { timeout: 3000 },
+    );
   });
 });

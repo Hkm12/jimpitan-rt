@@ -6,6 +6,7 @@ use App\Core\Audit\AuditLogger;
 use App\Core\Exceptions\AturanBisnisException;
 use App\Core\Http\Controllers\Controller;
 use App\Core\Http\Responses\ApiResponse;
+use App\Modules\Pengguna\Models\Petugas;
 use App\Modules\Rumah\Http\Resources\ZonaResource;
 use App\Modules\Rumah\Models\Zona;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +17,7 @@ class ZonaController extends Controller
 {
     public function index(): JsonResponse
     {
-        $zona = Zona::query()->withCount('rumah')->orderBy('urutan')->orderBy('nama')->get();
+        $zona = Zona::query()->with('ketua.user')->withCount('rumah')->orderBy('urutan')->orderBy('nama')->get();
 
         return ApiResponse::data(ZonaResource::collection($zona));
     }
@@ -35,7 +36,32 @@ class ZonaController extends Controller
         $zona->fill($this->validasi($request, $zona))->save();
         AuditLogger::catatPerubahan('zona.ubah', $zona, $sebelum);
 
-        return ApiResponse::data(new ZonaResource($zona));
+        // Ketua zona (Kunci Zona Permanen, 2026-12-09): ditangani terpisah dari field zona
+        // biasa agar perubahannya tercatat dengan aksi audit khusus 'zona.ketua'.
+        if ($request->has('ketua_petugas_id')) {
+            $ketuaBaru = $request->validate([
+                'ketua_petugas_id' => ['nullable', 'uuid'],
+            ])['ketua_petugas_id'];
+
+            if ($ketuaBaru !== null) {
+                $petugas = Petugas::query()->find($ketuaBaru);
+                if ($petugas === null || $petugas->zona_id !== $zona->id) {
+                    throw new AturanBisnisException(
+                        'VALIDASI_GAGAL',
+                        'Ketua zona harus petugas yang ada dan ditempatkan di zona ini.',
+                        422,
+                    );
+                }
+            }
+
+            if ($ketuaBaru !== $zona->ketua_petugas_id) {
+                $ketuaLama = $zona->ketua_petugas_id;
+                $zona->forceFill(['ketua_petugas_id' => $ketuaBaru])->save();
+                AuditLogger::catat('zona.ketua', $zona, ['ketua_petugas_id' => $ketuaLama], ['ketua_petugas_id' => $ketuaBaru]);
+            }
+        }
+
+        return ApiResponse::data(new ZonaResource($zona->load('ketua.user')));
     }
 
     public function destroy(Zona $zona): JsonResponse

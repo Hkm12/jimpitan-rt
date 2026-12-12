@@ -7,6 +7,7 @@ import '../../../core/database/pantau.dart';
 import '../../../core/network/galat_api.dart';
 import '../../../core/network/jimpitan_api.dart';
 import '../../../core/utils/waktu.dart';
+import '../domain/pantauan_regu.dart';
 import '../domain/ringkasan_regu.dart';
 
 /// Hasil memuat ringkasan regu: dari server (segar) atau dari cache (offline).
@@ -81,6 +82,31 @@ class ReguRepository {
         : await (_db.select(_db.rumahLokal)..where((r) => r.id.isIn(ids))).get();
     return DataLokalRegu(pencatatan, {for (final r in rumah) r.id: r});
   }
+
+  /// Daftar malam pantauan ketua zona (online). Galat (termasuk 404 bukan ketua)
+  /// dilempar ke pemanggil; UI menyembunyikan seksinya diam-diam.
+  Future<PantauanReguData> muatPantauan() async => PantauanReguData.dariJson(await _api.pantauanRegu());
+
+  /// Detail satu malam pantauan (online, hanya-lihat): payload RingkasanRegu yang sama
+  /// dengan regu biasa, `tugasSayaId` null. Tidak memakai cache regu per tugas.
+  Future<HasilRegu> muatPantauanDetail(ModePantauRegu mode) async {
+    final data = await _api.pantauanReguDetail(periodeId: mode.periodeId, tanggal: mode.tanggal);
+    return HasilRegu(regu: RingkasanRegu.dariJson(data), diambilAt: _jam.sekarang());
+  }
+
+  /// Serahkan Regu (desain 2026-12-08): online saja — penyelesaian regu dinilai server.
+  /// Mengembalikan ringkasan terbaru dan menyimpannya sebagai cache.
+  Future<RingkasanRegu> serahkanRegu(String tugasId) async {
+    final data = await _api.serahkanRegu(tugasId);
+    await simpanCache(tugasId, data, _jam.sekarang());
+    return RingkasanRegu.dariJson(data);
+  }
+
+  /// Unggah foto dokumentasi regu (sudah dikompresi pemilih gambar di HP).
+  Future<void> unggahFotoRegu(String tugasId, String pathBerkas) => _api.unggahFotoRegu(tugasId, pathBerkas);
+
+  /// Ambil byte foto dokumentasi regu untuk ditampilkan.
+  Future<List<int>> ambilFotoRegu(String tugasId) => _api.ambilFotoRegu(tugasId);
 
   /// Berubah setiap kali pencatatan/rumah/outbox lokal berubah (mis. setelah mencatat).
   Stream<DataLokalRegu> pantauDataLokal(String tugasId) =>

@@ -27,6 +27,7 @@ class PencatatanMobileResource extends JsonResource
             'dicatat_at_perangkat' => WaktuServer::iso($this->dicatat_at_perangkat),
             'versi' => $this->versi,
             'status_data' => $this->status_data->value,
+            'dibatalkan_via' => $this->dibatalkan_via,
             'alasan_batal' => $this->alasan_batal,
         ];
     }

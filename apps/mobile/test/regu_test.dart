@@ -220,7 +220,7 @@ void main() {
   });
 
   group('migrasi skema', () {
-    test('DB versi 2 → 3: kolom pencatat & tabel regu_cache ditambahkan, outbox utuh', () async {
+    test('DB versi 2 → versi berjalan: kolom pencatat & tabel regu_cache ditambahkan, outbox utuh', () async {
       final dir = await Directory.systemTemp.createTemp('migrasi_regu');
       addTearDown(() => dir.delete(recursive: true));
       final file = File('${dir.path}/db.sqlite');
@@ -257,7 +257,7 @@ void main() {
       final baru = AppDatabase(NativeDatabase(file));
       addTearDown(baru.close);
       final versi = await baru.customSelect('PRAGMA user_version').getSingle();
-      expect(versi.data.values.first, 3);
+      expect(versi.data.values.first, baru.schemaVersion);
       final outbox = await baru.select(baru.outbox).get();
       expect(outbox.single.entitasId, 'p-tertunda');
       expect(outbox.single.payload, contains('p-tertunda'));

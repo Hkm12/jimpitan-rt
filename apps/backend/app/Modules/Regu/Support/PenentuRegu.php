@@ -3,6 +3,7 @@
 namespace App\Modules\Regu\Support;
 
 use App\Core\Support\WaktuServer;
+use App\Modules\Absensi\Support\Kehadiran;
 use App\Modules\Jadwal\Enums\StatusJadwal;
 use App\Modules\Jadwal\Enums\StatusTugas;
 use App\Modules\Jadwal\Models\JadwalPetugas;
@@ -11,6 +12,7 @@ use App\Modules\Jimpitan\Enums\StatusData;
 use App\Modules\Jimpitan\Enums\StatusPencatatan;
 use App\Modules\Jimpitan\Models\PencatatanJimpitan;
 use App\Modules\Periode\Models\PeriodeJimpitan;
+use App\Modules\Regu\Models\SerahanRegu;
 use App\Modules\Regu\Models\SetoranRegu;
 use App\Modules\Rumah\Enums\StatusHunian;
 use App\Modules\Rumah\Models\Rumah;
@@ -105,7 +107,14 @@ final class PenentuRegu
             ->get()
             ->groupBy('rumah_id');
 
-        $barisRumah = $rumah->map(function (Rumah $r) use ($pencatatanRumah) {
+        // Label ketua zona (2026-12-09): peta petugas_id => nama zona yang dipimpinnya,
+        // dimuat sekali untuk semua petugas yang tampil di ringkasan ini (tanpa N+1).
+        $petaKetua = Zona::query()
+            ->whereIn('ketua_petugas_id', $anggota->pluck('petugas_id')
+                ->merge($pencatatanRumah->flatten()->pluck('petugas_id'))->unique()->all())
+            ->pluck('nama', 'ketua_petugas_id');
+
+        $barisRumah = $rumah->map(function (Rumah $r) use ($pencatatanRumah, $petaKetua) {
             $daftar = $pencatatanRumah->get($r->id, collect());
             $aktif = $daftar->firstWhere('status_data', StatusData::Aktif);
 
@@ -125,23 +134,27 @@ final class PenentuRegu
                     'nominal_diterima' => $aktif->nominal_diterima,
                     'metode_input' => $aktif->metode_input->value,
                     'dicatat_at' => WaktuServer::iso($aktif->dicatat_at_perangkat),
-                    'petugas' => ['id' => $aktif->petugas_id, 'kode_petugas' => $aktif->petugas->kode_petugas, 'nama' => $aktif->petugas->user->nama],
+                    'petugas' => ['id' => $aktif->petugas_id, 'kode_petugas' => $aktif->petugas->kode_petugas, 'nama' => $aktif->petugas->user->nama, 'ketua_zona' => $petaKetua->get($aktif->petugas_id)],
                 ],
             ];
         });
 
-        $barisAnggota = $anggota->map(function (TugasPetugas $t) use ($aktifRegu, $milikRegu) {
+        $barisAnggota = $anggota->map(function (TugasPetugas $t) use ($aktifRegu, $milikRegu, $petaKetua) {
             $milik = $aktifRegu->where('tugas_id', $t->id);
             $absensi = $t->jadwal->absensi;
 
             return [
                 'tugas_id' => $t->id,
-                'petugas' => ['id' => $t->petugas_id, 'kode_petugas' => $t->petugas->kode_petugas, 'nama' => $t->petugas->user->nama],
+                'petugas' => ['id' => $t->petugas_id, 'kode_petugas' => $t->petugas->kode_petugas, 'nama' => $t->petugas->user->nama, 'ketua_zona' => $petaKetua->get($t->petugas_id)],
                 'status_tugas' => $t->status->value,
                 'absensi' => $absensi === null ? null : [
                     'status' => $absensi->status->value,
                     'waktu_masuk' => WaktuServer::iso($absensi->waktu_masuk),
                     'waktu_pulang' => WaktuServer::iso($absensi->waktu_pulang),
+                    // Rekap gabungan 2026-12-08 (aditif): status kehadiran tampil per anggota —
+                    // absen masuk saja tidak cukup; harus ada penarikan atau konfirmasi manual.
+                    'dihitung_hadir' => Kehadiran::terhitungHadir($t->jadwal, $absensi, WaktuServer::hariIni()),
+                    'konfirmasi_manual' => $absensi->konfirmasi_manual_at !== null,
                 ],
                 'jumlah_rumah' => $milik->count(),
                 'total_diterima' => (int) $milik->sum('nominal_diterima'),
@@ -160,6 +173,19 @@ final class PenentuRegu
             ->when($zona, fn ($q) => $q->where('zona_id', $zona->id), fn ($q) => $q->whereNull('zona_id'))
             ->orderBy('created_at')->get();
 
+        // Penyerahan bersama (desain 2026-12-08): selesai = semua rumah wilayah regu sudah
+        // tercatat (dibayar atau KOSONG) dan tidak ada konflik yang menunggu Admin.
+        $jumlahRumah = $barisRumah->count();
+        $belumDitarik = $barisRumah->where('sudah_ditarik', false)->count();
+        $jumlahKonflik = $milikRegu->where('status_data', StatusData::Konflik)->count();
+        $selesai = $jumlahRumah > 0 && $belumDitarik === 0 && $jumlahKonflik === 0;
+        $bisaSerahkan = $selesai && $anggota->contains(fn (TugasPetugas $t) => $t->status->bisaDiubahPetugas());
+
+        $serahan = SerahanRegu::query()->with('penekan.user')
+            ->where('periode_id', $periode->id)->whereDate('tanggal_tugas', $tanggal)
+            ->when($zona, fn ($q) => $q->where('zona_id', $zona->id), fn ($q) => $q->whereNull('zona_id'))
+            ->orderByDesc('created_at')->first();
+
         return [
             'regu' => [
                 'nama' => $zona === null ? 'Tanpa zona' : $zona->nama,
@@ -174,9 +200,11 @@ final class PenentuRegu
                 },
             ],
             'ringkasan' => [
-                'jumlah_rumah' => $barisRumah->count(),
+                'jumlah_rumah' => $jumlahRumah,
                 'sudah_ditarik' => $barisRumah->where('sudah_ditarik', true)->count(),
-                'belum_ditarik' => $barisRumah->where('sudah_ditarik', false)->count(),
+                'belum_ditarik' => $belumDitarik,
+                'selesai' => $selesai,
+                'bisa_serahkan' => $bisaSerahkan,
                 'total_tagihan' => (int) $aktifRegu->sum('nominal_tagihan'),
                 'total_diterima' => (int) $aktifRegu->sum('nominal_diterima'),
                 'per_status' => collect(StatusPencatatan::cases())->mapWithKeys(fn ($s) => [$s->value => $aktifRegu->where('status', $s)->count()]),
@@ -188,6 +216,19 @@ final class PenentuRegu
             ],
             'anggota' => $barisAnggota->values()->all(),
             'rumah' => $barisRumah->values()->all(),
+            'serahan' => $serahan === null ? null : [
+                'id' => $serahan->id,
+                'diserahkan_oleh' => [
+                    'id' => $serahan->diserahkan_oleh,
+                    'kode_petugas' => $serahan->penekan?->kode_petugas,
+                    'nama' => $serahan->penekan?->user?->nama,
+                    'ketua_zona' => $petaKetua->get($serahan->diserahkan_oleh),
+                ],
+                'jumlah_tugas' => $serahan->jumlah_tugas,
+                'total_tercatat' => $serahan->total_tercatat,
+                'ada_foto' => $serahan->foto_path !== null,
+                'dibuat_at' => WaktuServer::iso($serahan->created_at),
+            ],
             'setoran' => $setoran->map(fn (SetoranRegu $s) => [
                 'id' => $s->id,
                 'jumlah_tugas' => $s->jumlah_tugas,
@@ -198,6 +239,24 @@ final class PenentuRegu
                 'created_at' => WaktuServer::iso($s->created_at),
             ])->values()->all(),
             'waktu_server' => WaktuServer::iso(WaktuServer::sekarang()),
+        ];
+    }
+
+    /**
+     * Status penyelesaian regu untuk gerbang aturan (serahkan bersama, absen pulang mode regu,
+     * penutupan absen masuk). Satu sumber kebenaran: diturunkan dari ringkasan regu.
+     *
+     * @return array{selesai: bool, jumlah_rumah: int, belum_ditarik: int, jumlah_konflik: int}
+     */
+    public static function statusSelesai(PeriodeJimpitan $periode, string $tanggal, ?Zona $zona): array
+    {
+        $r = self::ringkasan($periode, $tanggal, $zona)['ringkasan'];
+
+        return [
+            'selesai' => $r['selesai'],
+            'jumlah_rumah' => $r['jumlah_rumah'],
+            'belum_ditarik' => $r['belum_ditarik'],
+            'jumlah_konflik' => $r['jumlah_konflik'],
         ];
     }
 

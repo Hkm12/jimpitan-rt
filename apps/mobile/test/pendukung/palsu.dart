@@ -36,6 +36,8 @@ class ApiPalsu implements JimpitanApi {
   final List<String> panggilan = [];
   final List<Map<String, dynamic>> pushDiterima = [];
   final List<String?> cursorPull = [];
+  final List<String> tokenNotifikasiTerdaftar = [];
+  int tokenNotifikasiDicabut = 0;
 
   Future<Map<String, dynamic>> Function(List<Map<String, dynamic>> items)? saatPush;
   Future<Map<String, dynamic>> Function(String? cursor)? saatPull;
@@ -44,6 +46,10 @@ class ApiPalsu implements JimpitanApi {
   Future<Map<String, dynamic>> Function(String tugasId, int uang, int jumlah, String? catatan)? saatSerahkan;
   Future<Map<String, dynamic>> Function(String tugasId)? saatRegu;
   Future<Map<String, dynamic>> Function()? saatRekapSaya;
+  Future<Map<String, dynamic>> Function(String tugasId)? saatSerahkanRegu;
+  bool modeReguTerakhir = false;
+  String? fotoReguTerunggah;
+  List<int> fotoRegu = const [];
 
   @override
   Future<Map<String, dynamic>> push({
@@ -76,8 +82,10 @@ class ApiPalsu implements JimpitanApi {
     required String id,
     required String jadwalId,
     String? waktuPerangkat,
+    bool modeRegu = false,
   }) async {
     panggilan.add('absen:$aksi');
+    modeReguTerakhir = modeRegu;
     return saatAbsen!(aksi, id, jadwalId, waktuPerangkat);
   }
 
@@ -113,10 +121,91 @@ class ApiPalsu implements JimpitanApi {
   }
 
   @override
+  Future<Map<String, dynamic>> serahkanRegu(String tugasId) async {
+    panggilan.add('regu.serahkan');
+    if (saatSerahkanRegu != null) return saatSerahkanRegu!(tugasId);
+    return saatRegu!(tugasId);
+  }
+
+  @override
+  Future<void> unggahFotoRegu(String tugasId, String pathBerkas) async {
+    panggilan.add('regu.foto.unggah');
+    fotoReguTerunggah = pathBerkas;
+  }
+
+  @override
+  Future<List<int>> ambilFotoRegu(String tugasId) async {
+    panggilan.add('regu.foto.ambil');
+    return fotoRegu;
+  }
+
+  @override
+  Future<void> daftarkanTokenNotifikasi(String token) async {
+    panggilan.add('notifikasi.token');
+    tokenNotifikasiTerdaftar.add(token);
+  }
+
+  @override
+  Future<void> cabutTokenNotifikasi() async {
+    panggilan.add('notifikasi.token.hapus');
+    tokenNotifikasiDicabut++;
+  }
+
+  @override
   Future<Map<String, dynamic>> rekapSaya({String? dari, String? sampai}) async {
     panggilan.add('rekap-saya');
     if (saatRekapSaya == null) throw const GalatJaringan();
     return saatRekapSaya!();
+  }
+
+  Future<Map<String, dynamic>> Function()? saatZonaSaya;
+  Future<Map<String, dynamic>> Function(String rumahId)? saatZonaSayaRumah;
+
+  @override
+  Future<Map<String, dynamic>> zonaSaya() async {
+    panggilan.add('zona-saya');
+    if (saatZonaSaya == null) throw const GalatJaringan();
+    return saatZonaSaya!();
+  }
+
+  @override
+  Future<Map<String, dynamic>> zonaSayaRumah(String rumahId) async {
+    panggilan.add('zona-saya.rumah');
+    if (saatZonaSayaRumah == null) throw const GalatJaringan();
+    return saatZonaSayaRumah!(rumahId);
+  }
+
+  Future<Map<String, dynamic>> Function(int tahun, int bulan)? saatRekapBulanan;
+  Future<Map<String, dynamic>> Function(String rumahId, int tahun, int bulan)? saatRekapBulananRumah;
+  Future<Map<String, dynamic>> Function()? saatPantauanRegu;
+  Future<Map<String, dynamic>> Function(String periodeId, String tanggal)? saatPantauanReguDetail;
+
+  @override
+  Future<Map<String, dynamic>> rekapBulanan({required int tahun, required int bulan}) async {
+    panggilan.add('rekap-bulanan');
+    if (saatRekapBulanan == null) throw const GalatJaringan();
+    return saatRekapBulanan!(tahun, bulan);
+  }
+
+  @override
+  Future<Map<String, dynamic>> rekapBulananRumah(String rumahId, {required int tahun, required int bulan}) async {
+    panggilan.add('rekap-bulanan.rumah');
+    if (saatRekapBulananRumah == null) throw const GalatJaringan();
+    return saatRekapBulananRumah!(rumahId, tahun, bulan);
+  }
+
+  @override
+  Future<Map<String, dynamic>> pantauanRegu() async {
+    panggilan.add('pantauan-regu');
+    if (saatPantauanRegu == null) throw const GalatJaringan();
+    return saatPantauanRegu!();
+  }
+
+  @override
+  Future<Map<String, dynamic>> pantauanReguDetail({required String periodeId, required String tanggal}) async {
+    panggilan.add('pantauan-regu.detail');
+    if (saatPantauanReguDetail == null) throw const GalatJaringan();
+    return saatPantauanReguDetail!(periodeId, tanggal);
   }
 
   @override

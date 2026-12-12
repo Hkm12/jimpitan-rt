@@ -32,7 +32,13 @@ Map<String, dynamic> responsRegu() => {
       'tugas_id': Uji.tugas,
       'petugas': _budi,
       'status_tugas': 'berlangsung',
-      'absensi': {'status': 'masuk', 'waktu_masuk': '2026-11-16T19:00:00+07:00', 'waktu_pulang': null},
+      'absensi': {
+        'status': 'masuk',
+        'waktu_masuk': '2026-11-16T19:00:00+07:00',
+        'waktu_pulang': null,
+        'dihitung_hadir': true,
+        'konfirmasi_manual': false,
+      },
       'jumlah_rumah': 1,
       'total_diterima': 2000,
       'jumlah_konflik': 0,
@@ -47,6 +53,8 @@ Map<String, dynamic> responsRegu() => {
         'status': 'selesai',
         'waktu_masuk': '2026-11-16T19:00:00+07:00',
         'waktu_pulang': '2026-11-16T21:00:00+07:00',
+        'dihitung_hadir': true,
+        'konfirmasi_manual': false,
       },
       'jumlah_rumah': 1,
       'total_diterima': 1000,
@@ -109,4 +117,89 @@ Map<String, dynamic> responsRegu() => {
   'setoran': <Object>[],
   'waktu_server': '2026-11-16T20:00:00+07:00',
   'tugas_saya_id': Uji.tugas,
+};
+
+/// Bentuk respons `GET /mobile/zona-saya` (MobileZonaSayaController@index): A-01 resmi
+/// terbayar 4000 (kurang 4000), A-02 lunas 8000; resmi s.d. penarikan 14 Nov 2026.
+Map<String, dynamic> responsZonaSaya() => {
+  'zona': {'id': Uji.zona, 'nama': 'Blok A', 'urutan': 1},
+  'tahun': 2026,
+  'bulan': 11,
+  'target': 8000,
+  'data_resmi_sampai': '2026-11-14',
+  'ringkasan': {'total_rumah': 2, 'jumlah_lunas': 1, 'total_terkumpul': 12000},
+  'rumah': [
+    {
+      'rumah': {
+        'id': Uji.rumahA,
+        'kode_rumah': 'A-01',
+        'alamat': 'Jl. Mawar 1',
+        'nomor_rumah': null,
+        'nama_kepala_keluarga': 'Pak Ahmad',
+      },
+      'target': 8000,
+      'saldo_awal': 0,
+      'terbayar_bulan_ini': 4000,
+      'total': 4000,
+      'kurang': 4000,
+      'lunas': false,
+      'status': 'belum_lunas',
+      'saldo_bulan_depan': 0,
+    },
+    {
+      'rumah': {
+        'id': Uji.rumahB,
+        'kode_rumah': 'A-02',
+        'alamat': null,
+        'nomor_rumah': null,
+        'nama_kepala_keluarga': 'Bu Sri',
+      },
+      'target': 8000,
+      'saldo_awal': 0,
+      'terbayar_bulan_ini': 8000,
+      'total': 8000,
+      'kurang': 0,
+      'lunas': true,
+      'status': 'mencapai_target',
+      'saldo_bulan_depan': 0,
+    },
+  ],
+};
+
+/// Bentuk respons `GET /mobile/zona-saya/rumah/{id}` untuk A-01: dua minggu terverifikasi.
+Map<String, dynamic> responsZonaSayaRumah() => {
+  ...(responsZonaSaya()['rumah'] as List).first as Map<String, dynamic>,
+  'tahun': 2026,
+  'bulan': 11,
+  'data_resmi_sampai': '2026-11-14',
+  'riwayat': [
+    {
+      'id': 'p-zona-1',
+      'periode': {
+        'id': Uji.periode,
+        'kode': '2026-W46',
+        'tanggal_mulai': '2026-11-09',
+        'tanggal_selesai': '2026-11-15',
+      },
+      'tanggal_tugas': '2026-11-14',
+      'status': 'terkumpul',
+      'nominal_tagihan': 2000,
+      'nominal_diterima': 2000,
+      'petugas': {'id': 'pt-budi', 'kode_petugas': 'P001', 'nama': 'Budi'},
+    },
+    {
+      'id': 'p-zona-2',
+      'periode': {
+        'id': Uji.periode,
+        'kode': '2026-W45',
+        'tanggal_mulai': '2026-11-02',
+        'tanggal_selesai': '2026-11-08',
+      },
+      'tanggal_tugas': '2026-11-07',
+      'status': 'terkumpul',
+      'nominal_tagihan': 2000,
+      'nominal_diterima': 2000,
+      'petugas': {'id': 'pt-siti', 'kode_petugas': 'P002', 'nama': 'Siti'},
+    },
+  ],
 };

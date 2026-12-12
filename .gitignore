@@ -16,6 +16,11 @@ Thumbs.db
 *.key
 *.age
 *.gpg
+# google-services.json SENGAJA di-commit (keputusan Ilham 2026-12-04): isinya bukan
+# rahasia (ikut tertanam di APK yang dibagikan) dan CI membutuhkannya agar APK
+# hasil build memiliki Firebase aktif. Kredensial service account tetap TIDAK
+# boleh masuk repo — lihat baris di bawah.
+apps/backend/storage/app/firebase/
 
 # ===== Backend (Laravel) =====
 apps/backend/vendor/

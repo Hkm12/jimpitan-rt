@@ -17,6 +17,7 @@ import { PilihPeriode } from '@/features/jimpitan/components/PilihPeriode';
 import { usePilihanPetugas } from '@/features/petugas/api';
 import { daftarAbsensi, kunciAbsensi } from '../api';
 import { KonfirmasiAbsensiModal } from '../components/KonfirmasiAbsensiModal';
+import { KonfirmasiKehadiranModal } from '../components/KonfirmasiKehadiranModal';
 import type { Absensi } from '../types';
 
 function Sumber({ s }: { s: string | null }) {
@@ -29,6 +30,7 @@ export default function AbsensiPage() {
   const { data: periode } = usePilihanPeriode();
   const { data: petugas } = usePilihanPetugas();
   const [pilih, setPilih] = useState<Absensi | null>(null);
+  const [konfirmasi, setKonfirmasi] = useState<Absensi | null>(null);
 
   const param = { ...filter, halaman, per_halaman: 25 };
   const { data, isPending, error, refetch } = useQuery({
@@ -124,6 +126,28 @@ export default function AbsensiPage() {
               },
               { kunci: 'status', judul: 'Status', isi: (a) => <StatusBadge status={a.status} /> },
               {
+                kunci: 'kehadiran',
+                judul: 'Kehadiran',
+                sembunyiMobile: true,
+                isi: (a) => (
+                  <div className="space-y-0.5">
+                    {a.dihitung_hadir === false ? (
+                      <Badge nada="merah">Tidak terhitung hadir</Badge>
+                    ) : a.dihitung_hadir ? (
+                      <Badge nada="hijau">Hadir</Badge>
+                    ) : (
+                      <span className="text-slate-400">-</span>
+                    )}
+                    <p className="text-xs text-slate-500">{a.jumlah_penarikan ?? 0} rumah ditarik</p>
+                    {a.konfirmasi_manual && (
+                      <p className="max-w-56 text-xs text-slate-500" title={a.konfirmasi_manual.catatan ?? undefined}>
+                        Konfirmasi manual · {a.konfirmasi_manual.oleh ?? 'Admin'}
+                      </p>
+                    )}
+                  </div>
+                ),
+              },
+              {
                 kunci: 'tinjau',
                 judul: 'Ditinjau',
                 sembunyiMobile: true,
@@ -143,16 +167,24 @@ export default function AbsensiPage() {
                 kunci: 'aksi',
                 judul: <span className="sr-only">Aksi</span>,
                 className: 'text-right',
-                isi: (a) =>
-                  a.status === 'perlu_tinjauan' ? (
-                    <Button ukuran="sm" varian="warning" onClick={() => setPilih(a)}>
-                      Tinjau
-                    </Button>
-                  ) : (
-                    <Button ukuran="sm" varian="ghost" onClick={() => setPilih(a)}>
-                      Koreksi
-                    </Button>
-                  ),
+                isi: (a) => (
+                  <div className="flex flex-wrap justify-end gap-1">
+                    {a.dihitung_hadir === false && !a.konfirmasi_manual && (
+                      <Button ukuran="sm" varian="secondary" onClick={() => setKonfirmasi(a)}>
+                        Konfirmasi hadir
+                      </Button>
+                    )}
+                    {a.status === 'perlu_tinjauan' ? (
+                      <Button ukuran="sm" varian="warning" onClick={() => setPilih(a)}>
+                        Tinjau
+                      </Button>
+                    ) : (
+                      <Button ukuran="sm" varian="ghost" onClick={() => setPilih(a)}>
+                        Koreksi
+                      </Button>
+                    )}
+                  </div>
+                ),
               },
             ]}
           />
@@ -160,6 +192,7 @@ export default function AbsensiPage() {
         <Pagination meta={data?.meta} onHalaman={(h) => atur({ halaman: h })} />
       </Card>
       <KonfirmasiAbsensiModal absensi={pilih} onTutup={() => setPilih(null)} />
+      <KonfirmasiKehadiranModal absensi={konfirmasi} onTutup={() => setKonfirmasi(null)} />
     </>
   );
 }

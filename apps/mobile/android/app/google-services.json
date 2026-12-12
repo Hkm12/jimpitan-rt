@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1030311544224",
+    "project_id": "nextara-5e30b",
+    "storage_bucket": "nextara-5e30b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1030311544224:android:203733120990afa7dad0c5",
+        "android_client_info": {
+          "package_name": "id.jimpitanrt.petugas"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB26O9RcYPuNq9IT1GWDlAkd_4mEuq2t8E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

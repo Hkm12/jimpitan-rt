@@ -6133,6 +6133,588 @@ class ReguCacheCompanion extends UpdateCompanion<ReguCacheData> {
   }
 }
 
+class $LunasBulananLokalTable extends LunasBulananLokal
+    with TableInfo<$LunasBulananLokalTable, LunasBulananLokalData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LunasBulananLokalTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _rumahIdMeta = const VerificationMeta(
+    'rumahId',
+  );
+  @override
+  late final GeneratedColumn<String> rumahId = GeneratedColumn<String>(
+    'rumah_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bulanMeta = const VerificationMeta('bulan');
+  @override
+  late final GeneratedColumn<String> bulan = GeneratedColumn<String>(
+    'bulan',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetMeta = const VerificationMeta('target');
+  @override
+  late final GeneratedColumn<int> target = GeneratedColumn<int>(
+    'target',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _saldoAwalMeta = const VerificationMeta(
+    'saldoAwal',
+  );
+  @override
+  late final GeneratedColumn<int> saldoAwal = GeneratedColumn<int>(
+    'saldo_awal',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _terbayarBulanIniMeta = const VerificationMeta(
+    'terbayarBulanIni',
+  );
+  @override
+  late final GeneratedColumn<int> terbayarBulanIni = GeneratedColumn<int>(
+    'terbayar_bulan_ini',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalMeta = const VerificationMeta('total');
+  @override
+  late final GeneratedColumn<int> total = GeneratedColumn<int>(
+    'total',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lunasMeta = const VerificationMeta('lunas');
+  @override
+  late final GeneratedColumn<bool> lunas = GeneratedColumn<bool>(
+    'lunas',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("lunas" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _terverifikasiMeta = const VerificationMeta(
+    'terverifikasi',
+  );
+  @override
+  late final GeneratedColumn<bool> terverifikasi = GeneratedColumn<bool>(
+    'terverifikasi',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("terverifikasi" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _saldoBulanDepanMeta = const VerificationMeta(
+    'saldoBulanDepan',
+  );
+  @override
+  late final GeneratedColumn<int> saldoBulanDepan = GeneratedColumn<int>(
+    'saldo_bulan_depan',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    rumahId,
+    bulan,
+    target,
+    saldoAwal,
+    terbayarBulanIni,
+    total,
+    lunas,
+    terverifikasi,
+    saldoBulanDepan,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'lunas_bulanan_lokal';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LunasBulananLokalData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('rumah_id')) {
+      context.handle(
+        _rumahIdMeta,
+        rumahId.isAcceptableOrUnknown(data['rumah_id']!, _rumahIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rumahIdMeta);
+    }
+    if (data.containsKey('bulan')) {
+      context.handle(
+        _bulanMeta,
+        bulan.isAcceptableOrUnknown(data['bulan']!, _bulanMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bulanMeta);
+    }
+    if (data.containsKey('target')) {
+      context.handle(
+        _targetMeta,
+        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetMeta);
+    }
+    if (data.containsKey('saldo_awal')) {
+      context.handle(
+        _saldoAwalMeta,
+        saldoAwal.isAcceptableOrUnknown(data['saldo_awal']!, _saldoAwalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_saldoAwalMeta);
+    }
+    if (data.containsKey('terbayar_bulan_ini')) {
+      context.handle(
+        _terbayarBulanIniMeta,
+        terbayarBulanIni.isAcceptableOrUnknown(
+          data['terbayar_bulan_ini']!,
+          _terbayarBulanIniMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_terbayarBulanIniMeta);
+    }
+    if (data.containsKey('total')) {
+      context.handle(
+        _totalMeta,
+        total.isAcceptableOrUnknown(data['total']!, _totalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_totalMeta);
+    }
+    if (data.containsKey('lunas')) {
+      context.handle(
+        _lunasMeta,
+        lunas.isAcceptableOrUnknown(data['lunas']!, _lunasMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lunasMeta);
+    }
+    if (data.containsKey('terverifikasi')) {
+      context.handle(
+        _terverifikasiMeta,
+        terverifikasi.isAcceptableOrUnknown(
+          data['terverifikasi']!,
+          _terverifikasiMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_terverifikasiMeta);
+    }
+    if (data.containsKey('saldo_bulan_depan')) {
+      context.handle(
+        _saldoBulanDepanMeta,
+        saldoBulanDepan.isAcceptableOrUnknown(
+          data['saldo_bulan_depan']!,
+          _saldoBulanDepanMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_saldoBulanDepanMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {rumahId};
+  @override
+  LunasBulananLokalData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LunasBulananLokalData(
+      rumahId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rumah_id'],
+      )!,
+      bulan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bulan'],
+      )!,
+      target: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target'],
+      )!,
+      saldoAwal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}saldo_awal'],
+      )!,
+      terbayarBulanIni: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}terbayar_bulan_ini'],
+      )!,
+      total: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total'],
+      )!,
+      lunas: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}lunas'],
+      )!,
+      terverifikasi: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}terverifikasi'],
+      )!,
+      saldoBulanDepan: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}saldo_bulan_depan'],
+      )!,
+    );
+  }
+
+  @override
+  $LunasBulananLokalTable createAlias(String alias) {
+    return $LunasBulananLokalTable(attachedDatabase, alias);
+  }
+}
+
+class LunasBulananLokalData extends DataClass
+    implements Insertable<LunasBulananLokalData> {
+  final String rumahId;
+
+  /// Bulan posisi ini dari server, format "YYYY-MM" (bulan berjalan WIB).
+  final String bulan;
+  final int target;
+  final int saldoAwal;
+  final int terbayarBulanIni;
+  final int total;
+  final bool lunas;
+  final bool terverifikasi;
+  final int saldoBulanDepan;
+  const LunasBulananLokalData({
+    required this.rumahId,
+    required this.bulan,
+    required this.target,
+    required this.saldoAwal,
+    required this.terbayarBulanIni,
+    required this.total,
+    required this.lunas,
+    required this.terverifikasi,
+    required this.saldoBulanDepan,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['rumah_id'] = Variable<String>(rumahId);
+    map['bulan'] = Variable<String>(bulan);
+    map['target'] = Variable<int>(target);
+    map['saldo_awal'] = Variable<int>(saldoAwal);
+    map['terbayar_bulan_ini'] = Variable<int>(terbayarBulanIni);
+    map['total'] = Variable<int>(total);
+    map['lunas'] = Variable<bool>(lunas);
+    map['terverifikasi'] = Variable<bool>(terverifikasi);
+    map['saldo_bulan_depan'] = Variable<int>(saldoBulanDepan);
+    return map;
+  }
+
+  LunasBulananLokalCompanion toCompanion(bool nullToAbsent) {
+    return LunasBulananLokalCompanion(
+      rumahId: Value(rumahId),
+      bulan: Value(bulan),
+      target: Value(target),
+      saldoAwal: Value(saldoAwal),
+      terbayarBulanIni: Value(terbayarBulanIni),
+      total: Value(total),
+      lunas: Value(lunas),
+      terverifikasi: Value(terverifikasi),
+      saldoBulanDepan: Value(saldoBulanDepan),
+    );
+  }
+
+  factory LunasBulananLokalData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LunasBulananLokalData(
+      rumahId: serializer.fromJson<String>(json['rumahId']),
+      bulan: serializer.fromJson<String>(json['bulan']),
+      target: serializer.fromJson<int>(json['target']),
+      saldoAwal: serializer.fromJson<int>(json['saldoAwal']),
+      terbayarBulanIni: serializer.fromJson<int>(json['terbayarBulanIni']),
+      total: serializer.fromJson<int>(json['total']),
+      lunas: serializer.fromJson<bool>(json['lunas']),
+      terverifikasi: serializer.fromJson<bool>(json['terverifikasi']),
+      saldoBulanDepan: serializer.fromJson<int>(json['saldoBulanDepan']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'rumahId': serializer.toJson<String>(rumahId),
+      'bulan': serializer.toJson<String>(bulan),
+      'target': serializer.toJson<int>(target),
+      'saldoAwal': serializer.toJson<int>(saldoAwal),
+      'terbayarBulanIni': serializer.toJson<int>(terbayarBulanIni),
+      'total': serializer.toJson<int>(total),
+      'lunas': serializer.toJson<bool>(lunas),
+      'terverifikasi': serializer.toJson<bool>(terverifikasi),
+      'saldoBulanDepan': serializer.toJson<int>(saldoBulanDepan),
+    };
+  }
+
+  LunasBulananLokalData copyWith({
+    String? rumahId,
+    String? bulan,
+    int? target,
+    int? saldoAwal,
+    int? terbayarBulanIni,
+    int? total,
+    bool? lunas,
+    bool? terverifikasi,
+    int? saldoBulanDepan,
+  }) => LunasBulananLokalData(
+    rumahId: rumahId ?? this.rumahId,
+    bulan: bulan ?? this.bulan,
+    target: target ?? this.target,
+    saldoAwal: saldoAwal ?? this.saldoAwal,
+    terbayarBulanIni: terbayarBulanIni ?? this.terbayarBulanIni,
+    total: total ?? this.total,
+    lunas: lunas ?? this.lunas,
+    terverifikasi: terverifikasi ?? this.terverifikasi,
+    saldoBulanDepan: saldoBulanDepan ?? this.saldoBulanDepan,
+  );
+  LunasBulananLokalData copyWithCompanion(LunasBulananLokalCompanion data) {
+    return LunasBulananLokalData(
+      rumahId: data.rumahId.present ? data.rumahId.value : this.rumahId,
+      bulan: data.bulan.present ? data.bulan.value : this.bulan,
+      target: data.target.present ? data.target.value : this.target,
+      saldoAwal: data.saldoAwal.present ? data.saldoAwal.value : this.saldoAwal,
+      terbayarBulanIni: data.terbayarBulanIni.present
+          ? data.terbayarBulanIni.value
+          : this.terbayarBulanIni,
+      total: data.total.present ? data.total.value : this.total,
+      lunas: data.lunas.present ? data.lunas.value : this.lunas,
+      terverifikasi: data.terverifikasi.present
+          ? data.terverifikasi.value
+          : this.terverifikasi,
+      saldoBulanDepan: data.saldoBulanDepan.present
+          ? data.saldoBulanDepan.value
+          : this.saldoBulanDepan,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LunasBulananLokalData(')
+          ..write('rumahId: $rumahId, ')
+          ..write('bulan: $bulan, ')
+          ..write('target: $target, ')
+          ..write('saldoAwal: $saldoAwal, ')
+          ..write('terbayarBulanIni: $terbayarBulanIni, ')
+          ..write('total: $total, ')
+          ..write('lunas: $lunas, ')
+          ..write('terverifikasi: $terverifikasi, ')
+          ..write('saldoBulanDepan: $saldoBulanDepan')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    rumahId,
+    bulan,
+    target,
+    saldoAwal,
+    terbayarBulanIni,
+    total,
+    lunas,
+    terverifikasi,
+    saldoBulanDepan,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LunasBulananLokalData &&
+          other.rumahId == this.rumahId &&
+          other.bulan == this.bulan &&
+          other.target == this.target &&
+          other.saldoAwal == this.saldoAwal &&
+          other.terbayarBulanIni == this.terbayarBulanIni &&
+          other.total == this.total &&
+          other.lunas == this.lunas &&
+          other.terverifikasi == this.terverifikasi &&
+          other.saldoBulanDepan == this.saldoBulanDepan);
+}
+
+class LunasBulananLokalCompanion
+    extends UpdateCompanion<LunasBulananLokalData> {
+  final Value<String> rumahId;
+  final Value<String> bulan;
+  final Value<int> target;
+  final Value<int> saldoAwal;
+  final Value<int> terbayarBulanIni;
+  final Value<int> total;
+  final Value<bool> lunas;
+  final Value<bool> terverifikasi;
+  final Value<int> saldoBulanDepan;
+  final Value<int> rowid;
+  const LunasBulananLokalCompanion({
+    this.rumahId = const Value.absent(),
+    this.bulan = const Value.absent(),
+    this.target = const Value.absent(),
+    this.saldoAwal = const Value.absent(),
+    this.terbayarBulanIni = const Value.absent(),
+    this.total = const Value.absent(),
+    this.lunas = const Value.absent(),
+    this.terverifikasi = const Value.absent(),
+    this.saldoBulanDepan = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LunasBulananLokalCompanion.insert({
+    required String rumahId,
+    required String bulan,
+    required int target,
+    required int saldoAwal,
+    required int terbayarBulanIni,
+    required int total,
+    required bool lunas,
+    required bool terverifikasi,
+    required int saldoBulanDepan,
+    this.rowid = const Value.absent(),
+  }) : rumahId = Value(rumahId),
+       bulan = Value(bulan),
+       target = Value(target),
+       saldoAwal = Value(saldoAwal),
+       terbayarBulanIni = Value(terbayarBulanIni),
+       total = Value(total),
+       lunas = Value(lunas),
+       terverifikasi = Value(terverifikasi),
+       saldoBulanDepan = Value(saldoBulanDepan);
+  static Insertable<LunasBulananLokalData> custom({
+    Expression<String>? rumahId,
+    Expression<String>? bulan,
+    Expression<int>? target,
+    Expression<int>? saldoAwal,
+    Expression<int>? terbayarBulanIni,
+    Expression<int>? total,
+    Expression<bool>? lunas,
+    Expression<bool>? terverifikasi,
+    Expression<int>? saldoBulanDepan,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (rumahId != null) 'rumah_id': rumahId,
+      if (bulan != null) 'bulan': bulan,
+      if (target != null) 'target': target,
+      if (saldoAwal != null) 'saldo_awal': saldoAwal,
+      if (terbayarBulanIni != null) 'terbayar_bulan_ini': terbayarBulanIni,
+      if (total != null) 'total': total,
+      if (lunas != null) 'lunas': lunas,
+      if (terverifikasi != null) 'terverifikasi': terverifikasi,
+      if (saldoBulanDepan != null) 'saldo_bulan_depan': saldoBulanDepan,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LunasBulananLokalCompanion copyWith({
+    Value<String>? rumahId,
+    Value<String>? bulan,
+    Value<int>? target,
+    Value<int>? saldoAwal,
+    Value<int>? terbayarBulanIni,
+    Value<int>? total,
+    Value<bool>? lunas,
+    Value<bool>? terverifikasi,
+    Value<int>? saldoBulanDepan,
+    Value<int>? rowid,
+  }) {
+    return LunasBulananLokalCompanion(
+      rumahId: rumahId ?? this.rumahId,
+      bulan: bulan ?? this.bulan,
+      target: target ?? this.target,
+      saldoAwal: saldoAwal ?? this.saldoAwal,
+      terbayarBulanIni: terbayarBulanIni ?? this.terbayarBulanIni,
+      total: total ?? this.total,
+      lunas: lunas ?? this.lunas,
+      terverifikasi: terverifikasi ?? this.terverifikasi,
+      saldoBulanDepan: saldoBulanDepan ?? this.saldoBulanDepan,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (rumahId.present) {
+      map['rumah_id'] = Variable<String>(rumahId.value);
+    }
+    if (bulan.present) {
+      map['bulan'] = Variable<String>(bulan.value);
+    }
+    if (target.present) {
+      map['target'] = Variable<int>(target.value);
+    }
+    if (saldoAwal.present) {
+      map['saldo_awal'] = Variable<int>(saldoAwal.value);
+    }
+    if (terbayarBulanIni.present) {
+      map['terbayar_bulan_ini'] = Variable<int>(terbayarBulanIni.value);
+    }
+    if (total.present) {
+      map['total'] = Variable<int>(total.value);
+    }
+    if (lunas.present) {
+      map['lunas'] = Variable<bool>(lunas.value);
+    }
+    if (terverifikasi.present) {
+      map['terverifikasi'] = Variable<bool>(terverifikasi.value);
+    }
+    if (saldoBulanDepan.present) {
+      map['saldo_bulan_depan'] = Variable<int>(saldoBulanDepan.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LunasBulananLokalCompanion(')
+          ..write('rumahId: $rumahId, ')
+          ..write('bulan: $bulan, ')
+          ..write('target: $target, ')
+          ..write('saldoAwal: $saldoAwal, ')
+          ..write('terbayarBulanIni: $terbayarBulanIni, ')
+          ..write('total: $total, ')
+          ..write('lunas: $lunas, ')
+          ..write('terverifikasi: $terverifikasi, ')
+          ..write('saldoBulanDepan: $saldoBulanDepan, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6149,6 +6731,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $ReguCacheTable reguCache = $ReguCacheTable(this);
+  late final $LunasBulananLokalTable lunasBulananLokal =
+      $LunasBulananLokalTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6165,6 +6749,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pencatatanLokal,
     outbox,
     reguCache,
+    lunasBulananLokal,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -9263,6 +9848,312 @@ typedef $$ReguCacheTableProcessedTableManager =
       ReguCacheData,
       PrefetchHooks Function()
     >;
+typedef $$LunasBulananLokalTableCreateCompanionBuilder =
+    LunasBulananLokalCompanion Function({
+      required String rumahId,
+      required String bulan,
+      required int target,
+      required int saldoAwal,
+      required int terbayarBulanIni,
+      required int total,
+      required bool lunas,
+      required bool terverifikasi,
+      required int saldoBulanDepan,
+      Value<int> rowid,
+    });
+typedef $$LunasBulananLokalTableUpdateCompanionBuilder =
+    LunasBulananLokalCompanion Function({
+      Value<String> rumahId,
+      Value<String> bulan,
+      Value<int> target,
+      Value<int> saldoAwal,
+      Value<int> terbayarBulanIni,
+      Value<int> total,
+      Value<bool> lunas,
+      Value<bool> terverifikasi,
+      Value<int> saldoBulanDepan,
+      Value<int> rowid,
+    });
+
+class $$LunasBulananLokalTableFilterComposer
+    extends Composer<_$AppDatabase, $LunasBulananLokalTable> {
+  $$LunasBulananLokalTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get rumahId => $composableBuilder(
+    column: $table.rumahId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bulan => $composableBuilder(
+    column: $table.bulan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get saldoAwal => $composableBuilder(
+    column: $table.saldoAwal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get terbayarBulanIni => $composableBuilder(
+    column: $table.terbayarBulanIni,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get total => $composableBuilder(
+    column: $table.total,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get lunas => $composableBuilder(
+    column: $table.lunas,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get terverifikasi => $composableBuilder(
+    column: $table.terverifikasi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get saldoBulanDepan => $composableBuilder(
+    column: $table.saldoBulanDepan,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LunasBulananLokalTableOrderingComposer
+    extends Composer<_$AppDatabase, $LunasBulananLokalTable> {
+  $$LunasBulananLokalTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get rumahId => $composableBuilder(
+    column: $table.rumahId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bulan => $composableBuilder(
+    column: $table.bulan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get saldoAwal => $composableBuilder(
+    column: $table.saldoAwal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get terbayarBulanIni => $composableBuilder(
+    column: $table.terbayarBulanIni,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get total => $composableBuilder(
+    column: $table.total,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get lunas => $composableBuilder(
+    column: $table.lunas,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get terverifikasi => $composableBuilder(
+    column: $table.terverifikasi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get saldoBulanDepan => $composableBuilder(
+    column: $table.saldoBulanDepan,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LunasBulananLokalTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LunasBulananLokalTable> {
+  $$LunasBulananLokalTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get rumahId =>
+      $composableBuilder(column: $table.rumahId, builder: (column) => column);
+
+  GeneratedColumn<String> get bulan =>
+      $composableBuilder(column: $table.bulan, builder: (column) => column);
+
+  GeneratedColumn<int> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => column);
+
+  GeneratedColumn<int> get saldoAwal =>
+      $composableBuilder(column: $table.saldoAwal, builder: (column) => column);
+
+  GeneratedColumn<int> get terbayarBulanIni => $composableBuilder(
+    column: $table.terbayarBulanIni,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get total =>
+      $composableBuilder(column: $table.total, builder: (column) => column);
+
+  GeneratedColumn<bool> get lunas =>
+      $composableBuilder(column: $table.lunas, builder: (column) => column);
+
+  GeneratedColumn<bool> get terverifikasi => $composableBuilder(
+    column: $table.terverifikasi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get saldoBulanDepan => $composableBuilder(
+    column: $table.saldoBulanDepan,
+    builder: (column) => column,
+  );
+}
+
+class $$LunasBulananLokalTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LunasBulananLokalTable,
+          LunasBulananLokalData,
+          $$LunasBulananLokalTableFilterComposer,
+          $$LunasBulananLokalTableOrderingComposer,
+          $$LunasBulananLokalTableAnnotationComposer,
+          $$LunasBulananLokalTableCreateCompanionBuilder,
+          $$LunasBulananLokalTableUpdateCompanionBuilder,
+          (
+            LunasBulananLokalData,
+            BaseReferences<
+              _$AppDatabase,
+              $LunasBulananLokalTable,
+              LunasBulananLokalData
+            >,
+          ),
+          LunasBulananLokalData,
+          PrefetchHooks Function()
+        > {
+  $$LunasBulananLokalTableTableManager(
+    _$AppDatabase db,
+    $LunasBulananLokalTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LunasBulananLokalTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LunasBulananLokalTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LunasBulananLokalTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> rumahId = const Value.absent(),
+                Value<String> bulan = const Value.absent(),
+                Value<int> target = const Value.absent(),
+                Value<int> saldoAwal = const Value.absent(),
+                Value<int> terbayarBulanIni = const Value.absent(),
+                Value<int> total = const Value.absent(),
+                Value<bool> lunas = const Value.absent(),
+                Value<bool> terverifikasi = const Value.absent(),
+                Value<int> saldoBulanDepan = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LunasBulananLokalCompanion(
+                rumahId: rumahId,
+                bulan: bulan,
+                target: target,
+                saldoAwal: saldoAwal,
+                terbayarBulanIni: terbayarBulanIni,
+                total: total,
+                lunas: lunas,
+                terverifikasi: terverifikasi,
+                saldoBulanDepan: saldoBulanDepan,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String rumahId,
+                required String bulan,
+                required int target,
+                required int saldoAwal,
+                required int terbayarBulanIni,
+                required int total,
+                required bool lunas,
+                required bool terverifikasi,
+                required int saldoBulanDepan,
+                Value<int> rowid = const Value.absent(),
+              }) => LunasBulananLokalCompanion.insert(
+                rumahId: rumahId,
+                bulan: bulan,
+                target: target,
+                saldoAwal: saldoAwal,
+                terbayarBulanIni: terbayarBulanIni,
+                total: total,
+                lunas: lunas,
+                terverifikasi: terverifikasi,
+                saldoBulanDepan: saldoBulanDepan,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LunasBulananLokalTable, LunasBulananLokalData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LunasBulananLokalTable,
+                    LunasBulananLokalData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LunasBulananLokalTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LunasBulananLokalTable,
+      LunasBulananLokalData,
+      $$LunasBulananLokalTableFilterComposer,
+      $$LunasBulananLokalTableOrderingComposer,
+      $$LunasBulananLokalTableAnnotationComposer,
+      $$LunasBulananLokalTableCreateCompanionBuilder,
+      $$LunasBulananLokalTableUpdateCompanionBuilder,
+      (
+        LunasBulananLokalData,
+        BaseReferences<
+          _$AppDatabase,
+          $LunasBulananLokalTable,
+          LunasBulananLokalData
+        >,
+      ),
+      LunasBulananLokalData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9289,4 +10180,6 @@ class $AppDatabaseManager {
       $$OutboxTableTableManager(_db, _db.outbox);
   $$ReguCacheTableTableManager get reguCache =>
       $$ReguCacheTableTableManager(_db, _db.reguCache);
+  $$LunasBulananLokalTableTableManager get lunasBulananLokal =>
+      $$LunasBulananLokalTableTableManager(_db, _db.lunasBulananLokal);
 }

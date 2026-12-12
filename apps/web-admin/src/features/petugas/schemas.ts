@@ -23,5 +23,9 @@ export const skemaUsername = z
 export const skemaPetugasBaru = z.object({ ...dasar, username: skemaUsername, password: skemaPasswordBaru });
 export type NilaiPetugasBaru = z.infer<typeof skemaPetugasBaru>;
 
-export const skemaUbahPetugas = z.object(dasar);
+export const skemaUbahPetugas = z.object({
+  ...dasar,
+  /** Id zona penempatan; string kosong = belum ditempatkan (dikirim sebagai null). */
+  zona_id: z.string(),
+});
 export type NilaiUbahPetugas = z.infer<typeof skemaUbahPetugas>;

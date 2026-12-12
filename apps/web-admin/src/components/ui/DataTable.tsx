@@ -62,7 +62,7 @@ export function DataTable<T>({ kolom, data, kunciBaris, memuat, kosong, kelasBar
             </tr>
           ) : (
             data.map((baris, i) => (
-              <tr key={kunciBaris(baris)} className={cn('align-top hover:bg-slate-50/70', kelasBaris?.(baris))}>
+              <tr key={kunciBaris(baris)} className={cn('align-top transition-colors hover:bg-slate-50/70', kelasBaris?.(baris))}>
                 {kolom.map((k) => (
                   <td key={k.kunci} className={cn(sel, 'text-slate-700', k.className, k.sembunyiMobile && 'hidden md:table-cell')}>
                     {k.isi(baris, i)}

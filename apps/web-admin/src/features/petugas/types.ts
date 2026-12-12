@@ -1,3 +1,5 @@
+import type { RefZona } from '@/types/api';
+
 export interface Perangkat {
   id: string;
   device_id: string;
@@ -22,6 +24,10 @@ export interface Petugas {
   wajib_ganti_password: boolean;
   no_hp: string | null;
   rumah: { id: string; kode_rumah: string } | null;
+  /** Zona penempatan permanen petugas (kunci pencatatan mengikuti zona ini). */
+  zona: RefZona | null;
+  /** Zona yang dipimpin petugas ini sebagai ketua zona, bila ia ketua. */
+  ketua_zona: RefZona | null;
   catatan: string | null;
   login_terakhir_at: string | null;
   perangkat?: Perangkat[];

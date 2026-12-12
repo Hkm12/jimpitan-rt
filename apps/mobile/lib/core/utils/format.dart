@@ -29,6 +29,9 @@ abstract final class Format {
   /// `20.41 WIB`
   static String jamWib(DateTime waktu) => '${DateFormat('HH.mm', 'id_ID').format(keWib(waktu))} WIB';
 
+  /// `20:41 WIB` — format jam pada dialog "Sudah dicatat oleh … pukul …".
+  static String jamMenitWib(DateTime waktu) => '${DateFormat('HH:mm', 'id_ID').format(keWib(waktu))} WIB';
+
   /// `20:41:05` (WIB) — label "Diperbarui …" layar regu.
   static String jamDetikWib(DateTime waktu) => DateFormat('HH:mm:ss', 'id_ID').format(keWib(waktu));
 
@@ -37,6 +40,19 @@ abstract final class Format {
 
   /// `16 Nov` dari tanggal `YYYY-MM-DD`.
   static String tanggalPendek(String tanggal) => DateFormat('d MMM', 'id_ID').format(DateTime.parse(tanggal));
+
+  /// `November 2026` dari kunci bulan `YYYY-MM` (dipakai status lunas bulanan).
+  static String namaBulan(String bulan) {
+    final p = bulan.split('-');
+    return DateFormat('MMMM yyyy', 'id_ID').format(DateTime(int.parse(p[0]), int.parse(p[1])));
+  }
+
+  /// Kunci bulan berikutnya: `2026-11` → `2026-12`; `2026-12` → `2027-01`.
+  static String bulanBerikutnya(String bulan) {
+    final p = bulan.split('-');
+    final dt = DateTime(int.parse(p[0]), int.parse(p[1]) + 1);
+    return '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}';
+  }
 
   /// Waktu relatif singkat untuk indikator sinkron.
   static String relatif(DateTime waktu, DateTime sekarang) {

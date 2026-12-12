@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Notifikasi\Contracts\PengirimPush;
+use App\Modules\Notifikasi\Services\PengirimFcm;
 use App\Modules\Pengguna\Enums\Peran;
 use App\Modules\Pengguna\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -16,7 +18,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Pengirim push petugas (FCM). Diikat ke interface agar mudah diganti fake saat pengujian.
+        $this->app->bind(PengirimPush::class, PengirimFcm::class);
     }
 
     public function boot(): void
