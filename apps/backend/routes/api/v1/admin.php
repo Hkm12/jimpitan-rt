@@ -102,9 +102,10 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     Route::post('pencatatan/{pencatatan}/batalkan', [PencatatanController::class, 'batalkan'])->name('pencatatan.batalkan');
     Route::post('pencatatan/{pencatatan}/selesaikan-konflik', [PencatatanController::class, 'selesaikanKonflik'])->name('pencatatan.selesaikan-konflik');
 
-    // WA-09b Lunas jimpitan bulanan (target flat per bulan, kelebihan = kredit bulan berikutnya)
+    // WA-09b Lunas jimpitan bulanan (rutin masuk bulan berjalan, kelebihan tutup tunggakan tertua, sisa kredit)
     Route::get('lunas-bulanan', [LunasBulananController::class, 'index'])->name('lunas-bulanan.index');
     Route::post('lunas-bulanan/{rumah}/verifikasi', [LunasBulananController::class, 'verifikasi'])->name('lunas-bulanan.verifikasi');
+    Route::post('lunas-bulanan/{rumah}/pemutihan', [LunasBulananController::class, 'pemutihan'])->name('lunas-bulanan.pemutihan');
 
     // Regu: pantau penarikan realtime & setoran gabungan (K-34..K-36)
     Route::get('pantau', [PantauReguController::class, 'index'])->name('pantau');

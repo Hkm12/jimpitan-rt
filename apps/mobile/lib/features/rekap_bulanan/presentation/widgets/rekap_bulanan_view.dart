@@ -7,6 +7,7 @@ import '../../../../core/ui/komponen.dart';
 import '../../../../core/utils/format.dart';
 import '../../domain/rekap_bulanan.dart';
 import '../providers/rekap_bulanan_provider.dart';
+import '../../../zona_saya/presentation/widgets/keterangan_tunggakan.dart';
 import '../screens/detail_rumah_rekap_screen.dart';
 
 /// Segmen "Rekap Bulanan" pada tab Rumah (Kunci Zona, 2026-12-09): tabel posisi bulanan
@@ -155,12 +156,47 @@ class _TabelZona extends StatelessWidget {
   static const double _tinggiKepala = 52;
   static const double _tinggiBaris = 60;
 
+  /// Tinggi satu baris: tetap 60 tanpa keterangan (tampilan lama persis); dengan
+  /// keterangan, baris memanjang agar chip status + baris-baris kecil di bawahnya
+  /// muat di kolom Keterangan. Tinggi teks diukur sungguhan (TextPainter, font &
+  /// skala teks perangkat) agar tidak terpotong/overflow pada ukuran teks apa pun.
+  static double _tinggiBarisUntuk(BuildContext context, RumahRekapBulanan r) {
+    final keterangan = r.posisi.keterangan;
+    if (keterangan.isEmpty) return _tinggiBaris;
+    final pengukur = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      textAlign: TextAlign.center,
+    );
+    double ukur(String teks, TextStyle gaya) {
+      pengukur.text = TextSpan(text: teks, style: gaya);
+      pengukur.layout(maxWidth: _lebarKeterangan - 12);
+      return pengukur.height;
+    }
+
+    // Chip status: teks 13 tebal (atau ikon 16 bila lunas) + padding vertikal 8
+    // + garis tepi 2,4.
+    final tinggiTeksChip = ukur(
+      r.posisi.lunas ? 'LUNAS' : 'Kurang ${Format.rupiah(r.posisi.kurang)}',
+      const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+    );
+    final tinggiChip = (tinggiTeksChip < 16 ? 16.0 : tinggiTeksChip) + 10.4;
+    var tinggiKeterangan = 0.0;
+    for (final k in keterangan) {
+      tinggiKeterangan += ukur(k, const TextStyle(fontSize: 11.5, height: 1.3));
+    }
+    pengukur.dispose();
+    // padding sel 12 + chip + jarak atas keterangan 4 + teks + cadangan 6.
+    final perlu = 12 + tinggiChip + 4 + tinggiKeterangan + 6;
+    return perlu < _tinggiBaris ? _tinggiBaris : perlu;
+  }
+
   @override
   Widget build(BuildContext context) {
     final skema = Theme.of(context).colorScheme;
     final lebarGeser = minggu.length * _lebarMinggu + _lebarTotal + _lebarKeterangan;
     final lebarTotal = _lebarRumah + lebarGeser;
-    final tinggi = _tinggiKepala + z.rumah.length * _tinggiBaris;
+    final tinggi = _tinggiKepala + z.rumah.fold<double>(0, (a, r) => a + _tinggiBarisUntuk(context, r));
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.zero,
@@ -211,13 +247,20 @@ class _TabelZona extends StatelessWidget {
       color: skema.surfaceContainerHigh,
       alignment: kanan ? Alignment.centerRight : Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: kanan ? CrossAxisAlignment.end : CrossAxisAlignment.center,
-        children: [
-          Text(atas, style: const TextStyle(fontWeight: FontWeight.bold)),
-          if (bawah != null) Text(bawah, style: TextStyle(fontSize: 12, color: skema.outline)),
-        ],
+      // FittedBox: label kepala tidak pernah overflow pada font besar / skala teks
+      // tinggi; pada ukuran normal tidak ada perubahan tampilan.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: kanan ? CrossAxisAlignment.end : CrossAxisAlignment.center,
+          children: [
+            Text(atas, style: const TextStyle(fontWeight: FontWeight.bold), maxLines: 1, softWrap: false),
+            if (bawah != null)
+              Text(bawah, style: TextStyle(fontSize: 12, color: skema.outline), maxLines: 1, softWrap: false),
+          ],
+        ),
       ),
     );
     return Row(
@@ -231,29 +274,39 @@ class _TabelZona extends StatelessWidget {
   }
 
   Widget _barisGeser(BuildContext context, RumahRekapBulanan r) {
+    final tinggiBaris = _tinggiBarisUntuk(context, r);
     return InkWell(
       onTap: () => _bukaRincian(context, r),
-      child: Container(
+      // DecoratedBox, bukan Container: Container menambah padding sebesar lebar
+      // border dekorasinya (1px/baris) sehingga kolom geser lebih tinggi dari
+      // kolom beku dan overflow di dasar tabel.
+      child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
         ),
         child: Row(
           children: [
-            const SizedBox(width: _lebarRumah, height: _tinggiBaris),
-            for (final m in minggu) _selNominal(context, r.nominalUntuk(m.periodeId)),
+            SizedBox(width: _lebarRumah, height: tinggiBaris),
+            for (final m in minggu) _selNominal(context, r.nominalUntuk(m.periodeId), tinggiBaris),
             Container(
               width: _lebarTotal,
-              height: _tinggiBaris,
+              height: tinggiBaris,
               alignment: Alignment.centerRight,
               padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Text(Format.angka(r.posisi.terbayarBulanIni), style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
             Container(
               width: _lebarKeterangan,
-              height: _tinggiBaris,
+              height: tinggiBaris,
               alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: _chipKeterangan(context, r),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FittedBox(fit: BoxFit.scaleDown, child: _chipKeterangan(context, r)),
+                  KeteranganTunggakan(r.posisi.keterangan, ukuranFont: 11.5, rataTengah: true),
+                ],
+              ),
             ),
           ],
         ),
@@ -261,7 +314,7 @@ class _TabelZona extends StatelessWidget {
     );
   }
 
-  Widget _selNominal(BuildContext context, int? nominal) {
+  Widget _selNominal(BuildContext context, int? nominal, double tinggiBaris) {
     final skema = Theme.of(context).colorScheme;
     final (teks, gaya) = switch (nominal) {
       null => ('–', TextStyle(color: skema.outline)),
@@ -277,7 +330,7 @@ class _TabelZona extends StatelessWidget {
     };
     return Container(
       width: _lebarMinggu,
-      height: _tinggiBaris,
+      height: tinggiBaris,
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Text(teks, style: gaya),
@@ -300,7 +353,7 @@ class _TabelZona extends StatelessWidget {
       onTap: () => _bukaRincian(context, r),
       child: Container(
         width: _lebarRumah,
-        height: _tinggiBaris,
+        height: _tinggiBarisUntuk(context, r),
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: skema.outlineVariant)),
         ),

@@ -476,6 +476,13 @@ export interface ReguResponsData {
 /* Zona Saya (desain 2026-12-08) — posisi bulanan RESMI (terverifikasi)  */
 /* ------------------------------------------------------------------ */
 
+/** Tunggakan satu bulan lampau yang masih terbuka untuk sebuah rumah. */
+export interface TunggakanData {
+  tahun: number;
+  bulan: number;
+  nominal: number;
+}
+
 /** Satu rumah pada respons Zona Saya (bentuk PosisiBulanan server). */
 export interface RumahZonaSayaData {
   rumah: {
@@ -494,6 +501,14 @@ export interface RumahZonaSayaData {
   /** belum_lunas | mencapai_target | lunas_terverifikasi */
   status: string;
   saldo_bulan_depan: number;
+  /** Tunggakan bulan lampau yang masih terbuka; absen pada server lama. */
+  tunggakan?: TunggakanData[];
+  /**
+   * Kalimat siap tampil dari server (tunggakan, pelunasan tunggakan, kredit
+   * bulan depan, pemutihan) — baris kecil di bawah status bulan ini.
+   * Absen pada server lama.
+   */
+  keterangan?: string[];
 }
 
 /** Respons `GET /mobile/zona-saya`. */
@@ -572,6 +587,10 @@ export interface RekapBulananRumahData {
   lunas: boolean;
   /** belum_lunas | mencapai_target | lunas_terverifikasi */
   status: string;
+  /** Tunggakan bulan lampau yang masih terbuka; absen pada server lama. */
+  tunggakan?: TunggakanData[];
+  /** Kalimat siap tampil dari server; absen pada server lama. Lihat RumahZonaSayaData. */
+  keterangan?: string[];
 }
 
 /** Blok satu zona pada respons Rekap Bulanan. */

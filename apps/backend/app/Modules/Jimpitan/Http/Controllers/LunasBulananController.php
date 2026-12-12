@@ -5,6 +5,7 @@ namespace App\Modules\Jimpitan\Http\Controllers;
 use App\Core\Http\Controllers\Controller;
 use App\Core\Http\Responses\ApiResponse;
 use App\Core\Support\WaktuServer;
+use App\Modules\Jimpitan\Actions\PemutihanTunggakanAction;
 use App\Modules\Jimpitan\Actions\VerifikasiLunasBulananAction;
 use App\Modules\Jimpitan\Models\VerifikasiLunasBulanan;
 use App\Modules\Jimpitan\Support\PosisiBulanan;
@@ -17,7 +18,9 @@ use Illuminate\Http\Request;
  * WA-09b: Rekap lunas jimpitan bulanan per rumah + pengesahan admin.
  *
  * Posisi bulanan adalah hitungan dari pencatatan mingguan (lihat PosisiBulanan):
- * target flat per bulan, kelebihan menjadi saldo kredit bulan berikutnya.
+ * target flat per bulan; bagian rutin Rp2.000 masuk bulan berjalan, kelebihan
+ * menutup tunggakan tertua dulu lalu bulan berjalan, sisanya kredit berikutnya.
+ * Admin/bendahara dapat memutihkan kekurangan satu bulan (tercatat + audit).
  */
 class LunasBulananController extends Controller
 {
@@ -108,7 +111,42 @@ class LunasBulananController extends Controller
         return ApiResponse::data($this->bentukBaris($rumah, $posisi, $status->value, $verifikasi));
     }
 
-    /** @param array{target: int, saldo_awal: int, terbayar_bulan_ini: int, total: int, saldo_akhir: int} $p */
+    public function pemutihan(Request $request, Rumah $rumah, PemutihanTunggakanAction $aksi): JsonResponse
+    {
+        $data = $request->validate([
+            'tahun' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'bulan' => ['required', 'integer', 'min:1', 'max:12'],
+            'nominal' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'alasan' => ['required', 'string', 'max:500'],
+        ]);
+
+        $tahun = (int) $data['tahun'];
+        $bulan = (int) $data['bulan'];
+        $pemutihan = $aksi($rumah, $tahun, $bulan, $data['nominal'] ?? null, $data['alasan'], $request->user());
+        $pemutihan->load('admin');
+        $rumah->load('zona');
+
+        $posisi = PosisiBulanan::hitung($rumah, $tahun, $bulan);
+        $verifikasi = VerifikasiLunasBulanan::query()->with('admin')
+            ->where('rumah_id', $rumah->id)->where('tahun', $tahun)->where('bulan', $bulan)
+            ->first();
+        $status = PosisiBulanan::status($posisi, $verifikasi !== null);
+
+        return ApiResponse::data([
+            ...$this->bentukBaris($rumah, $posisi, $status->value, $verifikasi),
+            'tahun' => $tahun,
+            'bulan' => $bulan,
+            'pemutihan' => [
+                'id' => $pemutihan->id,
+                'nominal' => $pemutihan->nominal,
+                'alasan' => $pemutihan->alasan,
+                'admin' => $pemutihan->admin === null ? null : ['id' => $pemutihan->admin->id, 'nama' => $pemutihan->admin->nama],
+                'pada' => WaktuServer::iso($pemutihan->created_at),
+            ],
+        ]);
+    }
+
+    /** @param array{target: int, saldo_awal: int, terbayar_bulan_ini: int, total: int, saldo_akhir: int, tunggakan: array<int, mixed>, keterangan: array<int, string>} $p */
     private function bentukBaris(Rumah $rumah, array $p, string $status, ?VerifikasiLunasBulanan $v): array
     {
         return [
@@ -126,6 +164,8 @@ class LunasBulananController extends Controller
             'total' => $p['total'],
             'status' => $status,
             'saldo_bulan_depan' => $p['saldo_akhir'],
+            'tunggakan' => $p['tunggakan'],
+            'keterangan' => $p['keterangan'],
             'verifikasi' => $v === null ? null : [
                 'admin' => $v->admin === null ? null : ['id' => $v->admin->id, 'nama' => $v->admin->nama],
                 'pada' => WaktuServer::iso($v->created_at),

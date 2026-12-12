@@ -15,3 +15,15 @@ export const verifikasiLunas = (rumahId: string, tahun: number, bulan: number, c
     bulan,
     ...(catatan ? { catatan } : {}),
   });
+
+/**
+ * Memutihkan kekurangan rumah pada satu bulan (bulan diminta atau bulan tunggakan).
+ * `nominal` kosong berarti seluruh kekurangan bulan itu diputihkan. Alasan wajib.
+ */
+export const pemutihanLunas = (rumahId: string, tahun: number, bulan: number, alasan: string, nominal?: number) =>
+  kirim<PosisiRumahBulanan>('post', `/lunas-bulanan/${rumahId}/pemutihan`, {
+    tahun,
+    bulan,
+    ...(nominal !== undefined ? { nominal } : {}),
+    alasan,
+  });

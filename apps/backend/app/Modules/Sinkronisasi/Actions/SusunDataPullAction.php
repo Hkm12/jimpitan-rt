@@ -96,6 +96,8 @@ final class SusunDataPullAction
             'lunas' => $posisi[$r->id]['mencapai_target'],
             'terverifikasi' => $terverifikasi->has($r->id),
             'saldo_bulan_depan' => $posisi[$r->id]['saldo_akhir'],
+            'tunggakan' => $posisi[$r->id]['tunggakan'],
+            'keterangan' => $posisi[$r->id]['keterangan'],
         ])->values()->all();
     }
 

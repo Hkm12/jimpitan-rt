@@ -9,6 +9,46 @@ Map<String, dynamic> _peta(Object? v) => v is Map ? Map<String, dynamic>.from(v)
 List<Map<String, dynamic>> _daftar(Object? v) =>
     v is List ? [for (final x in v.whereType<Map<dynamic, dynamic>>()) Map<String, dynamic>.from(x)] : const [];
 
+/// Angka dari field baru (tunggakan): terima num / string angka; selain itu null
+/// agar entri rusak bisa dilewati, bukan membuat parsing gagal.
+int? _intAman(Object? v) {
+  if (v is num) return v.toInt();
+  if (v is String) return int.tryParse(v.trim());
+  return null;
+}
+
+/// Kalimat keterangan siap tampil dari server; field absen/bukan daftar (server
+/// lama) → kosong, entri bukan string / kosong dilewati.
+List<String> _daftarKeterangan(Object? v) => v is List
+    ? [
+        for (final x in v)
+          if (x is String && x.trim().isNotEmpty) x.trim(),
+      ]
+    : const [];
+
+/// Tunggakan satu bulan lampau yang masih terbuka untuk rumah ini.
+class TunggakanRumah {
+  const TunggakanRumah({required this.tahun, required this.bulan, required this.nominal});
+
+  /// Null bila bentuknya tidak sesuai kontrak (bukan peta / angka tidak terbaca).
+  static TunggakanRumah? cobaDariJson(Object? v) {
+    if (v is! Map) return null;
+    final tahun = _intAman(v['tahun']);
+    final bulan = _intAman(v['bulan']);
+    final nominal = _intAman(v['nominal']);
+    if (tahun == null || bulan == null || nominal == null) return null;
+    return TunggakanRumah(tahun: tahun, bulan: bulan, nominal: nominal);
+  }
+
+  final int tahun;
+  final int bulan;
+  final int nominal;
+}
+
+/// Daftar tunggakan; field absen/bukan daftar (server lama) → kosong.
+List<TunggakanRumah> _daftarTunggakan(Object? v) =>
+    v is List ? [for (final x in v) ?TunggakanRumah.cobaDariJson(x)] : const [];
+
 class RumahZonaSaya {
   const RumahZonaSaya({
     required this.id,
@@ -23,6 +63,8 @@ class RumahZonaSaya {
     this.alamat,
     this.nomorRumah,
     this.namaKepalaKeluarga,
+    this.tunggakan = const [],
+    this.keterangan = const [],
   });
 
   factory RumahZonaSaya.dariJson(Map<String, dynamic> j) {
@@ -40,6 +82,8 @@ class RumahZonaSaya {
       kurang: _int(j['kurang']),
       lunas: j['lunas'] == true,
       status: j['status'] as String? ?? '',
+      tunggakan: _daftarTunggakan(j['tunggakan']),
+      keterangan: _daftarKeterangan(j['keterangan']),
     );
   }
 
@@ -57,6 +101,14 @@ class RumahZonaSaya {
 
   /// belum_lunas | mencapai_target | lunas_terverifikasi (StatusLunasBulanan server).
   final String status;
+
+  /// Tunggakan bulan-bulan lampau yang masih terbuka; kosong pada server lama.
+  final List<TunggakanRumah> tunggakan;
+
+  /// Kalimat siap tampil dari server (tunggakan, pelunasan tunggakan, kredit
+  /// bulan depan, pemutihan) — ditampilkan apa adanya sebagai baris kecil di
+  /// bawah status bulan ini. Kosong pada server lama / bila tidak ada catatan.
+  final List<String> keterangan;
 
   bool cocok(String cari) {
     final c = cari.trim().toLowerCase();

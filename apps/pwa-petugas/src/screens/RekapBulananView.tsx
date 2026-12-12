@@ -15,6 +15,8 @@ import type {
   RekapBulananZonaData,
 } from '@/lib/types';
 import { gayaInput, Kartu, Lencana, PesanGalat } from '@/components/ui';
+import { KeteranganTunggakan } from '@/components/KeteranganTunggakan';
+import { keteranganTampil } from '@/lib/keterangan';
 
 const LABEL_STATUS_PENCATATAN: Record<string, string> = {
   terkumpul: 'Terkumpul',
@@ -234,12 +236,21 @@ function TabelZona({
                 <td className="angka px-2 py-2 text-center font-bold whitespace-nowrap text-slate-900">
                   {angkaRibuan(r.terbayar_bulan_ini)}
                 </td>
-                <td className="px-3 py-2 whitespace-nowrap">
+                {/* Dengan keterangan, sel melebar & kalimatnya membungkus di bawah
+                    chip status; tanpa keterangan tampilannya persis seperti semula. */}
+                <td
+                  className={
+                    keteranganTampil(r.keterangan).length > 0
+                      ? 'min-w-44 max-w-60 px-3 py-2 align-top'
+                      : 'px-3 py-2 whitespace-nowrap'
+                  }
+                >
                   {r.lunas ? (
                     <Lencana warna="hijau">LUNAS</Lencana>
                   ) : (
                     <Lencana warna="kuning">Kurang {angkaRibuan(r.kurang)}</Lencana>
                   )}
+                  <KeteranganTunggakan keterangan={r.keterangan} />
                 </td>
               </tr>
             ))}
@@ -295,6 +306,7 @@ function RincianRumahBulanan({ detail }: { detail: RekapBulananRumahResponsData 
             </span>
           )}
         </p>
+        <KeteranganTunggakan keterangan={r.keterangan} />
       </Kartu>
 
       <p className="rounded-xl bg-teal-50 px-4 py-3 text-sm text-teal-900 ring-1 ring-teal-200">

@@ -1,5 +1,12 @@
 export type StatusLunasBulanan = 'belum_lunas' | 'mencapai_target' | 'lunas_terverifikasi';
 
+/** Kekurangan satu bulan sebelumnya yang belum tertutup (tunggakan). */
+export interface TunggakanBulanan {
+  tahun: number;
+  bulan: number;
+  nominal: number;
+}
+
 export interface PosisiRumahBulanan {
   rumah: {
     id: string;
@@ -20,6 +27,10 @@ export interface PosisiRumahBulanan {
     pada: string;
     catatan: string | null;
   } | null;
+  /** Tunggakan bulan-bulan sebelumnya; opsional agar respons backend lama tetap terbaca. */
+  tunggakan?: TunggakanBulanan[];
+  /** Baris keterangan siap tampil (mis. rincian tunggakan); opsional seperti `tunggakan`. */
+  keterangan?: string[];
 }
 
 export interface RekapLunasBulanan {

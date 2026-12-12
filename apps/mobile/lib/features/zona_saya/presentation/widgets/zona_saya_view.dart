@@ -8,6 +8,7 @@ import '../../../../core/utils/format.dart';
 import '../../domain/zona_saya.dart';
 import '../providers/zona_saya_provider.dart';
 import '../screens/detail_rumah_zona_screen.dart';
+import 'keterangan_tunggakan.dart';
 
 /// Tampilan "Zona Saya" pada tab Rumah (desain 2026-12-08): semua rumah di zona regu
 /// sendiri dengan posisi bulanan RESMI (sudah diverifikasi Admin) — untuk menjawab
@@ -160,6 +161,7 @@ class _KartuRumahZona extends StatelessWidget {
               )
             else
               Lencana('Kurang ${Format.rupiah(r.kurang)}', warna: skema.error, ikon: Icons.schedule),
+            KeteranganTunggakan(r.keterangan),
           ],
         ),
         trailing: const Icon(Icons.chevron_right, size: 30),

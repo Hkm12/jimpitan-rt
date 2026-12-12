@@ -136,6 +136,8 @@ class MobileRekapBulananController extends Controller
                     'kurang' => max(0, $p['target'] - $p['total']),
                     'lunas' => $p['mencapai_target'],
                     'status' => $status->value,
+                    'tunggakan' => $p['tunggakan'],
+                    'keterangan' => $p['keterangan'],
                 ];
             });
 
@@ -201,6 +203,8 @@ class MobileRekapBulananController extends Controller
             'lunas' => $p['mencapai_target'],
             'status' => $status,
             'saldo_bulan_depan' => $p['saldo_akhir'],
+            'tunggakan' => $p['tunggakan'],
+            'keterangan' => $p['keterangan'],
         ];
     }
 }

@@ -34,7 +34,7 @@ final class DaftarPengaturan
             'jimpitan.target_bulanan' => [
                 'aturan' => ['required', 'integer', 'min:0', 'max:10000000'],
                 'bawaan' => 8000,
-                'keterangan' => 'Target jimpitan per rumah per bulan (rupiah). Rumah mencapai target bulan berjalan bila saldo kredit dari bulan sebelumnya ditambah total diterima bulan itu mencapai target ini; kelebihannya menjadi saldo kredit bulan berikutnya.',
+                'keterangan' => 'Target jimpitan per rumah per bulan (rupiah). Bagian rutin Rp2.000 dari tiap pembayaran masuk bulan berjalan; kelebihan di atas rutin menutup tunggakan bulan-bulan sebelumnya (tertua dulu), lalu bulan berjalan, dan sisanya menjadi kredit bulan berikutnya.',
             ],
             'denda.tidak_hadir' => [
                 'aturan' => ['required', 'integer', 'min:0', 'max:1000000'],

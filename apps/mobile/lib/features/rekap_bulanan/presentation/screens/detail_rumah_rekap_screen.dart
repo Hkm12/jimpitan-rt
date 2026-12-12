@@ -6,6 +6,7 @@ import '../../../../core/ui/komponen.dart';
 import '../../../../core/utils/format.dart';
 import '../../../pencatatan/domain/aturan_pencatatan.dart';
 import '../../../zona_saya/domain/zona_saya.dart';
+import '../../../zona_saya/presentation/widgets/keterangan_tunggakan.dart';
 import '../providers/rekap_bulanan_provider.dart';
 
 /// Rincian satu rumah dari Rekap Bulanan (Kunci Zona, 2026-12-09): rumah zona MANA PUN,
@@ -92,6 +93,7 @@ class DetailRumahRekapScreen extends ConsumerWidget {
                       style: teks.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
+                KeteranganTunggakan(r.keterangan),
               ],
             ),
           ),

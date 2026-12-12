@@ -139,6 +139,8 @@ class MobileZonaSayaController extends Controller
             'lunas' => $p['mencapai_target'],
             'status' => $status,
             'saldo_bulan_depan' => $p['saldo_akhir'],
+            'tunggakan' => $p['tunggakan'],
+            'keterangan' => $p['keterangan'],
         ];
     }
 }

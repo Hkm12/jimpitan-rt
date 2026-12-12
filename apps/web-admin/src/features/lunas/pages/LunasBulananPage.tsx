@@ -15,9 +15,23 @@ import { useToast } from '@/components/ui/toast-context';
 import { useFilterUrl } from '@/hooks/useFilterUrl';
 import { formatRupiah, formatTanggal, hariIniWib } from '@/lib/format';
 import { kunciLunas, rekapLunasBulanan, verifikasiLunas } from '../api';
+import { DialogPemutihan } from '../components/DialogPemutihan';
+import { pilihanPemutihan } from '../pemutihan';
 import { NAMA_BULAN, type PosisiRumahBulanan, type StatusLunasBulanan } from '../types';
 
-type TabStatus = StatusLunasBulanan | 'semua';
+type TabStatus = StatusLunasBulanan | 'semua' | 'ada_tunggakan';
+
+/** Rumah masih punya tunggakan bulan sebelumnya (field boleh absen dari backend lama). */
+const adaTunggakan = (b: PosisiRumahBulanan) => (b.tunggakan ?? []).some((t) => t.nominal > 0);
+
+/** Baris keterangan di bawah status; bila backend tidak mengirimnya, susun dari rincian tunggakan. */
+function barisKeterangan(b: PosisiRumahBulanan): string[] {
+  const keterangan = (b.keterangan ?? []).map((k) => k.trim()).filter(Boolean);
+  if (keterangan.length > 0) return keterangan;
+  return (b.tunggakan ?? [])
+    .filter((t) => t.nominal > 0 && t.bulan >= 1 && t.bulan <= 12)
+    .map((t) => `Tunggakan ${NAMA_BULAN[t.bulan - 1]} ${t.tahun}: ${formatRupiah(t.nominal)}`);
+}
 
 /** Bar progres dengan lebar beranimasi (gaya Fase 2: transisi width 700ms). */
 function BarProgres({ persen }: { persen: number }) {
@@ -43,6 +57,7 @@ export default function LunasBulananPage() {
   const qc = useQueryClient();
   const toast = useToast();
   const [sasaran, setSasaran] = useState<PosisiRumahBulanan | null>(null);
+  const [sasaranPemutihan, setSasaranPemutihan] = useState<PosisiRumahBulanan | null>(null);
 
   const { data, isPending, error, refetch } = useQuery({
     queryKey: kunciLunas.rekap(tahun, bulan),
@@ -50,7 +65,10 @@ export default function LunasBulananPage() {
     placeholderData: keepPreviousData,
   });
 
-  const daftar = (data?.rumah ?? []).filter((b) => tab === 'semua' || b.status === tab);
+  const daftar = (data?.rumah ?? []).filter((b) =>
+    tab === 'semua' ? true : tab === 'ada_tunggakan' ? adaTunggakan(b) : b.status === tab,
+  );
+  const jumlahAdaTunggakan = data ? data.rumah.filter(adaTunggakan).length : undefined;
   const tahunPilihan = [tahunIni - 1, tahunIni, tahunIni + 1];
 
   const kolom: Array<Kolom<PosisiRumahBulanan>> = [
@@ -89,25 +107,51 @@ export default function LunasBulananPage() {
         );
       },
     },
-    { kunci: 'status', judul: 'Status', isi: (b) => <StatusBadge status={b.status} /> },
+    {
+      kunci: 'status',
+      judul: 'Status',
+      isi: (b) => (
+        <div>
+          <StatusBadge status={b.status} />
+          {barisKeterangan(b).map((baris, i) => (
+            <p key={`${i}-${baris}`} className={`mt-1 text-xs ${adaTunggakan(b) ? 'font-medium text-amber-700' : 'text-slate-500'}`}>
+              {baris}
+            </p>
+          ))}
+        </div>
+      ),
+    },
     { kunci: 'saldo_depan', judul: 'Saldo bulan depan', className: 'angka', isi: (b) => formatRupiah(b.saldo_bulan_depan) },
     {
       kunci: 'aksi',
       judul: '',
-      isi: (b) =>
-        b.status === 'mencapai_target' ? (
-          <Button ukuran="sm" onClick={() => setSasaran(b)}>
-            Verifikasi
-          </Button>
-        ) : b.status === 'lunas_terverifikasi' && b.verifikasi ? (
-          <span className="text-xs text-slate-500">
-            oleh {b.verifikasi.admin?.nama ?? '-'}
-            <br />
-            {formatTanggal(b.verifikasi.pada)}
-          </span>
-        ) : (
-          <span className="text-slate-400">-</span>
-        ),
+      isi: (b) => {
+        const bisaPemutihan = pilihanPemutihan(b, tahun, bulan).length > 0;
+        return (
+          <div className="flex flex-col items-start gap-1.5">
+            {b.status === 'mencapai_target' && (
+              <Button ukuran="sm" onClick={() => setSasaran(b)}>
+                Verifikasi
+              </Button>
+            )}
+            {b.status === 'lunas_terverifikasi' && b.verifikasi && (
+              <span className="text-xs text-slate-500">
+                oleh {b.verifikasi.admin?.nama ?? '-'}
+                <br />
+                {formatTanggal(b.verifikasi.pada)}
+              </span>
+            )}
+            {bisaPemutihan && (
+              <Button ukuran="sm" varian="secondary" onClick={() => setSasaranPemutihan(b)}>
+                Pemutihan
+              </Button>
+            )}
+            {b.status !== 'mencapai_target' && !(b.status === 'lunas_terverifikasi' && b.verifikasi) && !bisaPemutihan && (
+              <span className="text-slate-400">-</span>
+            )}
+          </div>
+        );
+      },
     },
   ];
 
@@ -120,6 +164,9 @@ export default function LunasBulananPage() {
       <Alert nada="info" className="mb-4" judul="Cara membaca">
         Status <strong>Mencapai target</strong> berarti hitungan sistem sudah lunas tetapi belum disahkan. Setelah diverifikasi, status menjadi{' '}
         <strong>Lunas terverifikasi</strong>. Pembayaran yang masuk setelah rumah lunas tetap tercatat dan otomatis menjadi saldo bulan depan.
+        Rumah yang masih punya tunggakan bulan sebelumnya diberi keterangan di bawah statusnya dan dapat disaring lewat tab{' '}
+        <strong>Ada tunggakan</strong> untuk tutupan akhir bulan; kekurangannya dapat diputihkan lewat tombol <strong>Pemutihan</strong> dengan
+        alasan wajib.
       </Alert>
 
       <BarFilter>
@@ -162,6 +209,7 @@ export default function LunasBulananPage() {
               { kunci: 'lunas_terverifikasi', label: 'Lunas terverifikasi', jumlah: data?.ringkasan.lunas_terverifikasi },
               { kunci: 'mencapai_target', label: 'Mencapai target', jumlah: data?.ringkasan.mencapai_target },
               { kunci: 'belum_lunas', label: 'Belum lunas', jumlah: data?.ringkasan.belum_lunas },
+              { kunci: 'ada_tunggakan', label: 'Ada tunggakan', jumlah: jumlahAdaTunggakan },
             ]}
             aktif={tab}
             onPilih={(k) => atur({ status: k === 'semua' ? '' : k })}
@@ -172,7 +220,7 @@ export default function LunasBulananPage() {
             data={daftar}
             kunciBaris={(b) => b.rumah.id}
             memuat={isPending}
-            kosong="Tidak ada rumah pada filter ini."
+            kosong={tab === 'ada_tunggakan' ? 'Tidak ada rumah dengan tunggakan bulan sebelumnya.' : 'Tidak ada rumah pada filter ini.'}
           />
         </>
       )}
@@ -200,6 +248,21 @@ export default function LunasBulananPage() {
           await qc.invalidateQueries({ queryKey: kunciLunas.semua });
           toast(`Rumah ${sasaran.rumah.kode_rumah} disahkan lunas ${NAMA_BULAN[bulan - 1]} ${tahun}.`);
           setSasaran(null);
+        }}
+      />
+
+      <DialogPemutihan
+        posisi={sasaranPemutihan}
+        tahun={tahun}
+        bulan={bulan}
+        onTutup={() => setSasaranPemutihan(null)}
+        onSelesai={async (pilihan, nominal) => {
+          await qc.invalidateQueries({ queryKey: kunciLunas.semua });
+          toast(
+            `Pemutihan rumah ${sasaranPemutihan?.rumah.kode_rumah ?? ''} untuk ${NAMA_BULAN[pilihan.bulan - 1]} ${pilihan.tahun}${
+              nominal !== undefined ? ` sebesar ${formatRupiah(nominal)}` : ' (seluruh kekurangan)'
+            } tercatat.`,
+          );
         }}
       />
     </>

@@ -4,6 +4,7 @@ import { labelTanggal, namaBulan, rupiah } from '@/lib/format';
 import { saringRumahZona } from '@/lib/zona';
 import type { ZonaSayaResponsData, ZonaSayaRumahResponsData } from '@/lib/types';
 import { gayaInput, Kartu, Lencana, PesanGalat } from '@/components/ui';
+import { KeteranganTunggakan } from '@/components/KeteranganTunggakan';
 
 const LABEL_STATUS_PENCATATAN: Record<string, string> = {
   terkumpul: 'Terkumpul',
@@ -162,6 +163,7 @@ export function ZonaSayaView() {
               {[r.rumah.nama_kepala_keluarga, r.rumah.alamat].filter(Boolean).join(' · ') || '—'}
               {` · terbayar ${rupiah(r.total)} dari ${rupiah(r.target)}`}
             </p>
+            <KeteranganTunggakan keterangan={r.keterangan} />
           </button>
         ))
       )}
@@ -213,6 +215,7 @@ function RincianRumahZona({ detail }: { detail: ZonaSayaRumahResponsData }) {
             </span>
           )}
         </p>
+        <KeteranganTunggakan keterangan={r.keterangan} />
       </Kartu>
 
       <p className="rounded-xl bg-teal-50 px-4 py-3 text-sm text-teal-900 ring-1 ring-teal-200">

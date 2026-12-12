@@ -7,6 +7,7 @@ import '../../../../core/utils/format.dart';
 import '../../../pencatatan/domain/aturan_pencatatan.dart';
 import '../../domain/zona_saya.dart';
 import '../providers/zona_saya_provider.dart';
+import '../widgets/keterangan_tunggakan.dart';
 
 /// Rincian satu rumah di Zona Saya: target, terkumpul, kurang, dan riwayat pembayaran
 /// per minggu bulan berjalan — semuanya angka RESMI (sudah diverifikasi). Hanya-baca;
@@ -90,6 +91,7 @@ class DetailRumahZonaScreen extends ConsumerWidget {
                       style: teks.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
+                KeteranganTunggakan(r.keterangan),
               ],
             ),
           ),
