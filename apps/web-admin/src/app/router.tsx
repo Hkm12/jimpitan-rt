@@ -45,6 +45,7 @@ export const rute: RouteObject[] = [
               { path: 'kas', ...malas(() => import('@/features/kas/pages/KasPage')) },
               { path: 'denda', ...malas(() => import('@/features/denda/pages/DendaPage')) },
               { path: 'laporan', ...malas(() => import('@/features/laporan/pages/LaporanPage')) },
+              { path: 'laporan/bulanan', ...malas(() => import('@/features/laporan/pages/LaporanBulananPage')) },
               { path: 'pengaturan', ...malas(() => import('@/features/pengaturan/pages/PengaturanPage')) },
               { path: 'audit-log', ...malas(() => import('@/features/audit/pages/AuditLogPage')) },
               { path: '*', element: <HalamanTidakDitemukan /> },

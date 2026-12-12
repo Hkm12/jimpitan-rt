@@ -134,6 +134,7 @@ Route::middleware(['auth:sanctum', 'peran:super_admin', 'akun.siap'])->group(fun
     Route::get('kas/{kas}/lampiran', [KasController::class, 'lampiran'])->name('kas.lampiran');
 
     // WA-12 Laporan (?format=csv untuk ekspor)
+    Route::get('laporan/bulanan', [LaporanController::class, 'bulanan'])->name('laporan.bulanan');
     Route::get('laporan/jimpitan', [LaporanController::class, 'jimpitan'])->name('laporan.jimpitan');
     Route::get('laporan/tunggakan', [LaporanController::class, 'tunggakan'])->name('laporan.tunggakan');
     Route::get('laporan/petugas', [LaporanController::class, 'petugas'])->name('laporan.petugas');

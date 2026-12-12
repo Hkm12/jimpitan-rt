@@ -38,6 +38,7 @@ const NAVIGASI: Array<{ grup: string; item: ItemNav[] }> = [
       { ke: '/kas', label: 'Buku Kas', ikon: 'kas' },
       { ke: '/denda', label: 'Denda Petugas', ikon: 'denda' },
       { ke: '/laporan', label: 'Laporan', ikon: 'laporan' },
+      { ke: '/laporan/bulanan', label: 'Laporan Bulanan', ikon: 'laporan' },
     ],
   },
   {
